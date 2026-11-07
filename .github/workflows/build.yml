@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pyinstaller
       - name: Construire
-        run: pyinstaller --onefile --name Cave --add-data "index.html${{ matrix.sep }}." server.py
+        run: pyinstaller --onefile --name Cave --add-data "index.html${{ matrix.sep }}." --add-data "icon.svg${{ matrix.sep }}." --add-data "apple-touch-icon.png${{ matrix.sep }}." server.py
       - name: Empaqueter (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

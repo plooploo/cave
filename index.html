@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cave</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Cave">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -41,8 +44,9 @@
 
   /* ---------- header ---------- */
   .top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
-  .top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
-  .top h1{font-size:24px;font-style:italic;font-weight:400}
+  .top .in{max-width:1200px;margin:0 auto;padding:10px 32px;display:flex;align-items:center;gap:14px}
+  .top h1{font-size:24px;font-style:italic;font-weight:400;display:flex;align-items:center;gap:8px}
+  .top h1 .logo{flex:none;color:var(--ink)}
   .tabs{display:flex;gap:4px}
   .tabs button{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px 8px;margin:0 6px;color:var(--stone);cursor:pointer;font-weight:500}
   .tabs button:hover{color:var(--ink)}
@@ -67,7 +71,7 @@
   .fab{display:none}
 
   /* ---------- layout ---------- */
-  main{max-width:1080px;margin:0 auto;padding:22px 20px 80px}
+  main{max-width:1200px;margin:0 auto;padding:22px 32px 80px}
   section.view{display:none}
   section.view.on{display:block}
   .lead{font-size:34px;line-height:1.1;max-width:18ch;margin-bottom:6px}
@@ -76,9 +80,11 @@
   .block{margin-top:28px}
   .block h2{font-size:21px;margin-bottom:10px}
   .block h2 small{font-family:var(--sans);font-weight:400;color:var(--stone);font-size:14px;margin-left:8px}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:32px}
   @media (max-width:860px){.two{grid-template-columns:1fr}}
-  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+  .three h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .three h2 small{margin-left:8px}
   .three .row{grid-template-columns:12px 1fr}
   .three .row .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px}
   .three .win{grid-template-columns:1fr;gap:2px;max-width:none}
@@ -186,6 +192,35 @@
   .stars.pick span{cursor:pointer;font-size:24px;color:var(--line)}
   .stars.pick span.on{color:var(--blanc)}
 
+  /* ---------- sommelier ---------- */
+  .chat{max-width:760px;margin:0 auto}
+  .chatlog{display:flex;flex-direction:column;gap:14px;padding-bottom:10px}
+  .msg{max-width:92%;padding:10px 14px;border-radius:14px;line-height:1.5;font-size:15px}
+  .msg.user{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:4px;white-space:pre-wrap}
+  .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.bot p{margin:0 0 8px} .msg.bot p:last-child{margin:0}
+  .msg.bot ul,.msg.bot ol{margin:4px 0 8px;padding-left:20px}
+  .msg.bot li{margin:2px 0}
+  .msg.bot h3{font-family:var(--sans);font-size:15px;margin:8px 0 4px}
+  .msg.bot .st{color:var(--stone);font-size:12px;font-style:italic}
+  .think{display:flex;align-items:center;gap:10px;color:var(--stone);font-size:13px;min-height:36px}
+  .think svg{display:block;color:var(--stone)}
+  .think .wine{fill:var(--rouge);animation:swirl 1.5s linear infinite}
+  .think .bob{animation:bob 2.4s ease-in-out infinite}
+  .think .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--stone);margin-right:4px;opacity:.25;animation:blink 1.4s infinite}
+  .think .dots i:nth-child(2){animation-delay:.2s} .think .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes swirl{from{transform:translateX(0)}to{transform:translateX(-20px)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(-3deg)}}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.think .wine,.think .bob,.think .dots i{animation:none}.think .dots i{opacity:.6}}
+  .msg.bot.err{color:var(--passe)}
+  .msg.bot a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  .chatsug{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+  .chatin{display:flex;gap:8px;align-items:flex-end}
+  .chatin textarea{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:none;min-height:42px;max-height:160px;font-size:15px;background:var(--card);color:var(--ink)}
+  .chatin textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+  .chat .empty{padding:30px 0 10px}
+
   /* ---------- dialogs ---------- */
   dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.18)}
   dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -255,12 +290,13 @@
 
 <header class="top">
   <div class="in">
-    <h1>Cave</h1>
+    <h1><svg class="logo" viewBox="0 0 40 56" width="18" height="25" aria-hidden="true"><defs><clipPath id="logoclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g clip-path="url(#logoclip)"><path fill="var(--rouge)" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 V40 H-20 Z"/></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cave</span></h1>
     <nav class="tabs" id="tabs">
       <button data-v="soir" class="on">Ce soir</button>
       <button data-v="cave">La cave</button>
       <button data-v="horizon">Horizon</button>
       <button data-v="journal">Journal</button>
+      <button data-v="chat">Sommelier</button>
     </nav>
     <div class="spacer"></div>
     <div class="seg" id="locseg"></div>
@@ -288,7 +324,7 @@
 
     <div class="three block">
       <div>
-        <h2>À boire en priorité <small>fenêtre fermée ou qui se ferme</small></h2>
+        <h2>À boire en priorité <small>fenêtre qui se ferme</small></h2>
         <div class="list" id="urgent"></div>
       </div>
       <div>
@@ -338,6 +374,20 @@
     <div class="list block" id="jlist"></div>
   </section>
 </main>
+
+  <!-- ======= SOMMELIER ======= -->
+  <section class="view" id="v-chat">
+    <div class="chat">
+      <div class="chatlog" id="chatlog"></div>
+      <div class="chatsug" id="chatsug"></div>
+      <form class="chatin" onsubmit="return sendChat(event)">
+        <textarea id="chatq" rows="1" placeholder="Pose ta question au sommelier…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat(event);}"></textarea>
+        <button class="btn primary" type="submit" id="chatsend">Envoyer</button>
+        <button class="btn" type="button" onclick="resetChat()" title="Nouvelle conversation">Nouveau</button>
+      </form>
+      <p class="hint" style="margin:6px 0 0">Le sommelier connaît ta cave (stock, gardes, journal). Chaque échange coûte 1 à 3 centimes, un peu plus s'il cherche des prix sur le web.</p>
+    </div>
+  </section>
 
 <!-- ======= DIALOG VIN ======= -->
 <dialog id="dlg-wine">
@@ -440,6 +490,18 @@
     <div class="sub-h">Reconnaissance photo</div>
     <div class="hint" id="aistatus"></div>
     <div style="display:flex;gap:8px;margin-top:8px"><input id="set_key" class="plain" type="password" autocomplete="off" placeholder="Clé API Anthropic (sk-ant-…)"><button class="btn" onclick="saveKey($('set_key').value)">Enregistrer</button><button class="btn" onclick="saveKey('')" title="Désactiver">Retirer</button></div>
+    <div class="sub-h">Catalogue du caviste (cagc.fr)</div>
+    <div class="hint" id="shopstatus"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn" onclick="document.getElementById('shopfile').click()">Importer une page enregistrée</button>
+      <input type="file" id="shopfile" accept=".html,.htm,text/html" multiple style="display:none" onchange="importShopFiles(this)">
+      <a class="btn" id="bookmarklet" href="#" title="Glisse ce bouton dans ta barre de favoris" onclick="alert('Ne clique pas ici : glisse ce bouton dans la barre de favoris de ton navigateur, puis utilise-le quand tu es sur la page « Tous les vins » de cagc.fr.');return false;">★ Envoyer à la cave</a>
+      <button class="btn small" id="shopsync" onclick="syncShop()" title="Relire le dossier catalogue/">Relire</button>
+    </div>
+    <p class="hint">Le site demande une connexion avec reCAPTCHA, l'appli ne peut pas le lire seule. Deux façons simples :<br>
+      <b>Marque-page</b> : glisse le bouton « ★ Envoyer à la cave » dans la barre de favoris de ton navigateur (une fois). Ensuite, connecté sur cagc.fr, ouvre « Tous les vins » et clique sur ce favori : la page part directement ici.<br>
+      <b>Fichier</b> : sur la page « Tous les vins », Fichier → Enregistrer la page, puis « Importer une page enregistrée ».<br>
+      Le sommelier connaît ensuite les vins, prix et promos. À refaire quand le catalogue change.</p>
     <div class="sub-h">Données</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" onclick="exportJSON()">Exporter (JSON)</button>
@@ -509,7 +571,40 @@ async function load(){
   render();
   if(fresh){ dlg("dlg-setup").showModal(); return; }
   if(WANT_ADD) openWine();
-  try{ const c = await (await fetch("/api/config")).json(); AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
+  try{ const c = await (await fetch("/api/config")).json(); CFG = c; AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
+}
+let CFG = {};
+function renderShopStatus(){
+  const c = CFG.catalogue;
+  $("shopstatus").innerHTML = c ? `Catalogue : <b>${c.n}</b> vins, lu le ${esc((c.maj||"").replace("T"," à "))}.` : `Catalogue pas encore lu.`;
+  const api = location.origin + "/api/shop/import";
+  const js = `(async function(){var sel='.js-product,.product-miniature';var n=document.querySelectorAll(sel).length;if(!n){alert('Aucun vin sur cette page : ouvre la page Tous les vins de cagc.fr puis réessaie.');return;}var s=document.createElement('div');s.style.cssText='position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:99999;background:#1b1b1b;color:#fff;padding:22px 34px;border-radius:14px;font:22px/1.4 sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.45);max-width:80vw;text-align:center';document.body.appendChild(s);var base=location.href.split('#')[0].split('?')[0];var pages=[document.documentElement.outerHTML];var ids={};document.querySelectorAll('[data-id-product]').forEach(function(e){ids[e.getAttribute('data-id-product')]=1;});var total=Object.keys(ids).length;try{for(var p=2;p<=60;p++){s.textContent='Lecture de la page '+p+' (' +total+' vins)…';var r=await fetch(base+'?page='+p,{credentials:'include'});if(!r.ok)break;var h=await r.text();var m=h.match(/data-id-product="(\\d+)"/g)||[];var fresh=0;m.forEach(function(x){var id=x.replace(/\\D/g,'');if(!ids[id]){ids[id]=1;fresh++;}});if(!fresh)break;pages.push(h);total+=fresh;}}catch(e){}s.textContent='Envoi de '+total+' vins à la cave…';fetch(${JSON.stringify(api)},{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.title,html:pages.join('\\n')})}).then(function(r){return r.json()}).then(function(j){s.textContent=j.ok?('Catalogue mis à jour : '+j.n+' vins.'):('Échec : '+j.error);setTimeout(function(){s.remove()},j.ok?2500:6000);}).catch(function(e){s.textContent='Cave injoignable ('+e+'). Lance la cave, ou utilise le bouton Importer une page.';setTimeout(function(){s.remove()},6000);});})();`;
+  window.BOOKMARKLET = "javascript:" + encodeURIComponent(js);
+  $("bookmarklet").href = window.BOOKMARKLET;
+}
+async function importShopFiles(input){
+  const files = [...(input.files||[])]; input.value = ""; if(!files.length) return;
+  $("shopstatus").textContent = "Lecture…";
+  let last = null, first = true;
+  for(const f of files){
+    const html = await f.text();
+    try{
+      const r = await fetch("/api/shop/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.replace(/\.html?$/i,""), html, replace:first})});
+      const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); last = j; first = false;
+    }catch(e){ $("shopstatus").innerHTML = `<span class="st-passe">Échec sur ${esc(f.name)} : ${esc(e.message)}</span>`; return; }
+  }
+  CFG = await (await fetch("/api/config")).json(); renderShopStatus();
+  if(last) $("shopstatus").innerHTML += ` <span class="ok">${last.n} vins importés.</span>`;
+}
+async function syncShop(){
+  const b = $("shopsync"); b.disabled = true; b.textContent = "Lecture…";
+  try{
+    const r = await fetch("/api/shop/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); const j = await r.json();
+    if(!r.ok) throw new Error(j.error||r.status);
+    CFG = await (await fetch("/api/config")).json(); renderShopStatus();
+    $("shopstatus").innerHTML += ` <span class="ok">${j.n} vins dans ${j.pages.length} page${j.pages.length>1?"s":""} : ${esc(j.pages.map(p=>`${p.categorie} (${p.n})`).join(", "))}.</span>`;
+  }catch(e){ $("shopstatus").innerHTML = `<span class="st-passe">Échec : ${esc(e.message)}</span>`; }
+  b.disabled = false; b.textContent = "Lire les pages enregistrées";
 }
 async function saveKey(k){
   try{
@@ -581,9 +676,10 @@ function render(){
   if(VIEW==="cave") renderCave();
   if(VIEW==="horizon") renderHorizon();
   if(VIEW==="journal") renderJournal();
+  if(VIEW==="chat") renderChat();
 }
 function renderHeader(){
-  document.querySelector(".top h1").textContent = D.nom || "Cave"; document.title = D.nom || "Cave";
+  document.querySelector(".top h1 span").textContent = D.nom || "Cave"; document.title = D.nom || "Cave";
   const seg = $("locseg");
   const items = ["", ...D.locations];
   seg.innerHTML = items.map(l => `<button class="${LOC===l?"on":""}" onclick="LOC='${esc(l)}';render()">${l?esc(l):"Partout"}</button>`).join("");
@@ -672,6 +768,75 @@ function renderJournal(){
   }).join("");
 }
 function fmtDate(s){ if(!s) return ""; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; }
+
+/* ============================================================ sommelier */
+let CHAT = []; try{ CHAT = JSON.parse(localStorage.getItem("cave-chat")||"[]"); }catch(e){ CHAT = []; }
+let chatBusy = false;
+const SUGG = ["Qu'est-ce que je devrais boire en premier et pourquoi ?","Qu'est-ce qui manque dans ma cave pour être bien équilibré ?","Je cherche des vins proches de ceux que j'ai aimés, à moins de 15 €.","Que me conseilles-tu d'acheter avec 100 € pour les repas de fin d'année ?","Quel vin de ma cave avec un poulet rôti ce soir ?"];
+function mdLite(t){
+  let h = esc(t);
+  h = h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  h = h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  h = h.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");
+  const lines = h.split("\n"); let out = "", inList = null;
+  const close = () => { if(inList){ out += `</${inList}>`; inList = null; } };
+  for(const l of lines){
+    let m;
+    if((m = l.match(/^\s*[-•]\s+(.*)/))){ if(inList!=="ul"){ close(); out += "<ul>"; inList="ul"; } out += `<li>${m[1]}</li>`; }
+    else if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ if(inList!=="ol"){ close(); out += "<ol>"; inList="ol"; } out += `<li>${m[1]}</li>`; }
+    else if((m = l.match(/^\s*#{1,4}\s+(.*)/))){ close(); out += `<h3>${m[1]}</h3>`; }
+    else if(l.trim()===""){ close(); }
+    else { close(); out += `<p>${l}</p>`; }
+  }
+  close(); return out;
+}
+function renderChat(){
+  const log = $("chatlog");
+  log.innerHTML = CHAT.length ? CHAT.map(m => m.role==="user" ? `<div class="msg user">${esc(m.content)}</div>` : `<div class="msg bot ${m.error?"err":""}">${m.error?esc(m.content):mdLite(m.content)}</div>`).join("")
+    : `<div class="empty">Demande un conseil : quoi boire ce soir, quoi acheter, des vins proches d'une bouteille que tu as aimée, ce qui manque à ta cave…${AI?"":"<br><br>Il faut une clé API (Réglages) pour utiliser le sommelier."}</div>`;
+  $("chatsug").innerHTML = CHAT.length ? "" : SUGG.map(q => `<button class="chip" onclick="askChat(${JSON.stringify(q).replace(/"/g,"&quot;")})">${esc(q)}</button>`).join("");
+  $("chatsend").disabled = chatBusy || !AI;
+  log.scrollTop = log.scrollHeight;
+}
+const THINK_SVG = `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="bowlclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#bowlclip)"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V40 H-20 Z"/></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const thinking = label => `<div class="think" role="status" aria-label="Le sommelier réfléchit">${THINK_SVG}<span>${label ? esc(label) : '<span class="dots"><i></i><i></i><i></i></span>'}</span></div>`;
+function askChat(q){ $("chatq").value = q; sendChat(); }
+function resetChat(){ if(CHAT.length && !confirm("Effacer la conversation ?")) return; CHAT = []; localStorage.removeItem("cave-chat"); renderChat(); }
+async function sendChat(ev){
+  if(ev) ev.preventDefault();
+  const q = $("chatq").value.trim(); if(!q || chatBusy || !AI) return false;
+  $("chatq").value = ""; chatBusy = true;
+  CHAT = CHAT.filter(m => !m.error);                       // on oublie les tentatives échouées
+  CHAT.push({role:"user", content:q}); const bot = {role:"assistant", content:""}; CHAT.push(bot);
+  // historique envoyé : sans la réponse en cours, et en fusionnant deux tours consécutifs du même rôle
+  const hist = []; for(const m of CHAT){ if(!m.content) continue; const last = hist[hist.length-1]; if(last && last.role===m.role) last.content += "\n\n" + m.content; else hist.push({role:m.role, content:m.content}); }
+  renderChat();
+  const log = $("chatlog"); const el = document.createElement("div"); el.className = "msg bot"; el.innerHTML = thinking(""); log.lastElementChild.replaceWith(el);
+  try{
+    const r = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages: hist})});
+    if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.error||r.status); }
+    const rd = r.body.getReader(); const dec = new TextDecoder(); let buf = "", status = "";
+    while(true){
+      const {value, done} = await rd.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      let i; while((i = buf.indexOf("\n")) >= 0){
+        const line = buf.slice(0,i).trim(); buf = buf.slice(i+1); if(!line) continue;
+        let j; try{ j = JSON.parse(line); }catch(e){ continue; }
+        if(j.text) bot.content += j.text;
+        if(j.status !== undefined) status = j.status;
+        if(j.error){ bot.error = true; bot.content = j.error; }
+        el.innerHTML = bot.error ? esc(bot.content) : (!bot.content ? thinking(status) : mdLite(bot.content) + (status ? `<div class="st">${esc(status)}</div>` : ""));
+        el.classList.toggle("err", !!bot.error);
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+    if(!bot.content){ bot.error = true; bot.content = "Pas de réponse."; }
+  }catch(e){ bot.error = true; bot.content = "Échec : " + e.message; }
+  chatBusy = false;
+  try{ localStorage.setItem("cave-chat", JSON.stringify(CHAT.filter(m=>!m.error).slice(-40))); }catch(e){}
+  renderChat();
+  return false;
+}
 
 /* ============================================================ fiche vin */
 function openWine(id){
@@ -889,6 +1054,7 @@ function undoOpen(id){
 function openSettings(){
   $("loclist").innerHTML = D.locations.map(l => `<div><span>${esc(l)} <span class="muted small">· ${D.wines.reduce((a,w)=>a+qty(w,l),0)} bouteilles</span></span>${D.locations.length>1?`<button class="btn small" onclick="removeLoc('${esc(l)}')">Retirer</button>`:""}</div>`).join("");
   $("set_nom").value = D.nom || ""; $("set_key").value = "";
+  renderShopStatus();
   $("aistatus").innerHTML = AI ? `<span class="ok">Activée.</span> Les photos d'étiquettes sont envoyées à Claude pour remplir la fiche (quelques centimes par photo).` : `Désactivée. Colle une clé API Anthropic ci-dessous pour l'activer. Tout le reste fonctionne sans.`;
   dlg("dlg-settings").showModal();
 }
@@ -909,7 +1075,7 @@ function importJSON(input){
 }
 
 /* ============================================================ init */
-const VIEWS = ["soir","cave","horizon","journal"];
+const VIEWS = ["soir","cave","horizon","journal","chat"];
 function go(v){ VIEW = VIEWS.includes(v) ? v : "soir"; if(location.hash !== "#"+VIEW) history.replaceState(null,"","#"+VIEW); render(); window.scrollTo(0,0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));

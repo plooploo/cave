@@ -9,3 +9,12 @@ config.json
 .DS_Store
 Thumbs.db
 __pycache__/
+catalogue/
+catalogue.json
+# Exécutables construits ou téléchargés
+/Cave
+/Cave.exe
+/Cave-*.zip
+dist/
+build/
+*.spec

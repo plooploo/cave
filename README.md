@@ -35,7 +35,12 @@ C'est tout. Chaque personne qui installe l'appli a sa propre cave, ses données 
 sur son ordinateur.
 
 Les exécutables sont construits par GitHub Actions (`.github/workflows/build.yml`) à chaque
-tag `v*` : `git tag v1.2 && git push --tags` publie une nouvelle release.
+tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
+
+## Fichiers locaux (jamais sur git)
+
+`data.json` (cave et journal), `photos/`, `config.json` (clé API, modèle du sommelier),
+`catalogue/` et `catalogue.json` (catalogue du caviste).
 
 ## Au quotidien
 
@@ -47,6 +52,14 @@ tag `v*` : `git tag v1.2 && git push --tags` publie une nouvelle release.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
 - **Cave** : bouton « Compact » pour une ligne par vin ; filtre et tri par classe (1 quotidien … 5 grand cru).
+- **Sommelier** : un chat qui connaît ta cave (stock, gardes, journal) pour choisir quoi boire,
+  quoi acheter dans un budget, trouver des vins proches d'une bouteille aimée. Il cherche sur le web
+  quand un prix ou une disponibilité compte. 1 à 3 centimes par échange, nécessite la clé API.
+- **Catalogue du caviste** (Réglages) : le site cagc.fr demande une connexion avec reCAPTCHA, l'appli
+  ne peut pas le lire seule. Glisse une fois le bouton « ★ Envoyer à la cave » dans la barre de favoris
+  du navigateur ; ensuite, connecté sur cagc.fr, page « Tous les vins », un clic sur ce favori parcourt
+  toutes les pages et envoie vins, prix et promos à l'appli. Plan B : Fichier → Enregistrer la page,
+  puis « Importer une page enregistrée ». Le sommelier s'en sert comme d'une source parmi d'autres.
 - Filtre de lieu en haut (Partout / Maison / …). Mode sombre automatique ou forcé dans les réglages.
 
 Sur un téléphone connecté au même wifi que l'ordinateur qui fait tourner le serveur :
@@ -60,6 +73,9 @@ Une clé Anthropic s'obtient sur https://console.anthropic.com/ (compte + quelqu
 Compter 2 à 5 centimes par photo. La clé se saisit à la première ouverture ou dans ⚙ Réglages ;
 elle est stockée dans `config.json` sur l'ordinateur, jamais envoyée au navigateur, et ignorée
 par git. Sans clé, tout fonctionne en saisie manuelle.
+
+Modèle : Claude Opus 5.5 partout par défaut. Pour le sommelier, `"chat_model": "claude-sonnet-5-5"`
+dans `config.json` donne des réponses deux fois moins chères et plus rapides, un peu moins fines.
 
 Le bouton « Compléter avec l'IA » dans une fiche marche aussi sans photo, à partir du nom et
 du millésime tapés : pratique pour obtenir une fenêtre de garde et des accords.
