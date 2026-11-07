@@ -4,7 +4,22 @@ Outil local pour gérer une cave à vins : ce qu'on a, où, ce qu'il faut boire 
 quoi ouvrir selon le plat, et un journal des bouteilles bues. Les photos d'étiquettes
 remplissent les fiches toutes seules (via l'API Claude, optionnel).
 
-## Installer (5 minutes)
+## Installer sans rien configurer (exécutable)
+
+Dans l'onglet **Releases** du dépôt GitHub, télécharger `Cave-Windows.zip` ou `Cave-Mac.zip`,
+décompresser, et double-cliquer sur `Cave` (ou `Cave.exe`). Une fenêtre noire s'ouvre (c'est le
+serveur, la laisser ouverte) puis le navigateur affiche la cave. Fermer la fenêtre noire arrête l'appli.
+Les données (`data.json`, `photos/`, `config.json`) se créent à côté de l'exécutable : mettre `Cave`
+dans un dossier à lui, pas en vrac dans Téléchargements.
+
+Premier lancement, l'ordinateur se méfie d'un programme inconnu :
+- **Windows** : « Windows a protégé votre PC » → *Informations complémentaires* → *Exécuter quand même*.
+- **Mac** : clic droit sur `Cave` → *Ouvrir*. Si ça ne suffit pas : Réglages Système → Confidentialité et
+  sécurité → bouton *Ouvrir quand même* en bas, puis relancer. À faire une seule fois.
+  La version Mac est compilée pour les Mac Apple Silicon (depuis 2020) ; sur un Mac Intel, passer
+  par la méthode ci-dessous (Python est déjà installé sur Mac).
+
+## Installer depuis les sources (5 minutes)
 
 1. Installer Python 3 si besoin : https://www.python.org/downloads/
    (sur Windows, cocher « Add python to PATH » pendant l'installation ; sur Mac il est déjà là).
@@ -18,6 +33,9 @@ remplissent les fiches toutes seules (via l'API Claude, optionnel).
 
 C'est tout. Chaque personne qui installe l'appli a sa propre cave, ses données restent
 sur son ordinateur.
+
+Les exécutables sont construits par GitHub Actions (`.github/workflows/build.yml`) à chaque
+tag `v*` : `git tag v1.2 && git push --tags` publie une nouvelle release.
 
 ## Au quotidien
 

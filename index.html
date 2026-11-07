@@ -78,6 +78,11 @@
   .block h2 small{font-family:var(--sans);font-weight:400;color:var(--stone);font-size:14px;margin-left:8px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
   @media (max-width:860px){.two{grid-template-columns:1fr}}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .three .row{grid-template-columns:12px 1fr}
+  .three .row .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px}
+  .three .win{grid-template-columns:1fr;gap:2px;max-width:none}
+  @media (max-width:1000px){.three{grid-template-columns:1fr}}
 
   /* ---------- stock bar ---------- */
   .stockbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:14px 0 6px;max-width:560px}
@@ -281,7 +286,7 @@
       <div class="list" id="dishlist" style="margin-top:14px"></div>
     </div>
 
-    <div class="two block">
+    <div class="three block">
       <div>
         <h2>À boire en priorité <small>fenêtre fermée ou qui se ferme</small></h2>
         <div class="list" id="urgent"></div>
@@ -289,6 +294,10 @@
       <div>
         <h2>À point <small>dans leur fenêtre</small></h2>
         <div class="list" id="ready"></div>
+      </div>
+      <div>
+        <h2>Trop jeune <small>à laisser dormir</small></h2>
+        <div class="list" id="young"></div>
       </div>
     </div>
   </section>
@@ -523,7 +532,7 @@ function status(w){
   if(f && f < NOW) return {k:"passe", l:"à boire sans attendre", r:0};
   if(f && f <= NOW+1) return {k:"vite", l:"à boire vite", r:1};
   if(!d || d <= NOW) return {k:"point", l:"à point", r:2};
-  return {k:"garde", l:"à garder jusqu'en "+d, r:4};
+  return {k:"garde", l:"trop jeune, dès "+d, r:4};
 }
 function range(ws){
   let a=NOW-3, b=NOW+3;
@@ -604,6 +613,8 @@ function renderSoir(){
   const rdy = ws.filter(w => status(w).r === 2).sort(byUrg);
   $("urgent").innerHTML = urg.length ? urg.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien qui presse. Belle cave.</div>`;
   $("ready").innerHTML = rdy.length ? rdy.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien dans sa fenêtre pour l'instant.</div>`;
+  const yng = ws.filter(w => status(w).r === 4).sort((a,b)=>(a.garde_debut||0)-(b.garde_debut||0)||(a.nom||"").localeCompare(b.nom));
+  $("young").innerHTML = yng.length ? yng.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien à attendre : tout est prêt à boire.</div>`;
 }
 function renderCave(){
   document.querySelectorAll("#colseg button").forEach(b => b.classList.toggle("on", b.dataset.c===COL));

@@ -14,6 +14,7 @@ import datetime
 import json
 import os
 import socket
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -21,7 +22,11 @@ import webbrowser
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# Exécutable PyInstaller : la page est embarquée (sys._MEIPASS), les données vivent
+# à côté de l'exécutable. Script classique : tout est dans le dossier du script.
+FROZEN = getattr(sys, "frozen", False)
+HERE = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
+STATIC = getattr(sys, "_MEIPASS", HERE) if FROZEN else HERE
 DATA = os.path.join(HERE, "data.json")
 PHOTOS = os.path.join(HERE, "photos")
 CONFIG = os.path.join(HERE, "config.json")
@@ -148,7 +153,15 @@ def identify(image, hints, model=None):
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
-        super().__init__(*a, directory=HERE, **kw)
+        super().__init__(*a, directory=STATIC, **kw)
+
+    def translate_path(self, path):
+        # les photos sont à côté des données, pas dans le bundle
+        clean = path.split("?")[0].split("#")[0]
+        if clean.startswith("/photos/"):
+            name = os.path.basename(clean)
+            return os.path.join(PHOTOS, name)
+        return super().translate_path(path)
 
     def log_message(self, fmt, *args):  # silence
         pass
@@ -251,8 +264,14 @@ def lan_ip():
 
 def main():
     os.makedirs(PHOTOS, exist_ok=True)
-    srv = Server((HOST, PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
+    try:
+        srv = Server((HOST, PORT), Handler)
+    except OSError:
+        # déjà lancé (double-clic deux fois) : on ouvre juste le navigateur
+        print(f"La cave tourne déjà : {url}")
+        webbrowser.open(url)
+        return
     print(f"Cave : {url}   (données : {DATA})")
     ip = lan_ip()
     if HOST == "0.0.0.0" and ip:
