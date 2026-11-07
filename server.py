@@ -50,11 +50,13 @@ SCHEMA = {
         "garde_debut": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Année à partir de laquelle le vin est bon à boire"},
         "garde_fin": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Dernière année conseillée pour le boire"},
         "accords": {"type": "array", "items": {"type": "string", "enum": ACCORDS}},
+        "classe": {"type": "integer", "enum": [1, 2, 3, 4, 5],
+                   "description": "Niveau du vin : 1 vin de table / IGP du quotidien, 2 appellation courante, 3 villages / cru bourgeois / cuvée sélectionnée, 4 premier cru / cru classé / grande cuvée de domaine réputé, 5 grand cru / vin d'exception"},
         "description": {"type": "string", "description": "Deux phrases max : style du vin, conseil de service"},
         "confiance": {"type": "string", "enum": ["haute", "moyenne", "basse"]},
     },
     "required": ["nom", "domaine", "appellation", "region", "pays", "couleur", "cepages", "millesime",
-                 "garde_debut", "garde_fin", "accords", "description", "confiance"],
+                 "garde_debut", "garde_fin", "accords", "classe", "description", "confiance"],
     "additionalProperties": False,
 }
 
@@ -67,6 +69,8 @@ SYSTEM = (
     "millésime, de l'appellation et du niveau du vin : un vin courant se boit dans les 2-5 ans, un "
     "cru bourgeois 4-12 ans, etc. Si le millésime est inconnu, estime à partir de l'année en cours. "
     "Choisis 2 à 5 accords parmi la liste autorisée. "
+    "Situe le vin sur l'échelle classe 1 à 5 (1 quotidien, 2 appellation courante, 3 villages ou cru bourgeois, "
+    "4 cru classé ou premier cru, 5 grand cru ou vin d'exception). "
     "Si l'étiquette n'est pas lisible, remplis ce que tu peux et mets confiance = basse."
 )
 

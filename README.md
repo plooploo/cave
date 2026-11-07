@@ -26,7 +26,10 @@ sur son ordinateur.
 - **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire).
 - **Ce soir** : choisis le plat, la cave propose en commençant par ce qui doit partir.
 - **Horizon** : toutes les fenêtres de garde sur une frise, avec l'année en cours.
-- Filtre de lieu en haut (Partout / Maison / …).
+- **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
+  les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
+- **Cave** : bouton « Compact » pour une ligne par vin ; filtre et tri par classe (1 quotidien … 5 grand cru).
+- Filtre de lieu en haut (Partout / Maison / …). Mode sombre automatique ou forcé dans les réglages.
 
 Sur un téléphone connecté au même wifi que l'ordinateur qui fait tourner le serveur :
 l'adresse à taper s'affiche dans le terminal au lancement (du type `http://192.168.1.xx:8766/`).

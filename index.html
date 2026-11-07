@@ -10,13 +10,29 @@
   :root{
     --paper:#F6F6F2; --card:#FFFFFF; --ink:#1F2422; --stone:#6F746F; --line:#DEDFD8; --soft:#ECEDE7;
     --green:#28483B; --green-ink:#F4F7F5;
-    --rouge:#7B1E2E; --blanc:#C9A227; --rose:#E08E92; --bulles:#D3B15A;
+    --rouge:#7B1E2E; --blanc:#D4A80F; --rose:#E08E92; --bulles:#7FA3BF;
     --passe:#9E2F2F; --vite:#B8700D; --point:#2F7A4C; --garde:#6F746F;
     --serif:"Fraunces",Georgia,"Times New Roman",serif;
     --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --lab:250px;
   }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --paper:#15171A; --card:#1E2124; --ink:#ECEBE4; --muted:#9A9E97; --line:#2C3035; --soft:#262A2F;
+    --green:#5E9A80; --green-ink:#0F1A15;
+    --rouge:#B23A4D; --blanc:#E0B52A; --rose:#E99BA0; --bulles:#8DB4D2;
+    --passe:#E06A5E; --vite:#E3A23A; --point:#5FC28A; --garde:#9A9E97;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --paper:#15171A; --card:#1E2124; --ink:#ECEBE4; --muted:#9A9E97; --line:#2C3035; --soft:#262A2F;
+    --green:#5E9A80; --green-ink:#0F1A15;
+    --rouge:#B23A4D; --blanc:#E0B52A; --rose:#E99BA0; --bulles:#8DB4D2;
+    --passe:#E06A5E; --vite:#E3A23A; --point:#5FC28A; --garde:#9A9E97;
+    color-scheme:dark;
+  }
   *{box-sizing:border-box}
+  :root{color-scheme:light}
+  input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
   html,body{margin:0;background:var(--paper);color:var(--ink)}
   body{font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
   h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
@@ -25,16 +41,16 @@
 
   /* ---------- header ---------- */
   .top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
-  .top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+  .top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
   .top h1{font-size:24px;font-style:italic;font-weight:400}
   .tabs{display:flex;gap:4px}
-  .tabs button{background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--stone);cursor:pointer;font-weight:500}
-  .tabs button:hover{color:var(--ink);background:var(--soft)}
-  .tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--green)}
+  .tabs button{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px 8px;margin:0 6px;color:var(--stone);cursor:pointer;font-weight:500}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--green)}
   .spacer{flex:1}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--card)}
   .seg button{border:0;background:none;padding:4px 11px;border-radius:999px;cursor:pointer;color:var(--stone);font-size:13px;white-space:nowrap}
-  .seg button.on{background:var(--ink);color:#fff}
+  .seg button.on{background:var(--ink);color:var(--paper)}
   .status{font-size:12px;color:var(--stone);white-space:nowrap}
   .status.err{color:var(--passe)}
   .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -44,7 +60,7 @@
   .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
   .btn:hover{border-color:var(--ink)}
   .btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green)}
-  .btn.primary:hover{background:#1f3a2f}
+  .btn.primary:hover{filter:brightness(.92)}
   .btn.danger{color:var(--passe)}
   .btn.small{padding:4px 9px;font-size:13px}
   .btn:disabled{opacity:.5;cursor:default}
@@ -73,12 +89,13 @@
   .chips{display:flex;flex-wrap:wrap;gap:7px}
   .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
   .chip:hover{border-color:var(--ink)}
-  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
   /* ---------- wine rows ---------- */
   .list{border-top:1px solid var(--line)}
   .row{display:grid;grid-template-columns:14px 1fr auto;gap:0 12px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:start;cursor:pointer}
-  .row:hover{background:#fbfbf8}
+  .row:hover{background:var(--soft)}
+  .row > div{min-width:0}
   .dot{width:12px;height:12px;border-radius:50%;margin-top:7px;border:1px solid rgba(0,0,0,.12)}
   .dot.rouge{background:var(--rouge)} .dot.blanc{background:var(--blanc)} .dot.rosé{background:var(--rose)} .dot.effervescent{background:var(--bulles)}
   .row .name{font-family:var(--serif);font-size:19px;line-height:1.2}
@@ -89,6 +106,37 @@
   .qty b{color:var(--ink);font-weight:600;font-size:15px}
   .qty span{margin-left:8px}
   .thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+  .cls{display:inline-block;font-size:11px;color:var(--muted);letter-spacing:1px;margin-left:8px;vertical-align:1px}
+  .cls b{color:var(--ink)}
+
+  /* ---------- vue compacte ---------- */
+  .compact .row{padding:5px 2px;grid-template-columns:14px minmax(0,1.6fr) minmax(0,1fr) 150px 225px;align-items:center;gap:0 12px}
+  .compact .row .right{justify-content:flex-end}
+  .compact .row .name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .compact .row .name .v{font-size:14px}
+  .compact .row .sub{display:none}
+  .compact .row .app{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .compact .row .win{margin:0;grid-template-columns:1fr;gap:0}
+  .compact .row .wl{display:none}
+  .compact .row .right{flex-direction:row;align-items:center;gap:10px}
+  .compact .row .btn{padding:2px 7px;font-size:12px}
+  .app{display:none}
+  .compact .app{display:block}
+
+  /* ---------- lot de photos ---------- */
+  .batchlist{display:flex;flex-direction:column;gap:8px}
+  .brow{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .brow img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+  .brow .bt{font-size:13px}
+  .brow .bt input{padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px}
+  .brow .bt input.n{width:55%;min-width:120px}
+  .brow .bt input.y{width:70px}
+  .brow .bq{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+  .brow .bq input{width:52px;text-align:center;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+  .brow .bq select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:12px}
+  .brow.wait{opacity:.6}
+  .brow .err{color:var(--passe);font-size:12px}
+  .drop{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px}
 
   .win{margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;max-width:520px}
   .track{position:relative;height:6px;border-radius:3px;background:var(--soft)}
@@ -112,7 +160,7 @@
   .hz .years{position:relative;height:22px;border-bottom:1px solid var(--line);font-size:12px;color:var(--stone)}
   .hz .years span{position:absolute;top:0;transform:translateX(-50%)}
   .hz .r{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;min-height:30px;border-bottom:1px solid var(--soft);cursor:pointer}
-  .hz .r:hover{background:#fbfbf8}
+  .hz .r:hover{background:var(--soft)}
   .hz .lab{font-family:var(--serif);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;display:flex;gap:8px;align-items:center}
   .hz .lab .dot{margin-top:0;flex:none;width:9px;height:9px}
   .hz .lab .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -122,7 +170,7 @@
   .hz .tr .fill.rouge{background:var(--rouge)} .hz .tr .fill.blanc{background:var(--blanc)} .hz .tr .fill.rosé{background:var(--rose)} .hz .tr .fill.effervescent{background:var(--bulles)}
   .hz .tr .n{position:absolute;right:calc(100% - var(--x));top:-2px;font-size:11px;color:var(--stone);padding-right:6px;white-space:nowrap}
   .hz .nowline{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink);z-index:1;pointer-events:none}
-  .hz .nowline b{position:absolute;top:-1px;left:5px;font-size:11px;background:var(--ink);color:#fff;padding:1px 6px;border-radius:4px;font-weight:500}
+  .hz .nowline b{position:absolute;top:-1px;left:5px;font-size:11px;background:var(--ink);color:var(--paper);padding:1px 6px;border-radius:4px;font-weight:500}
 
   /* ---------- journal ---------- */
   .jrow{display:grid;grid-template-columns:86px 1fr auto;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:start}
@@ -135,7 +183,7 @@
 
   /* ---------- dialogs ---------- */
   dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.18)}
-  dialog::backdrop{background:rgba(31,36,34,.45)}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
   dialog .dh{display:flex;align-items:center;gap:12px;padding:16px 20px 10px}
   dialog .dh h2{font-size:22px;flex:1}
   dialog .db{padding:4px 20px 18px;max-height:min(74vh,760px);overflow:auto}
@@ -143,7 +191,7 @@
   .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
   .f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--stone);min-width:0}
   .f label.full{grid-column:1/-1}
-  .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;width:100%;font-size:15px}
+  .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;width:100%;font-size:15px}
   .f input:focus,.f select:focus,.f textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .f textarea{min-height:56px;resize:vertical}
   .photo{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:var(--paper)}
@@ -161,6 +209,12 @@
   .loclist{display:flex;flex-direction:column;gap:6px}
   .loclist div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
   .hint{font-size:13px;color:var(--stone)}
+  .plain{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  .chip .n{color:var(--muted);font-size:12px;margin-left:3px}
+  .chip.on .n{color:inherit;opacity:.7}
+  .chip.zero{opacity:.45}
   .ok{color:var(--point)}
 
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
@@ -168,18 +222,23 @@
   /* ---------- mobile ---------- */
   @media (max-width:720px){
     .top .in{padding:10px 14px;gap:10px}
-    .top .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(246,246,242,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20}
-    .top .tabs button{flex:1;padding:9px 4px;font-size:13px}
-    .top .tabs button.on{box-shadow:none;background:var(--soft)}
+    .top .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20}
+    .top .tabs button{flex:1;padding:9px 4px;font-size:13px;margin:0;border-bottom:0;border-radius:8px}
+    .top .tabs button.on{background:var(--soft)}
     .top .status{display:none}
     .btn.add-top{display:none}
-    .fab{display:flex;position:fixed;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;border:0;font-size:30px;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(40,72,59,.35);z-index:21;cursor:pointer}
+    .fab{display:flex;position:fixed;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:var(--green-ink);border:0;font-size:30px;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(40,72,59,.35);z-index:21;cursor:pointer}
     main{padding:16px 14px 110px}
     .lead{font-size:28px}
     .row{grid-template-columns:12px 1fr}
     .row .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:6px}
     .win{grid-template-columns:1fr;gap:3px;max-width:none}
     .wl{white-space:normal}
+    .compact .row{grid-template-columns:12px 1fr auto;padding:7px 2px;align-items:center}
+    .compact .row > div:nth-child(2){grid-column:2;grid-row:1}
+    .compact .row .app{display:none}
+    .compact .row .win{grid-column:2;grid-row:2;margin-top:3px}
+    .compact .row .right{grid-column:3;grid-row:1 / span 2;margin-top:0;flex-direction:column;align-items:flex-end;gap:4px}
     .f{grid-template-columns:1fr 1fr}
     dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:16px 16px 0 0}
     dialog .db{max-height:70vh}
@@ -202,7 +261,8 @@
     <div class="seg" id="locseg"></div>
     <span id="status" class="status">…</span>
     <button class="iconbtn" title="Réglages" onclick="openSettings()" aria-label="Réglages">⚙</button>
-    <button class="btn primary add-top" onclick="openWine()">+ Ajouter un vin</button>
+    <button class="btn add-top" onclick="openBatch()">Lot de photos</button>
+  <button class="btn primary add-top" onclick="openWine()">+ Ajouter un vin</button>
   </div>
 </header>
 <button class="fab" onclick="openWine()" aria-label="Ajouter un vin">+</button>
@@ -245,9 +305,12 @@
         <option value="nom">Par nom</option>
         <option value="mill">Par millésime</option>
         <option value="reg">Par région</option>
+        <option value="cls">Par classe</option>
         <option value="qty">Par quantité</option>
       </select>
+      <select id="fcls" onchange="render()"><option value="">Toutes classes</option><option value="1">Classe 1</option><option value="2">Classe 2</option><option value="3">Classe 3</option><option value="4">Classe 4</option><option value="5">Classe 5</option></select>
       <label class="small muted" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="showEmpty" onchange="render()"> épuisés</label>
+      <div class="seg" id="density"><button data-d="" >Détail</button><button data-d="compact">Compact</button></div>
     </div>
     <div class="list" id="cavelist"></div>
   </section>
@@ -287,6 +350,7 @@
         <label>Pays <input id="w_pays" value="France"></label>
         <label>Couleur <select id="w_couleur"><option value="rouge">Rouge</option><option value="blanc">Blanc</option><option value="rosé">Rosé</option><option value="effervescent">Effervescent</option></select></label>
         <label>Millésime <input id="w_millesime" type="number" min="1900" max="2100" placeholder="2018"></label>
+        <label class="full">Classe du vin <select id="w_classe"><option value="">Non renseignée</option><option value="1">1 · Quotidien (vin de table, IGP)</option><option value="2">2 · Appellation courante</option><option value="3">3 · Villages, cru bourgeois, cuvée sélectionnée</option><option value="4">4 · Cru classé, premier cru, grande cuvée</option><option value="5">5 · Grand cru, vin d'exception</option></select></label>
         <label class="full">Cépages <input id="w_cepages" placeholder="Cabernet sauvignon, Merlot"></label>
         <label>À boire à partir de <input id="w_gd" type="number" min="1900" max="2100" placeholder="2022"></label>
         <label>Jusqu'en <input id="w_gf" type="number" min="1900" max="2100" placeholder="2030"></label>
@@ -339,18 +403,34 @@
   <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="finishSetup()">Créer ma cave</button></div>
 </dialog>
 
+<!-- ======= DIALOG LOT DE PHOTOS ======= -->
+<dialog id="dlg-batch">
+  <div class="dh"><h2>Ajouter un lot de photos</h2><button class="btn small" type="button" onclick="dlg('dlg-batch').close()">Fermer</button></div>
+  <div class="db">
+    <div class="drop" id="bdrop">Sélectionne plusieurs photos d'étiquettes (galerie ou appareil photo). Une photo par bouteille : les doublons sont regroupés automatiquement.<br><br>
+      <button class="btn" type="button" onclick="document.getElementById('b_files').click()">Choisir des photos</button>
+      <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this)">
+    </div>
+    <div class="hint" id="bstatus"></div>
+    <div class="batchlist" id="blist"></div>
+  </div>
+  <div class="df"><span class="hint" id="bsum"></span><span class="spacer"></span><button class="btn primary" type="button" id="baddbtn" onclick="batchAdd()" disabled>Ajouter à la cave</button></div>
+</dialog>
+
 <!-- ======= DIALOG RÉGLAGES ======= -->
 <dialog id="dlg-settings">
   <div class="dh"><h2>Réglages</h2><button class="btn small" type="button" onclick="dlg('dlg-settings').close()">Fermer</button></div>
   <div class="db">
     <div class="sub-h">Lieux de stockage</div>
     <div class="loclist" id="loclist"></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="newloc" placeholder="Nouveau lieu (ex. Chez mamie)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="addLoc()">Ajouter</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="newloc" class="plain" placeholder="Nouveau lieu (ex. Chez mamie)"><button class="btn" onclick="addLoc()">Ajouter</button></div>
     <div class="sub-h">Nom de la cave</div>
-    <div style="display:flex;gap:8px"><input id="set_nom" placeholder="Cave" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="D.nom=$('set_nom').value.trim();save();dlg('dlg-settings').close()">Renommer</button></div>
+    <div style="display:flex;gap:8px"><input id="set_nom" class="plain" placeholder="Cave"><button class="btn" onclick="D.nom=$('set_nom').value.trim();save();dlg('dlg-settings').close()">Renommer</button></div>
+    <div class="sub-h">Apparence</div>
+    <div class="seg" id="themeseg"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div>
     <div class="sub-h">Reconnaissance photo</div>
     <div class="hint" id="aistatus"></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="set_key" type="password" autocomplete="off" placeholder="Clé API Anthropic (sk-ant-…)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="saveKey($('set_key').value)">Enregistrer</button><button class="btn" onclick="saveKey('')" title="Désactiver">Retirer</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="set_key" class="plain" type="password" autocomplete="off" placeholder="Clé API Anthropic (sk-ant-…)"><button class="btn" onclick="saveKey($('set_key').value)">Enregistrer</button><button class="btn" onclick="saveKey('')" title="Désactiver">Retirer</button></div>
     <div class="sub-h">Données</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" onclick="exportJSON()">Exporter (JSON)</button>
@@ -373,10 +453,18 @@ let DISH = "";           // accord sélectionné (ce soir)
 let VIEW = "soir";
 let AI = false;
 let pendingPhoto = null; // base64 jpeg en attente d'enregistrement
+const QS = new URLSearchParams(location.search);
+let DENSITY = QS.get("density") || localStorage.getItem("cave-density") || "";
+if(QS.get("theme")) localStorage.setItem("cave-theme", QS.get("theme"));
+function applyTheme(t){ t = t || localStorage.getItem("cave-theme") || "auto"; if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); localStorage.setItem("cave-theme", t); document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.t===t)); }
+applyTheme();
+const CLS = {1:"Quotidien",2:"Appellation",3:"Villages / cru bourgeois",4:"Cru classé",5:"Grand cru"};
+const clsHtml = w => w.classe ? `<span class="cls" title="Classe ${w.classe} · ${CLS[w.classe]}"><b>${"◆".repeat(w.classe)}</b>${"◇".repeat(5-w.classe)}</span>` : "";
 let openTarget = null;   // vin en cours d'ouverture
 let openRating = 0;
 
 const $ = id => document.getElementById(id);
+window.addEventListener("error", e => { const st=document.getElementById("status"); if(st){ st.textContent = "Erreur page : " + e.message + " (l." + e.lineno + ")"; st.className="status err"; } });
 const dlg = id => $(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -407,12 +495,12 @@ async function load(){
     const b = localStorage.getItem("cave-backup"); if(b) D = JSON.parse(b);
     setStatus("Serveur injoignable : lecture locale","err");
   }
-  try{ const c = await (await fetch("/api/config")).json(); AI = !!c.ai; if(c.accords) ACCORDS = c.accords; }catch(e){}
   D.locations = D.locations && D.locations.length ? D.locations : ["Maison"];
   D.journal = D.journal || [];
   render();
   if(fresh){ dlg("dlg-setup").showModal(); return; }
   if(WANT_ADD) openWine();
+  try{ const c = await (await fetch("/api/config")).json(); AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
 }
 async function saveKey(k){
   try{
@@ -462,10 +550,12 @@ function rowHtml(w, R, opts={}){
   return `<div class="row" onclick="openWine('${w.id}')">
     <span class="dot ${w.couleur}"></span>
     <div>
-      <div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}</div>
+      <div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div>
       <div class="sub">${esc(subline(w))}</div>
-      ${winBar(w,R)}
+      ${opts.compact?"":winBar(w,R)}
+      ${opts.tags && (w.accords||[]).length ? `<div class="tags">${w.accords.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div>` : ""}
     </div>
+    ${opts.compact?`<div class="app">${esc([w.appellation,w.region&&w.region!==w.appellation?w.region:""].filter(Boolean).join(" · "))}</div>${winBar(w,R)}`:""}
     <div class="right">
       <div class="qty">${qtyHtml(w)}</div>
       ${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:""}
@@ -502,7 +592,8 @@ function renderSoir(){
   $("stockbar").innerHTML = Object.keys(byCol).filter(c=>byCol[c]).map(c => `<span style="width:${byCol[c]/tot*100}%;background:var(--${c==="rosé"?"rose":c==="effervescent"?"bulles":c})"></span>`).join("");
   $("legend").innerHTML = Object.keys(byCol).filter(c=>byCol[c]).map(c => `<span><i style="background:var(--${c==="rosé"?"rose":c==="effervescent"?"bulles":c})"></i>${byCol[c]} ${names[c]}</span>`).join("");
 
-  $("dishchips").innerHTML = ACCORDS.map(a => `<button class="chip ${DISH===a?"on":""}" onclick="DISH=DISH==='${esc(a)}'?'':'${esc(a)}';render()">${esc(a)}</button>`).join("");
+  const cnt = a => ws.filter(w => (w.accords||[]).includes(a)).length;
+  $("dishchips").innerHTML = ACCORDS.map(a => { const n = cnt(a); return `<button class="chip ${DISH===a?"on":""} ${n?"":"zero"}" onclick="DISH=DISH==='${esc(a)}'?'':'${esc(a)}';render()">${esc(a)}<span class="n">(${n})</span></button>`; }).join("");
   const dl = $("dishlist");
   if(!DISH){ dl.innerHTML = `<div class="empty small">Choisis ce que vous mangez : la cave propose, en commençant par ce qui doit partir.</div>`; }
   else {
@@ -519,18 +610,22 @@ function renderCave(){
   const q = ($("q").value||"").trim().toLowerCase();
   let ws = $("showEmpty").checked ? D.wines.slice() : visible();
   if(COL) ws = ws.filter(w => w.couleur===COL);
+  const fc = $("fcls").value; if(fc) ws = ws.filter(w => String(w.classe||"")===fc);
+  document.querySelectorAll("#density button").forEach(b => b.classList.toggle("on", b.dataset.d===DENSITY));
+  $("cavelist").classList.toggle("compact", DENSITY==="compact");
   if(q) ws = ws.filter(w => [w.nom,w.domaine,w.appellation,w.region,w.pays,(w.cepages||[]).join(" "),w.millesime,w.notes].join(" ").toLowerCase().includes(q));
   const s = $("sort").value;
   const sorters = {
     urg: byUrg,
     nom: (a,b)=>(a.nom||"").localeCompare(b.nom)||(a.millesime||0)-(b.millesime||0),
     mill: (a,b)=>(a.millesime||0)-(b.millesime||0)||(a.nom||"").localeCompare(b.nom),
+    cls: (a,b)=>(b.classe||0)-(a.classe||0)||byUrg(a,b),
     reg: (a,b)=>(a.region||"").localeCompare(b.region||"")||(a.appellation||"").localeCompare(b.appellation||"")||(a.nom||"").localeCompare(b.nom),
     qty: (a,b)=>qty(b,LOC)-qty(a,LOC)||(a.nom||"").localeCompare(b.nom),
   };
   ws.sort(sorters[s]||byUrg);
   const R = range(visible());
-  $("cavelist").innerHTML = ws.length ? ws.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Aucun vin ne correspond.</div>`;
+  $("cavelist").innerHTML = ws.length ? ws.map(w=>rowHtml(w,R,{compact:DENSITY==="compact", tags:DENSITY!=="compact"})).join("") : `<div class="empty">Aucun vin ne correspond.</div>`;
 }
 function renderHorizon(){
   const ws = visible().filter(w => w.garde_debut || w.garde_fin).sort((a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0));
@@ -576,6 +671,7 @@ function openWine(id){
   $("wdel").style.display = w ? "" : "none";
   ["nom","domaine","appellation","region","pays","millesime","notes","prix"].forEach(k => $("w_"+k).value = w ? (w[k] ?? "") : (k==="pays"?"France":""));
   $("w_couleur").value = w ? w.couleur : "rouge";
+  $("w_classe").value = w && w.classe ? String(w.classe) : "";
   $("w_cepages").value = w ? (w.cepages||[]).join(", ") : "";
   $("w_gd").value = w ? (w.garde_debut||"") : "";
   $("w_gf").value = w ? (w.garde_fin||"") : "";
@@ -594,7 +690,7 @@ function readForm(){
   const stock = {}; $("w_stock").querySelectorAll("input").forEach(i => stock[i.dataset.loc] = Math.max(0, +i.value||0));
   return {
     nom: $("w_nom").value.trim(), domaine: $("w_domaine").value.trim(), appellation: $("w_appellation").value.trim(),
-    region: $("w_region").value.trim(), pays: $("w_pays").value.trim(), couleur: $("w_couleur").value,
+    region: $("w_region").value.trim(), pays: $("w_pays").value.trim(), couleur: $("w_couleur").value, classe: num($("w_classe").value),
     millesime: num($("w_millesime").value), cepages: $("w_cepages").value.split(",").map(s=>s.trim()).filter(Boolean),
     garde_debut: num($("w_gd").value), garde_fin: num($("w_gf").value),
     accords: [...$("w_accords").querySelectorAll(".chip.on")].map(c=>c.dataset.a),
@@ -605,6 +701,7 @@ function fillForm(r){
   const set = (id, v) => { if(v!=null && v!=="") $(id).value = v; };
   set("w_nom", r.nom); set("w_domaine", r.domaine); set("w_appellation", r.appellation); set("w_region", r.region); set("w_pays", r.pays);
   if(r.couleur) $("w_couleur").value = r.couleur;
+  if(r.classe) $("w_classe").value = String(r.classe);
   set("w_millesime", r.millesime); set("w_gd", r.garde_debut); set("w_gf", r.garde_fin);
   if(r.cepages && r.cepages.length) $("w_cepages").value = r.cepages.join(", ");
   if(r.accords && r.accords.length) $("w_accords").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", r.accords.includes(c.dataset.a)));
@@ -673,6 +770,85 @@ async function aiComplete(imageB64){
   btn.classList.remove("busy");
 }
 
+/* ============================================================ lot de photos */
+let BATCH = []; // {id, thumb, b64, state:'wait'|'run'|'done'|'err', r, qty, loc, err, photos}
+function openBatch(){
+  if(!AI){ alert("La reconnaissance par lot a besoin d'une clé API (Réglages)."); return; }
+  BATCH = []; renderBatch(); $("bstatus").textContent = ""; dlg("dlg-batch").showModal();
+}
+function resizeFile(file){
+  return new Promise(res => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const max=1400, k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); const d=c.toDataURL("image/jpeg",.82); URL.revokeObjectURL(url); res(d); };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+async function batchFiles(input){
+  const files = [...(input.files||[])]; input.value = "";
+  for(const f of files){
+    const d = await resizeFile(f); if(!d) continue;
+    BATCH.push({id: uid(), thumb: d, b64: d.split(",")[1], state:"wait", qty:1, loc: LOC || D.locations[0], photos:1});
+  }
+  renderBatch(); runBatch();
+}
+let batchRunning = 0;
+function runBatch(){
+  while(batchRunning < 3){
+    const it = BATCH.find(x => x.state==="wait"); if(!it) break;
+    it.state = "run"; batchRunning++;
+    fetch("/api/identify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:{data:it.b64,media_type:"image/jpeg"}})})
+      .then(async r => { const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); it.r = j; it.state="done"; mergeBatchDup(it); })
+      .catch(e => { it.state="err"; it.err = e.message; })
+      .finally(() => { batchRunning--; renderBatch(); runBatch(); });
+  }
+  renderBatch();
+}
+const bkey = it => ((it.r?.nom||"").toLowerCase().trim()+"|"+(it.r?.millesime||"")+"|"+(it.r?.couleur||""));
+function mergeBatchDup(it){
+  const twin = BATCH.find(x => x!==it && x.state==="done" && it.r && it.r.nom && bkey(x)===bkey(it));
+  if(twin){ twin.qty += it.qty; twin.photos += 1; BATCH = BATCH.filter(x=>x!==it); }
+}
+function renderBatch(){
+  const n = BATCH.length, done = BATCH.filter(x=>x.state==="done").length, run = BATCH.filter(x=>x.state==="run"||x.state==="wait").length;
+  $("bstatus").textContent = n ? (run ? `Lecture des étiquettes… ${done} / ${n}` : `${done} vin${done>1?"s":""} reconnu${done>1?"s":""}. Vérifie, ajuste les quantités, puis ajoute.`) : "";
+  $("baddbtn").disabled = !done || run>0;
+  $("bsum").textContent = done ? `${BATCH.filter(x=>x.state==="done").reduce((a,x)=>a+(+x.qty||0),0)} bouteilles` : "";
+  $("blist").innerHTML = BATCH.map(it => {
+    const r = it.r || {};
+    const body = it.state==="done"
+      ? `<div class="bt"><input class="n" value="${esc(r.nom)}" onchange="bset('${it.id}','nom',this.value)" placeholder="Nom"> <input class="y" type="number" value="${r.millesime??""}" onchange="bset('${it.id}','millesime',this.value)" placeholder="Année"></div>
+         <div class="muted small">${esc([r.appellation, r.couleur, r.garde_debut&&r.garde_fin?`garde ${r.garde_debut}–${r.garde_fin}`:"", r.classe?`classe ${r.classe}`:"", `confiance ${r.confiance||"?"}`].filter(Boolean).join(" · "))}${it.photos>1?` · ${it.photos} photos regroupées`:""}</div>`
+      : it.state==="err" ? `<div class="err">Échec : ${esc(it.err)} <button class="btn small" onclick="bretry('${it.id}')">Réessayer</button></div>`
+      : `<div class="muted small">${it.state==="run"?"Lecture…":"En attente"}</div>`;
+    const q = it.state==="done" ? `<div class="bq">×<input type="number" min="1" value="${it.qty}" onchange="bset('${it.id}','qty',this.value)"><select onchange="bset('${it.id}','loc',this.value)">${D.locations.map(l=>`<option ${l===it.loc?"selected":""}>${esc(l)}</option>`).join("")}</select><button class="btn small" onclick="bdrop('${it.id}')" title="Retirer">×</button></div>` : "";
+    return `<div class="brow ${it.state!=="done"?"wait":""}"><img src="${it.thumb}" alt=""><div>${body}</div>${q}</div>`;
+  }).join("");
+}
+function bset(id, k, v){ const it = BATCH.find(x=>x.id===id); if(!it) return; if(k==="qty") it.qty = Math.max(1, +v||1); else if(k==="loc") it.loc = v; else if(k==="millesime") it.r.millesime = v===""?null:+v; else it.r[k] = v; }
+function bdrop(id){ BATCH = BATCH.filter(x=>x.id!==id); renderBatch(); }
+function bretry(id){ const it = BATCH.find(x=>x.id===id); if(it){ it.state="wait"; delete it.err; runBatch(); } }
+async function batchAdd(){
+  const items = BATCH.filter(x=>x.state==="done" && x.r && x.r.nom);
+  let added = 0, merged = 0;
+  for(const it of items){
+    const r = it.r;
+    let photo = null;
+    try{ const p = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:it.b64})})).json(); photo = p.path||null; }catch(e){}
+    const dup = D.wines.find(w => w.nom.toLowerCase()===r.nom.toLowerCase().trim() && (w.millesime||null)===(r.millesime||null));
+    if(dup){ dup.stock[it.loc] = (dup.stock[it.loc]||0) + it.qty; if(photo && !dup.photo) dup.photo = photo; merged++; }
+    else {
+      const stock = {}; stock[it.loc] = it.qty;
+      D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||"", couleur: r.couleur||"rouge",
+        cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null, accords: r.accords||[], classe: r.classe||null,
+        notes: r.description||"", prix: null, stock, photo});
+      added++;
+    }
+  }
+  dlg("dlg-batch").close(); save();
+  setStatus(`${added} vin${added>1?"s":""} ajouté${added>1?"s":""}${merged?`, ${merged} fusionné${merged>1?"s":""} avec l'existant`:""}`, "ok");
+}
+
 /* ============================================================ ouvrir une bouteille */
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
 function openBottle(id){
@@ -729,6 +905,9 @@ window.addEventListener("hashchange", () => go(location.hash.slice(1)));
 VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "soir";
 const WANT_ADD = location.hash === "#ajouter"; if(WANT_ADD) history.replaceState(null,"","#soir");
 document.querySelectorAll("#colseg button").forEach(b => b.onclick = () => { COL = b.dataset.c; render(); });
+document.querySelectorAll("#density button").forEach(b => b.onclick = () => { DENSITY = b.dataset.d; localStorage.setItem("cave-density", DENSITY); render(); });
+document.querySelectorAll("#themeseg button").forEach(b => b.onclick = () => applyTheme(b.dataset.t));
+applyTheme();
 load();
 </script>
 </body>
