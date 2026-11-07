@@ -1,0 +1,11 @@
+# Données personnelles : chaque cave a les siennes, elles ne vont pas sur le repo
+data.json
+data.json.tmp
+data.backup-*.json
+photos/
+# Clé API
+config.json
+# Système
+.DS_Store
+Thumbs.db
+__pycache__/

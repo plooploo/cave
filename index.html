@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F6F2; --card:#FFFFFF; --ink:#1F2422; --stone:#6F746F; --line:#DEDFD8; --soft:#ECEDE7;
+    --green:#28483B; --green-ink:#F4F7F5;
+    --rouge:#7B1E2E; --blanc:#C9A227; --rose:#E08E92; --bulles:#D3B15A;
+    --passe:#9E2F2F; --vite:#B8700D; --point:#2F7A4C; --garde:#6F746F;
+    --serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --lab:250px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--green)}
+
+  /* ---------- header ---------- */
+  .top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+  .top h1{font-size:24px;font-style:italic;font-weight:400}
+  .tabs{display:flex;gap:4px}
+  .tabs button{background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--stone);cursor:pointer;font-weight:500}
+  .tabs button:hover{color:var(--ink);background:var(--soft)}
+  .tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--green)}
+  .spacer{flex:1}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--card)}
+  .seg button{border:0;background:none;padding:4px 11px;border-radius:999px;cursor:pointer;color:var(--stone);font-size:13px;white-space:nowrap}
+  .seg button.on{background:var(--ink);color:#fff}
+  .status{font-size:12px;color:var(--stone);white-space:nowrap}
+  .status.err{color:var(--passe)}
+  .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .iconbtn:hover{border-color:var(--ink)}
+
+  /* ---------- buttons ---------- */
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+  .btn.primary:hover{background:#1f3a2f}
+  .btn.danger{color:var(--passe)}
+  .btn.small{padding:4px 9px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .fab{display:none}
+
+  /* ---------- layout ---------- */
+  main{max-width:1080px;margin:0 auto;padding:22px 20px 80px}
+  section.view{display:none}
+  section.view.on{display:block}
+  .lead{font-size:34px;line-height:1.1;max-width:18ch;margin-bottom:6px}
+  .muted{color:var(--stone)}
+  .small{font-size:13px}
+  .block{margin-top:28px}
+  .block h2{font-size:21px;margin-bottom:10px}
+  .block h2 small{font-family:var(--sans);font-weight:400;color:var(--stone);font-size:14px;margin-left:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media (max-width:860px){.two{grid-template-columns:1fr}}
+
+  /* ---------- stock bar ---------- */
+  .stockbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:14px 0 6px;max-width:560px}
+  .stockbar span{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--stone)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+
+  /* ---------- chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+  .chip:hover{border-color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ---------- wine rows ---------- */
+  .list{border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:14px 1fr auto;gap:0 12px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:start;cursor:pointer}
+  .row:hover{background:#fbfbf8}
+  .dot{width:12px;height:12px;border-radius:50%;margin-top:7px;border:1px solid rgba(0,0,0,.12)}
+  .dot.rouge{background:var(--rouge)} .dot.blanc{background:var(--blanc)} .dot.rosé{background:var(--rose)} .dot.effervescent{background:var(--bulles)}
+  .row .name{font-family:var(--serif);font-size:19px;line-height:1.2}
+  .row .name .v{color:var(--stone);font-weight:400;margin-left:6px;font-size:17px}
+  .row .sub{color:var(--stone);font-size:13px;margin-top:2px}
+  .row .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .qty{font-size:13px;color:var(--stone);white-space:nowrap}
+  .qty b{color:var(--ink);font-weight:600;font-size:15px}
+  .qty span{margin-left:8px}
+  .thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+
+  .win{margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;max-width:520px}
+  .track{position:relative;height:6px;border-radius:3px;background:var(--soft)}
+  .track .fill{position:absolute;top:0;bottom:0;border-radius:3px;opacity:.9}
+  .track .now{position:absolute;top:-4px;width:2px;height:14px;background:var(--ink);margin-left:-1px}
+  .fill.rouge{background:var(--rouge)} .fill.blanc{background:var(--blanc)} .fill.rosé{background:var(--rose)} .fill.effervescent{background:var(--bulles)}
+  .wl{font-size:12px;white-space:nowrap;color:var(--stone)}
+  .wl b{font-weight:600}
+  .st-passe{color:var(--passe)} .st-vite{color:var(--vite)} .st-point{color:var(--point)} .st-garde{color:var(--garde)} .st-inconnu{color:var(--stone)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .toolbar input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .empty{color:var(--stone);padding:26px 0;text-align:center}
+
+  /* ---------- horizon ---------- */
+  .hz{position:relative;overflow-x:auto}
+  .hz .in{min-width:640px;position:relative}
+  .hz .axis{display:grid;grid-template-columns:var(--lab) 1fr;position:sticky;top:0;background:var(--paper);z-index:2}
+  .hz .years{position:relative;height:22px;border-bottom:1px solid var(--line);font-size:12px;color:var(--stone)}
+  .hz .years span{position:absolute;top:0;transform:translateX(-50%)}
+  .hz .r{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;min-height:30px;border-bottom:1px solid var(--soft);cursor:pointer}
+  .hz .r:hover{background:#fbfbf8}
+  .hz .lab{font-family:var(--serif);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;display:flex;gap:8px;align-items:center}
+  .hz .lab .dot{margin-top:0;flex:none;width:9px;height:9px}
+  .hz .lab .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .hz .lab small{font-family:var(--sans);color:var(--stone);font-size:12px;flex:none}
+  .hz .tr{position:relative;height:14px}
+  .hz .tr .fill{position:absolute;top:2px;height:10px;border-radius:5px;opacity:.9}
+  .hz .tr .fill.rouge{background:var(--rouge)} .hz .tr .fill.blanc{background:var(--blanc)} .hz .tr .fill.rosé{background:var(--rose)} .hz .tr .fill.effervescent{background:var(--bulles)}
+  .hz .tr .n{position:absolute;right:calc(100% - var(--x));top:-2px;font-size:11px;color:var(--stone);padding-right:6px;white-space:nowrap}
+  .hz .nowline{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink);z-index:1;pointer-events:none}
+  .hz .nowline b{position:absolute;top:-1px;left:5px;font-size:11px;background:var(--ink);color:#fff;padding:1px 6px;border-radius:4px;font-weight:500}
+
+  /* ---------- journal ---------- */
+  .jrow{display:grid;grid-template-columns:86px 1fr auto;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:start}
+  .jrow .d{color:var(--stone);font-size:13px;padding-top:3px}
+  .jrow .n{font-family:var(--serif);font-size:17px}
+  .jrow .note{color:var(--stone);font-size:13px;margin-top:2px}
+  .stars{color:var(--blanc);letter-spacing:1px;font-size:14px}
+  .stars.pick span{cursor:pointer;font-size:24px;color:var(--line)}
+  .stars.pick span.on{color:var(--blanc)}
+
+  /* ---------- dialogs ---------- */
+  dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.18)}
+  dialog::backdrop{background:rgba(31,36,34,.45)}
+  dialog .dh{display:flex;align-items:center;gap:12px;padding:16px 20px 10px}
+  dialog .dh h2{font-size:22px;flex:1}
+  dialog .db{padding:4px 20px 18px;max-height:min(74vh,760px);overflow:auto}
+  dialog .df{display:flex;gap:10px;padding:12px 20px 18px;border-top:1px solid var(--line);align-items:center}
+  .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--stone);min-width:0}
+  .f label.full{grid-column:1/-1}
+  .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0;width:100%;font-size:15px}
+  .f input:focus,.f select:focus,.f textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+  .f textarea{min-height:56px;resize:vertical}
+  .photo{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:var(--paper)}
+  .photo img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:none}
+  .photo .t{flex:1;font-size:13px;color:var(--stone)}
+  .photo .t b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+  .ai{display:inline-flex;align-items:center;gap:6px}
+  .spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite;display:none}
+  .ai.busy .spin{display:inline-block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .stockin{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .stockin label{font-size:12px;color:var(--stone);display:flex;flex-direction:column;gap:4px;min-width:0}
+  .stockin input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:17px;text-align:center;width:100%;min-width:0}
+  .sub-h{font-size:12px;color:var(--stone);margin:16px 0 6px}
+  .loclist{display:flex;flex-direction:column;gap:6px}
+  .loclist div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .hint{font-size:13px;color:var(--stone)}
+  .ok{color:var(--point)}
+
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+  /* ---------- mobile ---------- */
+  @media (max-width:720px){
+    .top .in{padding:10px 14px;gap:10px}
+    .top .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(246,246,242,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20}
+    .top .tabs button{flex:1;padding:9px 4px;font-size:13px}
+    .top .tabs button.on{box-shadow:none;background:var(--soft)}
+    .top .status{display:none}
+    .btn.add-top{display:none}
+    .fab{display:flex;position:fixed;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;border:0;font-size:30px;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(40,72,59,.35);z-index:21;cursor:pointer}
+    main{padding:16px 14px 110px}
+    .lead{font-size:28px}
+    .row{grid-template-columns:12px 1fr}
+    .row .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:6px}
+    .win{grid-template-columns:1fr;gap:3px;max-width:none}
+    .wl{white-space:normal}
+    .f{grid-template-columns:1fr 1fr}
+    dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:16px 16px 0 0}
+    dialog .db{max-height:70vh}
+    :root{--lab:130px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <h1>Cave</h1>
+    <nav class="tabs" id="tabs">
+      <button data-v="soir" class="on">Ce soir</button>
+      <button data-v="cave">La cave</button>
+      <button data-v="horizon">Horizon</button>
+      <button data-v="journal">Journal</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="seg" id="locseg"></div>
+    <span id="status" class="status">…</span>
+    <button class="iconbtn" title="Réglages" onclick="openSettings()" aria-label="Réglages">⚙</button>
+    <button class="btn primary add-top" onclick="openWine()">+ Ajouter un vin</button>
+  </div>
+</header>
+<button class="fab" onclick="openWine()" aria-label="Ajouter un vin">+</button>
+
+<main>
+  <!-- ======= CE SOIR ======= -->
+  <section class="view on" id="v-soir">
+    <h2 class="lead">Qu'est-ce qu'on boit ce soir&nbsp;?</h2>
+    <div class="muted" id="statline"></div>
+    <div class="stockbar" id="stockbar"></div>
+    <div class="legend" id="legend"></div>
+
+    <div class="block">
+      <h2>Selon le plat</h2>
+      <div class="chips" id="dishchips"></div>
+      <div class="list" id="dishlist" style="margin-top:14px"></div>
+    </div>
+
+    <div class="two block">
+      <div>
+        <h2>À boire en priorité <small>fenêtre fermée ou qui se ferme</small></h2>
+        <div class="list" id="urgent"></div>
+      </div>
+      <div>
+        <h2>À point <small>dans leur fenêtre</small></h2>
+        <div class="list" id="ready"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= CAVE ======= -->
+  <section class="view" id="v-cave">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Chercher un vin, une appellation, un cépage…" oninput="render()">
+      <div class="seg" id="colseg">
+        <button data-c="" class="on">Tout</button><button data-c="rouge">Rouge</button><button data-c="blanc">Blanc</button><button data-c="rosé">Rosé</button><button data-c="effervescent">Bulles</button>
+      </div>
+      <select id="sort" onchange="render()">
+        <option value="urg">Par urgence</option>
+        <option value="nom">Par nom</option>
+        <option value="mill">Par millésime</option>
+        <option value="reg">Par région</option>
+        <option value="qty">Par quantité</option>
+      </select>
+      <label class="small muted" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="showEmpty" onchange="render()"> épuisés</label>
+    </div>
+    <div class="list" id="cavelist"></div>
+  </section>
+
+  <!-- ======= HORIZON ======= -->
+  <section class="view" id="v-horizon">
+    <h2 class="lead" style="font-size:26px">Fenêtres de dégustation</h2>
+    <p class="muted small" style="margin-top:0">Chaque barre va de l'année où le vin est bon à boire à la dernière année conseillée. Le trait pointillé, c'est aujourd'hui : tout ce qui est à gauche attend depuis trop longtemps.</p>
+    <div class="hz" id="hz"></div>
+  </section>
+
+  <!-- ======= JOURNAL ======= -->
+  <section class="view" id="v-journal">
+    <h2 class="lead" style="font-size:26px">Bouteilles ouvertes</h2>
+    <div class="muted" id="jstats"></div>
+    <div class="list block" id="jlist"></div>
+  </section>
+</main>
+
+<!-- ======= DIALOG VIN ======= -->
+<dialog id="dlg-wine">
+  <form method="dialog" onsubmit="return false">
+    <div class="dh"><h2 id="wtitle">Nouveau vin</h2><button class="btn small" type="button" onclick="dlg('dlg-wine').close()">Fermer</button></div>
+    <div class="db">
+      <input type="hidden" id="w_id">
+      <div class="photo">
+        <img id="w_preview" alt="">
+        <div class="t"><b id="photo_title">Prendre l'étiquette en photo</b><span id="photo_msg">La fiche se remplit toute seule (nom, millésime, garde, accords). Tu corriges ensuite.</span></div>
+        <input type="file" id="w_file" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(this)">
+        <button class="btn" type="button" onclick="document.getElementById('w_file').click()">📷 Photo</button>
+      </div>
+      <div class="f">
+        <label class="full">Nom (cuvée / château) <input id="w_nom" placeholder="Château Blaignan" required></label>
+        <label>Domaine / producteur <input id="w_domaine" placeholder="M. Chapoutier"></label>
+        <label>Appellation <input id="w_appellation" placeholder="Médoc"></label>
+        <label>Région <input id="w_region" placeholder="Bordeaux" list="dl_region"></label>
+        <label>Pays <input id="w_pays" value="France"></label>
+        <label>Couleur <select id="w_couleur"><option value="rouge">Rouge</option><option value="blanc">Blanc</option><option value="rosé">Rosé</option><option value="effervescent">Effervescent</option></select></label>
+        <label>Millésime <input id="w_millesime" type="number" min="1900" max="2100" placeholder="2018"></label>
+        <label class="full">Cépages <input id="w_cepages" placeholder="Cabernet sauvignon, Merlot"></label>
+        <label>À boire à partir de <input id="w_gd" type="number" min="1900" max="2100" placeholder="2022"></label>
+        <label>Jusqu'en <input id="w_gf" type="number" min="1900" max="2100" placeholder="2030"></label>
+        <label class="full">Notes <textarea id="w_notes" placeholder="Offert par…, acheté au salon de…, style, conseil de service"></textarea></label>
+        <label>Prix (€, optionnel) <input id="w_prix" type="number" step="0.5" min="0"></label>
+      </div>
+      <div class="sub-h">Accords</div>
+      <div class="chips" id="w_accords"></div>
+      <div class="sub-h">Bouteilles en stock</div>
+      <div class="stockin" id="w_stock"></div>
+      <datalist id="dl_region"><option>Bordeaux</option><option>Bourgogne</option><option>Rhône</option><option>Loire</option><option>Champagne</option><option>Alsace</option><option>Sud-Ouest</option><option>Languedoc</option><option>Roussillon</option><option>Provence</option><option>Beaujolais</option><option>Jura</option></datalist>
+    </div>
+    <div class="df">
+      <button class="btn ai" type="button" id="aibtn" onclick="aiComplete()"><span class="spin"></span>✦ Compléter avec l'IA</button>
+      <span class="spacer"></span>
+      <button class="btn danger" type="button" id="wdel" onclick="deleteWine()">Supprimer</button>
+      <button class="btn primary" type="button" onclick="saveWine()">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ======= DIALOG OUVRIR ======= -->
+<dialog id="dlg-open">
+  <div class="dh"><h2>On ouvre</h2><button class="btn small" type="button" onclick="dlg('dlg-open').close()">Annuler</button></div>
+  <div class="db">
+    <div class="row" style="cursor:default;border:0;padding:0 0 10px" id="o_wine"></div>
+    <div class="f">
+      <label>Prise où <select id="o_loc"></select></label>
+      <label>Date <input type="date" id="o_date"></label>
+      <label class="full">Note <div class="stars pick" id="o_stars"><span data-r="1">●</span><span data-r="2">●</span><span data-r="3">●</span><span data-r="4">●</span><span data-r="5">●</span></div></label>
+      <label class="full">Commentaire <textarea id="o_note" placeholder="Avec qui, avec quoi, comment c'était"></textarea></label>
+    </div>
+  </div>
+  <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="confirmOpen()">C'est ouvert</button></div>
+</dialog>
+
+<!-- ======= DIALOG PREMIÈRE OUVERTURE ======= -->
+<dialog id="dlg-setup">
+  <div class="dh"><h2>Bienvenue dans la cave</h2></div>
+  <div class="db">
+    <p class="hint" style="margin-top:0">Trois réglages et c'est parti. Tout se change ensuite dans ⚙ Réglages.</p>
+    <div class="f">
+      <label class="full">Nom de la cave <input id="s_nom" placeholder="Cave de Julien"></label>
+      <label class="full">Où sont rangées les bouteilles (un lieu par ligne) <textarea id="s_locs">Maison</textarea></label>
+      <label class="full">Clé API Anthropic (optionnel) <input id="s_key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    </div>
+    <p class="hint">La clé sert à remplir les fiches à partir d'une photo d'étiquette (quelques centimes par photo). Elle reste sur cet ordinateur, dans <code>config.json</code>. Sans clé, tout fonctionne en saisie manuelle.</p>
+    <p class="hint">Tu as déjà une sauvegarde ? <button class="btn small" type="button" onclick="document.getElementById('importFile').click()">Importer un fichier JSON</button></p>
+  </div>
+  <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="finishSetup()">Créer ma cave</button></div>
+</dialog>
+
+<!-- ======= DIALOG RÉGLAGES ======= -->
+<dialog id="dlg-settings">
+  <div class="dh"><h2>Réglages</h2><button class="btn small" type="button" onclick="dlg('dlg-settings').close()">Fermer</button></div>
+  <div class="db">
+    <div class="sub-h">Lieux de stockage</div>
+    <div class="loclist" id="loclist"></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="newloc" placeholder="Nouveau lieu (ex. Chez mamie)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="addLoc()">Ajouter</button></div>
+    <div class="sub-h">Nom de la cave</div>
+    <div style="display:flex;gap:8px"><input id="set_nom" placeholder="Cave" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="D.nom=$('set_nom').value.trim();save();dlg('dlg-settings').close()">Renommer</button></div>
+    <div class="sub-h">Reconnaissance photo</div>
+    <div class="hint" id="aistatus"></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="set_key" type="password" autocomplete="off" placeholder="Clé API Anthropic (sk-ant-…)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn" onclick="saveKey($('set_key').value)">Enregistrer</button><button class="btn" onclick="saveKey('')" title="Désactiver">Retirer</button></div>
+    <div class="sub-h">Données</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportJSON()">Exporter (JSON)</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Importer</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(this)">
+    </div>
+    <p class="hint">Les données vivent dans <code>data.json</code> à côté du serveur. L'export sert de sauvegarde ou pour passer sur une autre machine.</p>
+  </div>
+</dialog>
+
+<script>
+/* ============================================================ état */
+const NOW = new Date().getFullYear();
+const ACCORDS_DEFAULT = ["apéro","fruits de mer","poisson","volaille","viande blanche","viande rouge","grillades","gibier","charcuterie","fromage","plats épicés","cuisine asiatique","pâtes/pizza","légumes","dessert","fête"];
+let ACCORDS = ACCORDS_DEFAULT.slice();
+let D = {version:1, nom:"", locations:["Maison"], wines:[], journal:[]};
+let LOC = "";            // filtre lieu global ("" = partout)
+let COL = "";            // filtre couleur (vue cave)
+let DISH = "";           // accord sélectionné (ce soir)
+let VIEW = "soir";
+let AI = false;
+let pendingPhoto = null; // base64 jpeg en attente d'enregistrement
+let openTarget = null;   // vin en cours d'ouverture
+let openRating = 0;
+
+const $ = id => document.getElementById(id);
+const dlg = id => $(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* ============================================================ persistance */
+let saveTimer = null;
+function setStatus(t, cls){ const s=$("status"); s.textContent=t; s.className="status "+(cls||""); }
+function save(){
+  try{ localStorage.setItem("cave-backup", JSON.stringify(D)); }catch(e){}
+  clearTimeout(saveTimer);
+  setStatus("Enregistrement…");
+  saveTimer = setTimeout(async ()=>{
+    try{
+      const r = await fetch("/api/data",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(D)});
+      if(!r.ok) throw new Error(r.status);
+      setStatus("Enregistré","ok");
+    }catch(e){ setStatus("Pas enregistré sur le disque (serveur ?)","err"); }
+  },400);
+  render();
+}
+async function load(){
+  let fresh = false;
+  try{
+    const r = await fetch("/api/data"); const d = await r.json();
+    if(d && d.wines){ D = d; setStatus("Enregistré","ok"); }
+    else { const b = localStorage.getItem("cave-backup"); if(b) D = JSON.parse(b); else fresh = true; setStatus("Cave vide"); }
+  }catch(e){
+    const b = localStorage.getItem("cave-backup"); if(b) D = JSON.parse(b);
+    setStatus("Serveur injoignable : lecture locale","err");
+  }
+  try{ const c = await (await fetch("/api/config")).json(); AI = !!c.ai; if(c.accords) ACCORDS = c.accords; }catch(e){}
+  D.locations = D.locations && D.locations.length ? D.locations : ["Maison"];
+  D.journal = D.journal || [];
+  render();
+  if(fresh){ dlg("dlg-setup").showModal(); return; }
+  if(WANT_ADD) openWine();
+}
+async function saveKey(k){
+  try{
+    const r = await (await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({anthropic_api_key:k})})).json();
+    AI = !!r.ai; return true;
+  }catch(e){ alert("Impossible d'enregistrer la clé (serveur injoignable)."); return false; }
+}
+async function finishSetup(){
+  const locs = $("s_locs").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  D = {version:1, nom:$("s_nom").value.trim(), locations: locs.length ? locs : ["Maison"], wines:[], journal:[]};
+  const k = $("s_key").value.trim(); if(k) await saveKey(k);
+  dlg("dlg-setup").close(); save();
+}
+
+/* ============================================================ helpers vin */
+function qty(w, loc){ const s = w.stock||{}; if(loc) return s[loc]||0; return Object.values(s).reduce((a,b)=>a+(+b||0),0); }
+function status(w){
+  const d = w.garde_debut, f = w.garde_fin;
+  if(!d && !f) return {k:"inconnu", l:"garde inconnue", r:3};
+  if(f && f < NOW) return {k:"passe", l:"à boire sans attendre", r:0};
+  if(f && f <= NOW+1) return {k:"vite", l:"à boire vite", r:1};
+  if(!d || d <= NOW) return {k:"point", l:"à point", r:2};
+  return {k:"garde", l:"à garder jusqu'en "+d, r:4};
+}
+function range(ws){
+  let a=NOW-3, b=NOW+3;
+  ws.forEach(w=>{ if(w.garde_debut) a=Math.min(a,w.garde_debut); if(w.garde_fin) b=Math.max(b,w.garde_fin); });
+  return [a-1, b+1];
+}
+function pct(y, R){ return Math.max(0, Math.min(100, (y-R[0])/(R[1]-R[0])*100)); }
+function winBar(w, R){
+  const st = status(w);
+  if(st.k==="inconnu") return `<div class="win"><div class="track"><span class="now" style="left:${pct(NOW,R)}%"></span></div><span class="wl st-inconnu">garde non renseignée</span></div>`;
+  const d = w.garde_debut || (w.garde_fin - 3), f = w.garde_fin || (w.garde_debut + 4);
+  const l = pct(d,R), r = pct(f+1,R);
+  return `<div class="win"><div class="track"><span class="fill ${w.couleur}" style="left:${l}%;width:${Math.max(1.5,r-l)}%"></span><span class="now" style="left:${pct(NOW,R)}%"></span></div><span class="wl st-${st.k}"><b>${st.l}</b> · ${d}–${f}</span></div>`;
+}
+function subline(w){
+  return [w.appellation, w.region && w.region!==w.appellation ? w.region : "", w.domaine && w.domaine!==w.nom ? w.domaine : "", (w.cepages||[]).join(", ")].filter(Boolean).join(" · ");
+}
+function qtyHtml(w){
+  const parts = D.locations.filter(l => (w.stock||{})[l]).map(l => `<span><b>×${w.stock[l]}</b> ${esc(l)}</span>`);
+  return parts.length ? parts.join("") : `<span class="muted">épuisé</span>`;
+}
+function rowHtml(w, R, opts={}){
+  const canOpen = qty(w, LOC) > 0;
+  return `<div class="row" onclick="openWine('${w.id}')">
+    <span class="dot ${w.couleur}"></span>
+    <div>
+      <div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}</div>
+      <div class="sub">${esc(subline(w))}</div>
+      ${winBar(w,R)}
+    </div>
+    <div class="right">
+      <div class="qty">${qtyHtml(w)}</div>
+      ${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:""}
+    </div>
+  </div>`;
+}
+function visible(){ return D.wines.filter(w => qty(w, LOC) > 0); }
+const byUrg = (a,b) => status(a).r - status(b).r || (a.garde_fin||9999)-(b.garde_fin||9999) || (a.nom||"").localeCompare(b.nom);
+
+/* ============================================================ rendu */
+function render(){
+  renderHeader();
+  if(VIEW==="soir") renderSoir();
+  if(VIEW==="cave") renderCave();
+  if(VIEW==="horizon") renderHorizon();
+  if(VIEW==="journal") renderJournal();
+}
+function renderHeader(){
+  document.querySelector(".top h1").textContent = D.nom || "Cave"; document.title = D.nom || "Cave";
+  const seg = $("locseg");
+  const items = ["", ...D.locations];
+  seg.innerHTML = items.map(l => `<button class="${LOC===l?"on":""}" onclick="LOC='${esc(l)}';render()">${l?esc(l):"Partout"}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v===VIEW));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id==="v-"+VIEW));
+}
+function renderSoir(){
+  const ws = visible(); const R = range(ws);
+  const tot = ws.reduce((a,w)=>a+qty(w,LOC),0);
+  const byCol = {rouge:0, blanc:0, "rosé":0, effervescent:0};
+  ws.forEach(w => byCol[w.couleur] = (byCol[w.couleur]||0) + qty(w,LOC));
+  const where = LOC ? "" : " · " + D.locations.map(l => `${D.wines.reduce((a,w)=>a+qty(w,l),0)} ${esc(l).toLowerCase()==="maison"?"à la maison":esc(l).toLowerCase()}`).join(", ");
+  $("statline").innerHTML = tot ? `${tot} bouteille${tot>1?"s":""}, ${ws.length} référence${ws.length>1?"s":""}${where}.` : "Rien en stock ici. Ajoute un vin avec le bouton +.";
+  const names = {rouge:"rouges", blanc:"blancs", "rosé":"rosés", effervescent:"bulles"};
+  $("stockbar").innerHTML = Object.keys(byCol).filter(c=>byCol[c]).map(c => `<span style="width:${byCol[c]/tot*100}%;background:var(--${c==="rosé"?"rose":c==="effervescent"?"bulles":c})"></span>`).join("");
+  $("legend").innerHTML = Object.keys(byCol).filter(c=>byCol[c]).map(c => `<span><i style="background:var(--${c==="rosé"?"rose":c==="effervescent"?"bulles":c})"></i>${byCol[c]} ${names[c]}</span>`).join("");
+
+  $("dishchips").innerHTML = ACCORDS.map(a => `<button class="chip ${DISH===a?"on":""}" onclick="DISH=DISH==='${esc(a)}'?'':'${esc(a)}';render()">${esc(a)}</button>`).join("");
+  const dl = $("dishlist");
+  if(!DISH){ dl.innerHTML = `<div class="empty small">Choisis ce que vous mangez : la cave propose, en commençant par ce qui doit partir.</div>`; }
+  else {
+    const m = ws.filter(w => (w.accords||[]).includes(DISH)).sort(byUrg);
+    dl.innerHTML = m.length ? m.slice(0,8).map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien d'évident pour « ${esc(DISH)} » en stock. Les accords se règlent dans la fiche de chaque vin.</div>`;
+  }
+  const urg = ws.filter(w => status(w).r <= 1).sort(byUrg);
+  const rdy = ws.filter(w => status(w).r === 2).sort(byUrg);
+  $("urgent").innerHTML = urg.length ? urg.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien qui presse. Belle cave.</div>`;
+  $("ready").innerHTML = rdy.length ? rdy.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Rien dans sa fenêtre pour l'instant.</div>`;
+}
+function renderCave(){
+  document.querySelectorAll("#colseg button").forEach(b => b.classList.toggle("on", b.dataset.c===COL));
+  const q = ($("q").value||"").trim().toLowerCase();
+  let ws = $("showEmpty").checked ? D.wines.slice() : visible();
+  if(COL) ws = ws.filter(w => w.couleur===COL);
+  if(q) ws = ws.filter(w => [w.nom,w.domaine,w.appellation,w.region,w.pays,(w.cepages||[]).join(" "),w.millesime,w.notes].join(" ").toLowerCase().includes(q));
+  const s = $("sort").value;
+  const sorters = {
+    urg: byUrg,
+    nom: (a,b)=>(a.nom||"").localeCompare(b.nom)||(a.millesime||0)-(b.millesime||0),
+    mill: (a,b)=>(a.millesime||0)-(b.millesime||0)||(a.nom||"").localeCompare(b.nom),
+    reg: (a,b)=>(a.region||"").localeCompare(b.region||"")||(a.appellation||"").localeCompare(b.appellation||"")||(a.nom||"").localeCompare(b.nom),
+    qty: (a,b)=>qty(b,LOC)-qty(a,LOC)||(a.nom||"").localeCompare(b.nom),
+  };
+  ws.sort(sorters[s]||byUrg);
+  const R = range(visible());
+  $("cavelist").innerHTML = ws.length ? ws.map(w=>rowHtml(w,R)).join("") : `<div class="empty">Aucun vin ne correspond.</div>`;
+}
+function renderHorizon(){
+  const ws = visible().filter(w => w.garde_debut || w.garde_fin).sort((a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0));
+  const unknown = visible().filter(w => !w.garde_debut && !w.garde_fin);
+  if(!ws.length){ $("hz").innerHTML = `<div class="empty">Renseigne les fenêtres de garde dans les fiches pour voir la frise.</div>`; return; }
+  const R = range(ws);
+  let years = ""; for(let y=R[0]; y<=R[1]; y++){ if((R[1]-R[0])>14 && y%2) continue; years += `<span style="left:${pct(y,R)}%">${y}</span>`; }
+  const rows = ws.map(w => {
+    const d = w.garde_debut || (w.garde_fin-3), f = w.garde_fin || (w.garde_debut+4);
+    const l = pct(d,R), r = pct(f+1,R);
+    return `<div class="r" onclick="openWine('${w.id}')">
+      <div class="lab"><span class="dot ${w.couleur}"></span><span class="nm">${esc(w.nom)}</span><small>${w.millesime||""} ×${qty(w,LOC)}</small></div>
+      <div class="tr"><span class="fill ${w.couleur}" style="left:${l}%;width:${Math.max(1,r-l)}%" title="${d}–${f}"></span></div>
+    </div>`;
+  }).join("");
+  $("hz").innerHTML = `<div class="in">
+    <div class="axis"><div></div><div class="years">${years}</div></div>
+    <div style="position:relative">
+      <div class="nowline" style="left:calc(var(--lab) + (100% - var(--lab)) * ${pct(NOW+0.5,R)/100})"><b>${NOW}</b></div>
+      ${rows}
+    </div>
+  </div>` + (unknown.length ? `<p class="hint" style="margin-top:12px">Sans fenêtre renseignée : ${unknown.map(w=>esc(w.nom)+(w.millesime?" "+w.millesime:"")).join(", ")}.</p>` : "");
+}
+function renderJournal(){
+  const j = D.journal.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  const thisYear = j.filter(e => (e.date||"").startsWith(String(NOW))).length;
+  $("jstats").textContent = j.length ? `${j.length} bouteille${j.length>1?"s":""} ouverte${j.length>1?"s":""} au total, ${thisYear} en ${NOW}.` : "Quand tu ouvres une bouteille (bouton « J'ouvre »), elle apparaît ici.";
+  $("jlist").innerHTML = j.map(e => {
+    const w = D.wines.find(x=>x.id===e.wine_id);
+    const name = w ? `${esc(w.nom)}${w.millesime?" "+w.millesime:""}` : esc(e.label||"vin supprimé");
+    const stars = e.rating ? `<span class="stars">${"●".repeat(e.rating)}</span>` : "";
+    return `<div class="jrow"><div class="d">${fmtDate(e.date)}</div><div><div class="n">${name} ${stars}</div><div class="note">${esc([e.location, e.note].filter(Boolean).join(" · "))}</div></div><button class="btn small" onclick="undoOpen('${e.id}')" title="Annuler et remettre la bouteille en stock">Annuler</button></div>`;
+  }).join("");
+}
+function fmtDate(s){ if(!s) return ""; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; }
+
+/* ============================================================ fiche vin */
+function openWine(id){
+  const w = id ? D.wines.find(x=>x.id===id) : null;
+  pendingPhoto = null;
+  $("w_id").value = w ? w.id : "";
+  $("wtitle").textContent = w ? "Fiche" : "Nouveau vin";
+  $("wdel").style.display = w ? "" : "none";
+  ["nom","domaine","appellation","region","pays","millesime","notes","prix"].forEach(k => $("w_"+k).value = w ? (w[k] ?? "") : (k==="pays"?"France":""));
+  $("w_couleur").value = w ? w.couleur : "rouge";
+  $("w_cepages").value = w ? (w.cepages||[]).join(", ") : "";
+  $("w_gd").value = w ? (w.garde_debut||"") : "";
+  $("w_gf").value = w ? (w.garde_fin||"") : "";
+  const acc = new Set(w ? (w.accords||[]) : []);
+  $("w_accords").innerHTML = ACCORDS.map(a => `<button type="button" class="chip ${acc.has(a)?"on":""}" data-a="${esc(a)}" onclick="this.classList.toggle('on')">${esc(a)}</button>`).join("");
+  $("w_stock").innerHTML = D.locations.map(l => `<label>${esc(l)}<input type="number" min="0" data-loc="${esc(l)}" value="${w ? ((w.stock||{})[l]||0) : (l===(LOC||D.locations[0])?1:0)}"></label>`).join("");
+  const img = $("w_preview"); img.style.display = w && w.photo ? "" : "none"; img.src = w && w.photo ? w.photo : "";
+  $("photo_title").textContent = w && w.photo ? "Étiquette" : "Prendre l'étiquette en photo";
+  $("photo_msg").textContent = AI ? "La fiche se remplit toute seule (nom, millésime, garde, accords). Tu corriges ensuite." : "Pas de clé API : la photo est gardée, mais la fiche est à remplir à la main.";
+  $("aibtn").disabled = !AI; $("aibtn").title = AI ? "" : "Ajoute une clé API Anthropic (voir Réglages)";
+  dlg("dlg-wine").showModal();
+  if(!w) setTimeout(()=>$("w_nom").focus(), 50);
+}
+function readForm(){
+  const num = v => v==="" || v==null ? null : +v;
+  const stock = {}; $("w_stock").querySelectorAll("input").forEach(i => stock[i.dataset.loc] = Math.max(0, +i.value||0));
+  return {
+    nom: $("w_nom").value.trim(), domaine: $("w_domaine").value.trim(), appellation: $("w_appellation").value.trim(),
+    region: $("w_region").value.trim(), pays: $("w_pays").value.trim(), couleur: $("w_couleur").value,
+    millesime: num($("w_millesime").value), cepages: $("w_cepages").value.split(",").map(s=>s.trim()).filter(Boolean),
+    garde_debut: num($("w_gd").value), garde_fin: num($("w_gf").value),
+    accords: [...$("w_accords").querySelectorAll(".chip.on")].map(c=>c.dataset.a),
+    notes: $("w_notes").value.trim(), prix: num($("w_prix").value), stock,
+  };
+}
+function fillForm(r){
+  const set = (id, v) => { if(v!=null && v!=="") $(id).value = v; };
+  set("w_nom", r.nom); set("w_domaine", r.domaine); set("w_appellation", r.appellation); set("w_region", r.region); set("w_pays", r.pays);
+  if(r.couleur) $("w_couleur").value = r.couleur;
+  set("w_millesime", r.millesime); set("w_gd", r.garde_debut); set("w_gf", r.garde_fin);
+  if(r.cepages && r.cepages.length) $("w_cepages").value = r.cepages.join(", ");
+  if(r.accords && r.accords.length) $("w_accords").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", r.accords.includes(c.dataset.a)));
+  if(r.description && !$("w_notes").value) $("w_notes").value = r.description;
+}
+async function saveWine(){
+  const f = readForm();
+  if(!f.nom){ $("w_nom").focus(); return; }
+  if(f.garde_debut && f.garde_fin && f.garde_fin < f.garde_debut){ alert("La fin de garde est avant le début."); return; }
+  if(pendingPhoto){
+    try{ const r = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:pendingPhoto})})).json(); if(r.path) f.photo = r.path; }catch(e){}
+  }
+  const id = $("w_id").value;
+  if(id){
+    const w = D.wines.find(x=>x.id===id); Object.assign(w, f);
+  } else {
+    const dup = D.wines.find(w => w.nom.toLowerCase()===f.nom.toLowerCase() && (w.millesime||null)===(f.millesime||null));
+    if(dup && confirm(`« ${dup.nom}${dup.millesime?" "+dup.millesime:""} » existe déjà. Ajouter ces bouteilles au stock existant ?`)){
+      D.locations.forEach(l => dup.stock[l] = (dup.stock[l]||0) + (f.stock[l]||0));
+      if(f.photo && !dup.photo) dup.photo = f.photo;
+    } else {
+      D.wines.push(Object.assign({id: uid(), ajoute_le: today()}, f));
+    }
+  }
+  dlg("dlg-wine").close(); save();
+}
+function deleteWine(){
+  const id = $("w_id").value; const w = D.wines.find(x=>x.id===id);
+  if(!w || !confirm(`Supprimer « ${w.nom} » de la cave ? (le journal garde les bouteilles déjà bues)`)) return;
+  D.journal.forEach(e => { if(e.wine_id===id){ e.label = w.nom + (w.millesime?" "+w.millesime:""); } });
+  D.wines = D.wines.filter(x=>x.id!==id);
+  dlg("dlg-wine").close(); save();
+}
+
+/* ---- photo & IA */
+function onPhoto(input){
+  const file = input.files && input.files[0]; if(!file) return;
+  const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const max = 1400; const k = Math.min(1, max/Math.max(img.width,img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const dataUrl = c.toDataURL("image/jpeg",.82);
+    pendingPhoto = dataUrl.split(",")[1];
+    const p = $("w_preview"); p.src = dataUrl; p.style.display = "";
+    $("photo_title").textContent = "Étiquette prise";
+    URL.revokeObjectURL(url); input.value = "";
+    if(AI) aiComplete(pendingPhoto);
+  };
+  img.src = url;
+}
+async function aiComplete(imageB64){
+  const btn = $("aibtn"); if(btn.classList.contains("busy")) return;
+  btn.classList.add("busy"); $("photo_msg").textContent = imageB64 ? "Lecture de l'étiquette…" : "Recherche à partir des champs remplis…";
+  const f = readForm();
+  const hints = {nom:f.nom, domaine:f.domaine, appellation:f.appellation, region:f.region, millesime:f.millesime, couleur: f.nom ? f.couleur : ""};
+  if(!imageB64 && !f.nom){ $("photo_msg").textContent = "Tape au moins le nom du vin, ou prends une photo."; btn.classList.remove("busy"); return; }
+  try{
+    const body = {hints}; if(imageB64) body.image = {data:imageB64, media_type:"image/jpeg"};
+    const r = await fetch("/api/identify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error||r.status);
+    fillForm(j);
+    $("photo_msg").textContent = `Fiche remplie (confiance ${j.confiance}). Vérifie le millésime et la garde avant d'enregistrer.`;
+  }catch(e){ $("photo_msg").textContent = "Échec : " + e.message; }
+  btn.classList.remove("busy");
+}
+
+/* ============================================================ ouvrir une bouteille */
+function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function openBottle(id){
+  const w = D.wines.find(x=>x.id===id); if(!w) return; openTarget = w; openRating = 0;
+  $("o_wine").innerHTML = `<span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}</div><div class="sub">${esc(subline(w))}</div></div>`;
+  const locs = D.locations.filter(l => (w.stock||{})[l] > 0);
+  $("o_loc").innerHTML = locs.map(l => `<option ${l===LOC?"selected":""}>${esc(l)}</option>`).join("");
+  $("o_date").value = today(); $("o_note").value = "";
+  $("o_stars").querySelectorAll("span").forEach(s => { s.classList.remove("on"); s.onclick = () => { openRating = +s.dataset.r; $("o_stars").querySelectorAll("span").forEach(x => x.classList.toggle("on", +x.dataset.r <= openRating)); }; });
+  dlg("dlg-open").showModal();
+}
+function confirmOpen(){
+  const w = openTarget; const loc = $("o_loc").value; if(!w || !loc) return;
+  w.stock[loc] = Math.max(0, (w.stock[loc]||0) - 1);
+  D.journal.push({id: uid(), ts: Date.now(), date: $("o_date").value || today(), wine_id: w.id, location: loc, rating: openRating||null, note: $("o_note").value.trim()});
+  dlg("dlg-open").close(); save();
+}
+function undoOpen(id){
+  const e = D.journal.find(x=>x.id===id); if(!e) return;
+  const w = D.wines.find(x=>x.id===e.wine_id);
+  if(!confirm(w ? `Annuler cette ouverture et remettre une bouteille « ${w.nom} » ${e.location?"à "+e.location:""} ?` : "Retirer cette ligne du journal ?")) return;
+  if(w && e.location){ w.stock[e.location] = (w.stock[e.location]||0) + 1; }
+  D.journal = D.journal.filter(x=>x.id!==id); save();
+}
+
+/* ============================================================ réglages */
+function openSettings(){
+  $("loclist").innerHTML = D.locations.map(l => `<div><span>${esc(l)} <span class="muted small">· ${D.wines.reduce((a,w)=>a+qty(w,l),0)} bouteilles</span></span>${D.locations.length>1?`<button class="btn small" onclick="removeLoc('${esc(l)}')">Retirer</button>`:""}</div>`).join("");
+  $("set_nom").value = D.nom || ""; $("set_key").value = "";
+  $("aistatus").innerHTML = AI ? `<span class="ok">Activée.</span> Les photos d'étiquettes sont envoyées à Claude pour remplir la fiche (quelques centimes par photo).` : `Désactivée. Colle une clé API Anthropic ci-dessous pour l'activer. Tout le reste fonctionne sans.`;
+  dlg("dlg-settings").showModal();
+}
+function addLoc(){ const v = $("newloc").value.trim(); if(!v || D.locations.includes(v)) return; D.locations.push(v); $("newloc").value=""; save(); openSettings(); }
+function removeLoc(l){
+  const n = D.wines.reduce((a,w)=>a+qty(w,l),0);
+  if(n && !confirm(`« ${l} » contient encore ${n} bouteille(s). Les retirer du stock aussi ?`)) return;
+  D.locations = D.locations.filter(x=>x!==l); D.wines.forEach(w => { if(w.stock) delete w.stock[l]; }); if(LOC===l) LOC="";
+  save(); openSettings();
+}
+function exportJSON(){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:"application/json"}));
+  a.download = `cave-${today()}.json`; a.click();
+}
+function importJSON(input){
+  const f = input.files[0]; if(!f) return;
+  f.text().then(t => { const d = JSON.parse(t); if(!d.wines) throw 0; if(!D.wines.length || confirm("Remplacer toutes les données actuelles par ce fichier ?")){ D = d; save(); dlg("dlg-settings").close(); dlg("dlg-setup").close(); } }).catch(()=>alert("Fichier invalide.")); input.value="";
+}
+
+/* ============================================================ init */
+const VIEWS = ["soir","cave","horizon","journal"];
+function go(v){ VIEW = VIEWS.includes(v) ? v : "soir"; if(location.hash !== "#"+VIEW) history.replaceState(null,"","#"+VIEW); render(); window.scrollTo(0,0); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "soir";
+const WANT_ADD = location.hash === "#ajouter"; if(WANT_ADD) history.replaceState(null,"","#soir");
+document.querySelectorAll("#colseg button").forEach(b => b.onclick = () => { COL = b.dataset.c; render(); });
+load();
+</script>
+</body>
+</html>
