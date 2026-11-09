@@ -17,7 +17,7 @@
     --passe:#9E2F2F; --vite:#B8700D; --point:#2F7A4C; --garde:#6F746F;
     --serif:"Fraunces",Georgia,"Times New Roman",serif;
     --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --lab:250px;
+    --lab:250px; --h:36px;
   }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
     --paper:#15171A; --card:#1E2124; --ink:#ECEBE4; --muted:#9A9E97; --line:#2C3035; --soft:#262A2F;
@@ -44,29 +44,37 @@
 
   /* ---------- header ---------- */
   .top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
-  .top .in{max-width:1200px;margin:0 auto;padding:10px 32px;display:flex;align-items:center;gap:14px}
-  .top h1{font-size:24px;font-style:italic;font-weight:400;display:flex;align-items:center;gap:8px}
+  .top .in{max-width:1200px;margin:0 auto;padding:0 32px;height:60px;display:flex;align-items:center;gap:12px}
+  .top .grp{display:flex;align-items:center;gap:10px}
+  .top .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+  .top h1{font-size:24px;font-style:italic;font-weight:400;display:flex;align-items:center;gap:8px;margin-right:10px}
   .top h1 .logo{flex:none;color:var(--ink)}
   .tabs{display:flex;gap:4px}
   .tabs button{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px 8px;margin:0 6px;color:var(--stone);cursor:pointer;font-weight:500}
   .tabs button:hover{color:var(--ink)}
   .tabs button.on{color:var(--ink);border-bottom-color:var(--green)}
   .spacer{flex:1}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--card)}
-  .seg button{border:0;background:none;padding:4px 11px;border-radius:999px;cursor:pointer;color:var(--stone);font-size:13px;white-space:nowrap}
+  .seg{display:inline-flex;align-items:center;height:var(--h);border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card);box-sizing:border-box}
+  .seg button{border:0;background:none;height:100%;padding:0 12px;border-radius:999px;cursor:pointer;color:var(--stone);font-size:13px;white-space:nowrap;display:inline-flex;align-items:center}
   .seg button.on{background:var(--ink);color:var(--paper)}
-  .status{font-size:12px;color:var(--stone);white-space:nowrap}
+  .status{font-size:12px;color:var(--stone);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+  .status.ok::before{background:var(--point)}
+  .status.err::before{background:var(--passe)}
+  .status.ok{font-size:0}
+  .status.ok::before{font-size:12px}
   .status.err{color:var(--passe)}
-  .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;width:var(--h);height:var(--h);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);flex:none}
   .iconbtn:hover{border-color:var(--ink)}
 
   /* ---------- buttons ---------- */
-  .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;height:var(--h);padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;line-height:1;color:var(--ink);text-decoration:none;font-weight:500;box-sizing:border-box}
   .btn:hover{border-color:var(--ink)}
+  a.btn,a.btn:hover{color:var(--ink);text-decoration:none}
   .btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green)}
   .btn.primary:hover{filter:brightness(.92)}
   .btn.danger{color:var(--passe)}
-  .btn.small{padding:4px 9px;font-size:13px}
+  .btn.small{height:28px;padding:0 10px;font-size:13px}
   .btn:disabled{opacity:.5;cursor:default}
   .fab{display:none}
 
@@ -134,20 +142,51 @@
   .app{display:none}
   .compact .app{display:block}
 
-  /* ---------- lot de photos ---------- */
-  .batchlist{display:flex;flex-direction:column;gap:8px}
-  .brow{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-  .brow img{width:48px;height:48px;object-fit:cover;border-radius:6px}
-  .brow .bt{font-size:13px}
-  .brow .bt input{padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px}
-  .brow .bt input.n{width:55%;min-width:120px}
-  .brow .bt input.y{width:70px}
-  .brow .bq{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
-  .brow .bq input{width:52px;text-align:center;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-  .brow .bq select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:12px}
-  .brow.wait{opacity:.6}
+  /* ---------- ajouter à la cave ---------- */
+  dialog.wide{max-width:900px}
+  .drop{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--paper);color:var(--stone);margin-bottom:12px}
+  .drop.over{border-color:var(--green);background:var(--soft)}
+  .drop .dt{flex:1;font-size:14px}
+  .drop.off .dt{color:var(--vite)}
+  .bbar{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
+  .btable{border-top:1px solid var(--line)}
+  .bhead,.brow{display:grid;grid-template-columns:56px minmax(0,1.6fr) minmax(0,1.2fr) 150px 110px 64px;gap:0 14px;align-items:center;padding:8px 4px}
+  .bhead{font-size:11px;color:var(--muted);padding:6px 4px}
+  .brow{border-top:1px solid var(--soft)}
+  .brow.warn{background:color-mix(in srgb,var(--vite) 8%,transparent)}
+  .brow.wait{opacity:.55}
+  .brow img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+  .brow .th{position:relative;width:48px}
+  .brow .th b{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:var(--paper);border-radius:999px;font-size:10px;padding:1px 6px;font-weight:600}
+  .brow .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .brow .nm input{font:inherit;border:0;border-bottom:1px dashed var(--line);background:transparent;color:var(--ink);padding:0 0 2px;min-width:0}
+  .brow .nm input.n{flex:1;font-family:var(--serif);font-size:16px}
+  .brow .nm input.y{width:52px;color:var(--muted);-moz-appearance:textfield;appearance:textfield}
+  .brow .nm input.y::-webkit-outer-spin-button,.brow .nm input.y::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .brow .nm input.y.miss{border-bottom:1px solid var(--vite)}
+  .brow .rd{font-size:12px;color:var(--muted);line-height:1.35}
+  .brow .rd .ok{color:var(--point)} .brow .rd .dup{color:var(--green);font-weight:500} .brow .rd .ko{color:var(--vite)}
+  .brow .gd{font-size:12px;color:var(--muted)}
+  .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+  .step button{width:30px;height:30px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+  .step span{width:30px;text-align:center;font-weight:600}
+  .brow .rm{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:right}
   .brow .err{color:var(--passe);font-size:12px}
-  .drop{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px}
+  @media (max-width:720px){
+    .drop{flex-direction:column;align-items:stretch;gap:10px;padding:14px}
+    .drop > svg{display:none}
+    .drop .dt{text-align:center;font-size:13px}
+    .drop .btn{width:100%}
+    .bbar{flex-wrap:wrap}
+    .bhead{display:none}
+    .brow{grid-template-columns:48px 1fr auto;gap:4px 10px}
+    .brow .th{grid-row:1 / span 4;grid-column:1}
+    .brow .nm{grid-column:2 / span 2;grid-row:1}
+    .brow .rd{grid-column:2 / span 2;grid-row:2}
+    .brow .gd{grid-column:2 / span 2;grid-row:3}
+    .brow .qa{grid-column:2;grid-row:4}
+    .brow .rm{grid-column:3;grid-row:4}
+  }
 
   .win{margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;max-width:520px}
   .track{position:relative;height:6px;border-radius:3px;background:var(--soft)}
@@ -160,8 +199,8 @@
 
   /* ---------- toolbar ---------- */
   .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .toolbar input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-  .toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .toolbar input[type=search]{flex:1;min-width:180px;height:var(--h);padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-sizing:border-box}
+  .toolbar select{height:var(--h);padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-sizing:border-box}
   .empty{color:var(--stone);padding:26px 0;text-align:center}
 
   /* ---------- horizon ---------- */
@@ -217,7 +256,7 @@
   .msg.bot a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
   .chatsug{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
   .chatin{display:flex;gap:8px;align-items:flex-end}
-  .chatin textarea{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:none;min-height:42px;max-height:160px;font-size:15px;background:var(--card);color:var(--ink)}
+  .chatin textarea{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;resize:none;min-height:var(--h);max-height:160px;font-size:15px;background:var(--card);color:var(--ink);box-sizing:border-box}
   .chatin textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .chat .empty{padding:30px 0 10px}
 
@@ -231,7 +270,8 @@
   .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
   .f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--stone);min-width:0}
   .f label.full{grid-column:1/-1}
-  .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;width:100%;font-size:15px}
+  .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;width:100%;font-size:15px;box-sizing:border-box}
+  .f input,.f select{height:38px;padding:0 10px}
   .f input:focus,.f select:focus,.f textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .f textarea{min-height:56px;resize:vertical}
   .photo{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:var(--paper)}
@@ -244,12 +284,45 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   .stockin{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
   .stockin label{font-size:12px;color:var(--stone);display:flex;flex-direction:column;gap:4px;min-width:0}
-  .stockin input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:17px;text-align:center;width:100%;min-width:0}
+  .stockin input{height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:17px;text-align:center;width:100%;min-width:0;box-sizing:border-box}
   .sub-h{font-size:12px;color:var(--stone);margin:16px 0 6px}
+  dialog.settings{padding:0;max-width:960px;height:min(80vh,720px)}
+  dialog.settings[open]{display:flex}
+  .setnav{width:230px;flex:none;background:var(--paper);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+  .setnav h2{font-size:22px;margin:0 0 12px 10px}
+  .setnav button{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--stone);cursor:pointer;text-align:left;font-weight:500}
+  .setnav button:hover{color:var(--ink)}
+  .setnav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .setnav .hint{padding:0 10px;font-size:12px}
+  .setmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .setmain .db{flex:1;max-height:none}
+  .pane{display:none;flex-direction:column;gap:14px}
+  .pane.on{display:flex}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--card)}
+  .card > .line,.card > .loclist{align-self:stretch}
+  .card .ct > b,.card .ct.row > div > b{display:block;font-weight:600}
+  .card .ct > span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+  .card .ct.row{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;align-self:stretch}
+  .card .ct.row span.state{white-space:nowrap;font-weight:500}
+  .card .hint{margin:0}
+  .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .kpis{display:flex;gap:28px;flex-wrap:wrap}
+  .kpis div{display:flex;flex-direction:column}
+  .kpis b{font-size:20px;font-weight:600;color:var(--ink)}
+  .kpis span{font-size:12px;color:var(--muted)}
+  .card .ct > span.state.ok{color:var(--point)} .card .ct > span.state.off{color:var(--passe)}
+  @media (max-width:720px){
+    dialog.settings{flex-direction:column;height:auto;max-height:92vh}
+    .setnav{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:4px}
+    .setnav h2{width:100%;margin:0 0 6px 4px;font-size:20px}
+    .setnav button{height:34px;font-size:13px;padding:0 10px}
+    .setnav button svg{display:none}
+    .setnav .spacer,.setnav .hint{display:none}
+  }
   .loclist{display:flex;flex-direction:column;gap:6px}
-  .loclist div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .loclist div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 12px;min-height:var(--h);box-sizing:border-box;background:var(--card)}
   .hint{font-size:13px;color:var(--stone)}
-  .plain{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+  .plain{flex:1;min-width:0;height:var(--h);padding:0 10px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
   .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
   .chip .n{color:var(--muted);font-size:12px;margin-left:3px}
@@ -259,11 +332,22 @@
 
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
+  /* ---------- largeurs intermédiaires : l'en-tête passe sur deux lignes au lieu de déborder ---------- */
+  @media (max-width:1100px) and (min-width:721px){
+    .top .in{flex-wrap:wrap;row-gap:8px;padding-top:8px;padding-bottom:8px}
+    .top .status{display:none}
+  }
+
   /* ---------- mobile ---------- */
   @media (max-width:720px){
-    .top .in{padding:10px 14px;gap:10px}
+    .top .in{padding:0 12px;gap:8px;height:52px}
+    .top h1{font-size:21px;margin-right:0}
+    .top .grp{min-width:0}
+    .top .seg{height:32px;padding:2px}
+    .top .seg button{padding:0 9px;font-size:12px}
+    .top .sep{display:none}
     .top .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20}
-    .top .tabs button{flex:1;padding:9px 4px;font-size:13px;margin:0;border-bottom:0;border-radius:8px}
+    .top .tabs button{flex:1;padding:9px 4px;font-size:13px;margin:0;border-bottom:0;border-radius:8px;height:auto}
     .top .tabs button.on{background:var(--soft)}
     .top .status{display:none}
     .btn.add-top{display:none}
@@ -299,14 +383,16 @@
       <button data-v="chat">Sommelier</button>
     </nav>
     <div class="spacer"></div>
-    <div class="seg" id="locseg"></div>
-    <span id="status" class="status">…</span>
-    <button class="iconbtn" title="Réglages" onclick="openSettings()" aria-label="Réglages">⚙</button>
-    <button class="btn add-top" onclick="openBatch()">Lot de photos</button>
-  <button class="btn primary add-top" onclick="openWine()">+ Ajouter un vin</button>
+    <div class="grp">
+      <div class="seg" id="locseg"></div>
+      <span id="status" class="status" title="État de l'enregistrement">…</span>
+    </div>
+    <span class="sep"></span>
+    <button class="btn primary add-top" onclick="openAdd()">Ajouter à la cave</button>
+    <button class="iconbtn" title="Réglages" onclick="openSettings()" aria-label="Réglages"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
-<button class="fab" onclick="openWine()" aria-label="Ajouter un vin">+</button>
+<button class="fab" onclick="openAdd()" aria-label="Ajouter à la cave">+</button>
 
 <main>
   <!-- ======= CE SOIR ======= -->
@@ -399,7 +485,7 @@
         <img id="w_preview" alt="">
         <div class="t"><b id="photo_title">Prendre l'étiquette en photo</b><span id="photo_msg">La fiche se remplit toute seule (nom, millésime, garde, accords). Tu corriges ensuite.</span></div>
         <input type="file" id="w_file" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(this)">
-        <button class="btn" type="button" onclick="document.getElementById('w_file').click()">📷 Photo</button>
+        <button class="btn" type="button" onclick="document.getElementById('w_file').click()">Photo</button>
       </div>
       <div class="f">
         <label class="full">Nom (cuvée / château) <input id="w_nom" placeholder="Château Blaignan" required></label>
@@ -423,7 +509,7 @@
       <datalist id="dl_region"><option>Bordeaux</option><option>Bourgogne</option><option>Rhône</option><option>Loire</option><option>Champagne</option><option>Alsace</option><option>Sud-Ouest</option><option>Languedoc</option><option>Roussillon</option><option>Provence</option><option>Beaujolais</option><option>Jura</option></datalist>
     </div>
     <div class="df">
-      <button class="btn ai" type="button" id="aibtn" onclick="aiComplete()"><span class="spin"></span>✦ Compléter avec l'IA</button>
+      <button class="btn ai" type="button" id="aibtn" onclick="aiComplete()"><span class="spin"></span>Compléter avec l'IA</button>
       <span class="spacer"></span>
       <button class="btn danger" type="button" id="wdel" onclick="deleteWine()">Supprimer</button>
       <button class="btn primary" type="button" onclick="saveWine()">Enregistrer</button>
@@ -462,53 +548,111 @@
   <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="finishSetup()">Créer ma cave</button></div>
 </dialog>
 
-<!-- ======= DIALOG LOT DE PHOTOS ======= -->
-<dialog id="dlg-batch">
-  <div class="dh"><h2>Ajouter un lot de photos</h2><button class="btn small" type="button" onclick="dlg('dlg-batch').close()">Fermer</button></div>
+<!-- ======= DIALOG AJOUTER À LA CAVE ======= -->
+<dialog id="dlg-batch" class="wide">
+  <div class="dh"><h2>Ajouter à la cave</h2><button class="btn small" type="button" onclick="closeAdd()">Fermer</button></div>
   <div class="db">
-    <div class="drop" id="bdrop">Sélectionne plusieurs photos d'étiquettes (galerie ou appareil photo). Une photo par bouteille : les doublons sont regroupés automatiquement.<br><br>
-      <button class="btn" type="button" onclick="document.getElementById('b_files').click()">Choisir des photos</button>
-      <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this)">
+    <div class="drop" id="bdrop">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <div class="dt" id="bdroptext">Glisse des photos d'étiquettes ici, une par bouteille. Les doublons sont regroupés en quantité.</div>
+      <button class="btn" type="button" onclick="document.getElementById('b_files').click()" id="bchoose">Choisir des photos</button>
+      <button class="btn" type="button" onclick="closeAdd();openWine()">Saisir à la main</button>
+      <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this.files);this.value=''">
     </div>
-    <div class="hint" id="bstatus"></div>
-    <div class="batchlist" id="blist"></div>
+    <div class="bbar" id="bbar" style="display:none">
+      <span class="hint" id="bstatus"></span>
+      <span class="spacer"></span>
+      <span class="hint" id="blocl">Rangées</span>
+      <div class="seg" id="blocseg"></div>
+    </div>
+    <div class="btable" id="btable" style="display:none">
+      <div class="bhead"><span></span><span>Vin</span><span>Lecture</span><span>Garde</span><span>Quantité</span><span></span></div>
+      <div id="blist"></div>
+    </div>
   </div>
-  <div class="df"><span class="hint" id="bsum"></span><span class="spacer"></span><button class="btn primary" type="button" id="baddbtn" onclick="batchAdd()" disabled>Ajouter à la cave</button></div>
+  <div class="df" id="bfoot" style="display:none"><span class="hint">Les photos sont conservées avec chaque fiche.</span><span class="spacer"></span><button class="btn primary" type="button" id="baddbtn" onclick="batchAdd()" disabled>Ajouter</button></div>
 </dialog>
 
 <!-- ======= DIALOG RÉGLAGES ======= -->
-<dialog id="dlg-settings">
-  <div class="dh"><h2>Réglages</h2><button class="btn small" type="button" onclick="dlg('dlg-settings').close()">Fermer</button></div>
-  <div class="db">
-    <div class="sub-h">Lieux de stockage</div>
-    <div class="loclist" id="loclist"></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="newloc" class="plain" placeholder="Nouveau lieu (ex. Chez mamie)"><button class="btn" onclick="addLoc()">Ajouter</button></div>
-    <div class="sub-h">Nom de la cave</div>
-    <div style="display:flex;gap:8px"><input id="set_nom" class="plain" placeholder="Cave"><button class="btn" onclick="D.nom=$('set_nom').value.trim();save();dlg('dlg-settings').close()">Renommer</button></div>
-    <div class="sub-h">Apparence</div>
-    <div class="seg" id="themeseg"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div>
-    <div class="sub-h">Reconnaissance photo</div>
-    <div class="hint" id="aistatus"></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="set_key" class="plain" type="password" autocomplete="off" placeholder="Clé API Anthropic (sk-ant-…)"><button class="btn" onclick="saveKey($('set_key').value)">Enregistrer</button><button class="btn" onclick="saveKey('')" title="Désactiver">Retirer</button></div>
-    <div class="sub-h">Catalogue du caviste (cagc.fr)</div>
-    <div class="hint" id="shopstatus"></div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn" onclick="document.getElementById('shopfile').click()">Importer une page enregistrée</button>
-      <input type="file" id="shopfile" accept=".html,.htm,text/html" multiple style="display:none" onchange="importShopFiles(this)">
-      <a class="btn" id="bookmarklet" href="#" title="Glisse ce bouton dans ta barre de favoris" onclick="alert('Ne clique pas ici : glisse ce bouton dans la barre de favoris de ton navigateur, puis utilise-le quand tu es sur la page « Tous les vins » de cagc.fr.');return false;">★ Envoyer à la cave</a>
-      <button class="btn small" id="shopsync" onclick="syncShop()" title="Relire le dossier catalogue/">Relire</button>
+<dialog id="dlg-settings" class="wide settings">
+  <nav class="setnav">
+    <h2>Réglages</h2>
+    <button data-p="general" class="on" onclick="setTab('general')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>Général</button>
+    <button data-p="ia" onclick="setTab('ia')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Intelligence artificielle</button>
+    <button data-p="shop" onclick="setTab('shop')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>Catalogue du caviste</button>
+    <button data-p="data" onclick="setTab('data')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Données</button>
+    <div class="spacer"></div>
+    <div class="hint" id="setfoot"></div>
+  </nav>
+  <div class="setmain">
+    <div class="dh"><h2 id="settitle">Général</h2><button class="btn small" type="button" onclick="dlg('dlg-settings').close()">Fermer</button></div>
+    <div class="db set">
+
+      <div class="pane on" data-p="general">
+        <div class="card">
+          <div class="ct"><b>Nom de la cave</b><span>Affiché en haut à gauche et dans l'onglet du navigateur.</span></div>
+          <div class="line"><input id="set_nom" class="plain" placeholder="Cave"><button class="btn" onclick="D.nom=$('set_nom').value.trim();save()">Renommer</button></div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Lieux de stockage</b><span>Là où sont rangées les bouteilles. Avec plusieurs lieux, un filtre apparaît en haut de la page et chaque vin a un stock par lieu.</span></div>
+          <div class="loclist" id="loclist"></div>
+          <div class="line"><input id="newloc" class="plain" placeholder="Nouveau lieu (ex. Chez papa)"><button class="btn" onclick="addLoc()">Ajouter</button></div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Apparence</b><span>Auto suit le réglage de l'appareil.</span></div>
+          <div class="seg" id="themeseg"><button data-t="auto">Auto</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button></div>
+        </div>
+      </div>
+
+      <div class="pane" data-p="ia">
+        <div class="card">
+          <div class="ct row"><div><b>Clé API Anthropic</b><span>Sert à lire les étiquettes et au sommelier. Elle reste sur cet ordinateur, dans <code>config.json</code>.</span></div><span id="keystate" class="state"></span></div>
+          <div class="line" id="keyon" style="display:none"><button class="btn" onclick="$('keyon').style.display='none';$('keyoff').style.display=''">Changer la clé</button><button class="btn" onclick="saveKey('').then(()=>openSettings('ia'))">Retirer</button></div>
+          <div class="line" id="keyoff"><input id="set_key" class="plain" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn primary" onclick="saveKey($('set_key').value).then(()=>openSettings('ia'))">Enregistrer</button></div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Modèle du sommelier</b><span>Opus raisonne mieux sur ta cave ; Sonnet répond deux fois plus vite pour moitié prix. La lecture des étiquettes reste sur Opus.</span></div>
+          <div class="seg" id="modelseg"><button data-m="claude-opus-5-5" onclick="setModel(this.dataset.m)">Opus 5.5</button><button data-m="claude-sonnet-5-5" onclick="setModel(this.dataset.m)">Sonnet 5.5</button></div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Dépense estimée</b><span>Ordre de grandeur, facturé par Anthropic sur ta clé.</span></div>
+          <div class="kpis">
+            <div><b>2 à 5 c</b><span>par étiquette lue</span></div>
+            <div><b id="kchat">1 à 3 c</b><span>par question au sommelier</span></div>
+            <div><b>1 c</b><span>par recherche web</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-p="shop">
+        <div class="card">
+          <div class="ct row"><div><b>cagc.fr</b><span id="shopstatus"></span></div></div>
+          <div class="line">
+            <a class="btn" id="bookmarklet" href="#" title="Glisse ce bouton dans ta barre de favoris" onclick="alert('Ne clique pas ici : glisse ce bouton dans la barre de favoris de ton navigateur, puis utilise-le quand tu es sur la page « Tous les vins » de cagc.fr.');return false;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.3 6 20.6l1.3-6.6L2.4 9.4l6.7-.8z"/></svg>Envoyer à la cave</a>
+            <button class="btn" onclick="document.getElementById('shopfile').click()">Importer une page</button>
+            <input type="file" id="shopfile" accept=".html,.htm,text/html" multiple style="display:none" onchange="importShopFiles(this)">
+            <button class="btn" id="shopsync" onclick="syncShop()" title="Relire le dossier catalogue/">Relire</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Comment ça marche</b></div>
+          <p class="hint">Le site demande une connexion avec reCAPTCHA, l'appli ne peut pas le lire seule.</p>
+          <p class="hint"><b>Favori</b> : glisse le bouton « Envoyer à la cave » dans la barre de favoris du navigateur, une fois. Ensuite, connecté sur cagc.fr, page « Tous les vins », clique sur ce favori : la page part ici, toutes pages comprises.</p>
+          <p class="hint"><b>Fichier</b> : sur « Tous les vins », Fichier → Enregistrer la page, puis « Importer une page ».</p>
+          <p class="hint">Le sommelier connaît ensuite les vins, prix et promos, comme une source parmi d'autres. À refaire quand le catalogue change.</p>
+        </div>
+      </div>
+
+      <div class="pane" data-p="data">
+        <div class="card">
+          <div class="ct"><b>Sauvegarde</b><span>Tout vit dans <code>data.json</code> à côté du serveur (vins, stock, journal), plus le dossier <code>photos/</code>. L'export sert de sauvegarde ou pour changer de machine.</span></div>
+          <div class="line"><button class="btn" onclick="exportJSON()">Exporter (JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">Importer</button><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(this)"></div>
+        </div>
+        <div class="card">
+          <div class="ct"><b>Cette cave</b><span id="datastats"></span></div>
+        </div>
+      </div>
     </div>
-    <p class="hint">Le site demande une connexion avec reCAPTCHA, l'appli ne peut pas le lire seule. Deux façons simples :<br>
-      <b>Marque-page</b> : glisse le bouton « ★ Envoyer à la cave » dans la barre de favoris de ton navigateur (une fois). Ensuite, connecté sur cagc.fr, ouvre « Tous les vins » et clique sur ce favori : la page part directement ici.<br>
-      <b>Fichier</b> : sur la page « Tous les vins », Fichier → Enregistrer la page, puis « Importer une page enregistrée ».<br>
-      Le sommelier connaît ensuite les vins, prix et promos. À refaire quand le catalogue change.</p>
-    <div class="sub-h">Données</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" onclick="exportJSON()">Exporter (JSON)</button>
-      <button class="btn" onclick="document.getElementById('importFile').click()">Importer</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(this)">
-    </div>
-    <p class="hint">Les données vivent dans <code>data.json</code> à côté du serveur. L'export sert de sauvegarde ou pour passer sur une autre machine.</p>
   </div>
 </dialog>
 
@@ -570,13 +714,24 @@ async function load(){
   D.journal = D.journal || [];
   render();
   if(fresh){ dlg("dlg-setup").showModal(); return; }
-  if(WANT_ADD) openWine();
   try{ const c = await (await fetch("/api/config")).json(); CFG = c; AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
+  if(WANT_ADD) openAdd();
+  if(QS.get("demo")==="batch"){ // aperçu du tableau sans appel API (pour les captures d'écran)
+    const ph = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#ECEBE4"/></svg>');
+    BATCH = [
+      {id:"a", thumb:ph, b64:"", state:"done", qty:2, photos:2, r:{nom:"Les Vignes de Bila-Haut", millesime:2017, appellation:"Côtes du Roussillon Villages", couleur:"rouge", garde_debut:2019, garde_fin:2024, confiance:"haute"}},
+      {id:"b", thumb:ph, b64:"", state:"done", qty:1, photos:1, r:{nom:"Château Blaignan", millesime:2013, appellation:"Médoc, cru bourgeois", couleur:"rouge", garde_debut:2016, garde_fin:2026, confiance:"haute"}},
+      {id:"c", thumb:ph, b64:"", state:"done", qty:1, photos:1, r:{nom:"Griottes", millesime:null, appellation:"Beaujolais", couleur:"rouge", garde_debut:2025, garde_fin:2028, confiance:"moyenne"}},
+      {id:"d", thumb:ph, b64:"", state:"run", qty:1, photos:1},
+    ];
+    openAdd();
+  }
+  if(WANT_SET) openSettings(SET_TAB);
 }
 let CFG = {};
 function renderShopStatus(){
   const c = CFG.catalogue;
-  $("shopstatus").innerHTML = c ? `Catalogue : <b>${c.n}</b> vins, lu le ${esc((c.maj||"").replace("T"," à "))}.` : `Catalogue pas encore lu.`;
+  $("shopstatus").innerHTML = c ? `Catalogue de <b>${c.n}</b> vins, lu le ${esc((c.maj||"").replace("T"," à "))}.` : `Catalogue pas encore lu.`;
   const api = location.origin + "/api/shop/import";
   const js = `(async function(){var sel='.js-product,.product-miniature';var n=document.querySelectorAll(sel).length;if(!n){alert('Aucun vin sur cette page : ouvre la page Tous les vins de cagc.fr puis réessaie.');return;}var s=document.createElement('div');s.style.cssText='position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);z-index:99999;background:#1b1b1b;color:#fff;padding:22px 34px;border-radius:14px;font:22px/1.4 sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.45);max-width:80vw;text-align:center';document.body.appendChild(s);var base=location.href.split('#')[0].split('?')[0];var pages=[document.documentElement.outerHTML];var ids={};document.querySelectorAll('[data-id-product]').forEach(function(e){ids[e.getAttribute('data-id-product')]=1;});var total=Object.keys(ids).length;try{for(var p=2;p<=60;p++){s.textContent='Lecture de la page '+p+' (' +total+' vins)…';var r=await fetch(base+'?page='+p,{credentials:'include'});if(!r.ok)break;var h=await r.text();var m=h.match(/data-id-product="(\\d+)"/g)||[];var fresh=0;m.forEach(function(x){var id=x.replace(/\\D/g,'');if(!ids[id]){ids[id]=1;fresh++;}});if(!fresh)break;pages.push(h);total+=fresh;}}catch(e){}s.textContent='Envoi de '+total+' vins à la cave…';fetch(${JSON.stringify(api)},{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.title,html:pages.join('\\n')})}).then(function(r){return r.json()}).then(function(j){s.textContent=j.ok?('Catalogue mis à jour : '+j.n+' vins.'):('Échec : '+j.error);setTimeout(function(){s.remove()},j.ok?2500:6000);}).catch(function(e){s.textContent='Cave injoignable ('+e+'). Lance la cave, ou utilise le bouton Importer une page.';setTimeout(function(){s.remove()},6000);});})();`;
   window.BOOKMARKLET = "javascript:" + encodeURIComponent(js);
@@ -602,7 +757,7 @@ async function syncShop(){
     const r = await fetch("/api/shop/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); const j = await r.json();
     if(!r.ok) throw new Error(j.error||r.status);
     CFG = await (await fetch("/api/config")).json(); renderShopStatus();
-    $("shopstatus").innerHTML += ` <span class="ok">${j.n} vins dans ${j.pages.length} page${j.pages.length>1?"s":""} : ${esc(j.pages.map(p=>`${p.categorie} (${p.n})`).join(", "))}.</span>`;
+    $("shopstatus").innerHTML += ` <span class="ok">${j.n} vins lus.</span>`;
   }catch(e){ $("shopstatus").innerHTML = `<span class="st-passe">Échec : ${esc(e.message)}</span>`; }
   b.disabled = false; b.textContent = "Lire les pages enregistrées";
 }
@@ -681,6 +836,7 @@ function render(){
 function renderHeader(){
   document.querySelector(".top h1 span").textContent = D.nom || "Cave"; document.title = D.nom || "Cave";
   const seg = $("locseg");
+  if(D.locations.length < 2){ LOC = ""; seg.style.display = "none"; } else seg.style.display = "";
   const items = ["", ...D.locations];
   seg.innerHTML = items.map(l => `<button class="${LOC===l?"on":""}" onclick="LOC='${esc(l)}';render()">${l?esc(l):"Partout"}</button>`).join("");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v===VIEW));
@@ -946,11 +1102,24 @@ async function aiComplete(imageB64){
   btn.classList.remove("busy");
 }
 
-/* ============================================================ lot de photos */
-let BATCH = []; // {id, thumb, b64, state:'wait'|'run'|'done'|'err', r, qty, loc, err, photos}
-function openBatch(){
-  if(!AI){ alert("La reconnaissance par lot a besoin d'une clé API (Réglages)."); return; }
-  BATCH = []; renderBatch(); $("bstatus").textContent = ""; dlg("dlg-batch").showModal();
+/* ============================================================ ajouter à la cave (photos) */
+let BATCH = []; // {id, thumb, b64, state:'wait'|'run'|'done'|'err', r, qty, err, photos}
+let BATCH_LOC = "";
+function openAdd(){
+  BATCH_LOC = LOC || D.locations[0];
+  const off = !AI;
+  $("bdrop").classList.toggle("off", off);
+  const mobile = matchMedia("(max-width:720px)").matches;
+  $("bdroptext").textContent = off ? "La lecture des étiquettes a besoin d'une clé API (Réglages). Tu peux saisir à la main."
+    : (mobile ? "Une photo par bouteille, les doublons sont regroupés en quantité." : "Glisse des photos d'étiquettes ici, une par bouteille. Les doublons sont regroupés en quantité.");
+  $("bchoose").textContent = mobile ? "Photographier ou choisir" : "Choisir des photos";
+  $("bchoose").disabled = off;
+  renderBatch(); dlg("dlg-batch").showModal();
+}
+function closeAdd(){
+  const pending = BATCH.filter(x=>x.state==="done").length;
+  if(pending && !confirm(`${pending} vin${pending>1?"s":""} reconnu${pending>1?"s":""} pas encore ajouté${pending>1?"s":""}. Fermer quand même ?`)) return;
+  BATCH = []; dlg("dlg-batch").close();
 }
 function resizeFile(file){
   return new Promise(res => {
@@ -960,11 +1129,12 @@ function resizeFile(file){
     img.src = url;
   });
 }
-async function batchFiles(input){
-  const files = [...(input.files||[])]; input.value = "";
+async function batchFiles(fileList){
+  if(!AI) return;
+  const files = [...(fileList||[])].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   for(const f of files){
     const d = await resizeFile(f); if(!d) continue;
-    BATCH.push({id: uid(), thumb: d, b64: d.split(",")[1], state:"wait", qty:1, loc: LOC || D.locations[0], photos:1});
+    BATCH.push({id: uid(), thumb: d, b64: d.split(",")[1], state:"wait", qty:1, photos:1});
   }
   renderBatch(); runBatch();
 }
@@ -985,45 +1155,71 @@ function mergeBatchDup(it){
   const twin = BATCH.find(x => x!==it && x.state==="done" && it.r && it.r.nom && bkey(x)===bkey(it));
   if(twin){ twin.qty += it.qty; twin.photos += 1; BATCH = BATCH.filter(x=>x!==it); }
 }
+function existing(r){ return r && r.nom ? D.wines.find(w => w.nom.toLowerCase()===r.nom.toLowerCase().trim() && (w.millesime||null)===(r.millesime||null)) : null; }
 function renderBatch(){
-  const n = BATCH.length, done = BATCH.filter(x=>x.state==="done").length, run = BATCH.filter(x=>x.state==="run"||x.state==="wait").length;
-  $("bstatus").textContent = n ? (run ? `Lecture des étiquettes… ${done} / ${n}` : `${done} vin${done>1?"s":""} reconnu${done>1?"s":""}. Vérifie, ajuste les quantités, puis ajoute.`) : "";
-  $("baddbtn").disabled = !done || run>0;
-  $("bsum").textContent = done ? `${BATCH.filter(x=>x.state==="done").reduce((a,x)=>a+(+x.qty||0),0)} bouteilles` : "";
+  const n = BATCH.length, done = BATCH.filter(x=>x.state==="done"), run = BATCH.filter(x=>x.state==="run"||x.state==="wait").length;
+  const bottles = done.reduce((a,x)=>a+(+x.qty||0),0);
+  $("bbar").style.display = $("btable").style.display = $("bfoot").style.display = n ? "" : "none";
+  $("bstatus").textContent = run ? `Lecture des étiquettes… ${done.length} lue${done.length>1?"s":""} sur ${n}` : `${done.length} vin${done.length>1?"s":""} reconnu${done.length>1?"s":""}, ${bottles} bouteille${bottles>1?"s":""}. Corrige ce qui cloche, ajuste les quantités.`;
+  $("blocl").style.display = $("blocseg").style.display = D.locations.length < 2 ? "none" : "";
+  $("blocseg").innerHTML = D.locations.map(l => `<button class="${l===BATCH_LOC?"on":""}" onclick="BATCH_LOC=${JSON.stringify(l).replace(/"/g,"&quot;")};renderBatch()">${esc(l)}</button>`).join("");
+  $("baddbtn").disabled = !done.length || run>0;
+  $("baddbtn").textContent = bottles ? `Ajouter ${bottles} bouteille${bottles>1?"s":""}` : "Ajouter";
   $("blist").innerHTML = BATCH.map(it => {
     const r = it.r || {};
-    const body = it.state==="done"
-      ? `<div class="bt"><input class="n" value="${esc(r.nom)}" onchange="bset('${it.id}','nom',this.value)" placeholder="Nom"> <input class="y" type="number" value="${r.millesime??""}" onchange="bset('${it.id}','millesime',this.value)" placeholder="Année"></div>
-         <div class="muted small">${esc([r.appellation, r.couleur, r.garde_debut&&r.garde_fin?`garde ${r.garde_debut}–${r.garde_fin}`:"", r.classe?`classe ${r.classe}`:"", `confiance ${r.confiance||"?"}`].filter(Boolean).join(" · "))}${it.photos>1?` · ${it.photos} photos regroupées`:""}</div>`
-      : it.state==="err" ? `<div class="err">Échec : ${esc(it.err)} <button class="btn small" onclick="bretry('${it.id}')">Réessayer</button></div>`
-      : `<div class="muted small">${it.state==="run"?"Lecture…":"En attente"}</div>`;
-    const q = it.state==="done" ? `<div class="bq">×<input type="number" min="1" value="${it.qty}" onchange="bset('${it.id}','qty',this.value)"><select onchange="bset('${it.id}','loc',this.value)">${D.locations.map(l=>`<option ${l===it.loc?"selected":""}>${esc(l)}</option>`).join("")}</select><button class="btn small" onclick="bdrop('${it.id}')" title="Retirer">×</button></div>` : "";
-    return `<div class="brow ${it.state!=="done"?"wait":""}"><img src="${it.thumb}" alt=""><div>${body}</div>${q}</div>`;
+    if(it.state!=="done"){
+      return `<div class="brow wait"><div class="th"><img src="${it.thumb}" alt=""></div><div class="rd">${it.state==="err" ? `<span class="err">Échec : ${esc(it.err)}</span> <button class="btn small" onclick="bretry('${it.id}')">Réessayer</button>` : (it.state==="run" ? "Lecture…" : "En attente")}</div><div></div><div></div><div></div><button class="rm" onclick="bdrop('${it.id}')">Retirer</button></div>`;
+    }
+    const ex = existing(r); const miss = !r.millesime; const low = r.confiance==="basse";
+    const cur = ex ? qty(ex, BATCH_LOC) : 0;
+    const read = [esc([r.appellation, r.couleur].filter(Boolean).join(" · ")),
+      ex ? `<span class="dup">déjà en cave ×${cur} ${esc(BATCH_LOC)} : le stock passera à ${cur + it.qty}</span>`
+         : (low ? `<span class="ko">lecture incertaine, vérifie le nom</span>` : `<span class="ok">lecture sûre${it.photos>1?`, ${it.photos} photos regroupées`:""}</span>`),
+      miss ? `<span class="ko">millésime illisible : complète-le ou laisse vide</span>` : ""].filter(Boolean).join("<br>");
+    const st = (r.garde_debut && r.garde_fin) ? status({garde_debut:r.garde_debut, garde_fin:r.garde_fin}) : null;
+    const garde = st ? `${r.garde_debut}–${r.garde_fin} <span class="st-${st.k}">· ${esc(st.l)}</span>` : "—";
+    return `<div class="brow ${miss||low?"warn":""}">
+      <div class="th"><img src="${it.thumb}" alt="">${it.photos>1?`<b>${it.photos}</b>`:""}</div>
+      <div class="nm"><input class="n" value="${esc(r.nom)}" onchange="bset('${it.id}','nom',this.value)" placeholder="Nom"><input class="y ${miss?"miss":""}" type="number" value="${r.millesime??""}" onchange="bset('${it.id}','millesime',this.value)" placeholder="Année ?"></div>
+      <div class="rd">${read}</div>
+      <div class="gd">${garde}</div>
+      <div class="qa"><div class="step"><button aria-label="Moins" onclick="bqty('${it.id}',-1)">−</button><span>${it.qty}</span><button aria-label="Plus" onclick="bqty('${it.id}',1)">+</button></div></div>
+      <button class="rm" onclick="bdrop('${it.id}')">Retirer</button>
+    </div>`;
   }).join("");
 }
-function bset(id, k, v){ const it = BATCH.find(x=>x.id===id); if(!it) return; if(k==="qty") it.qty = Math.max(1, +v||1); else if(k==="loc") it.loc = v; else if(k==="millesime") it.r.millesime = v===""?null:+v; else it.r[k] = v; }
+function bset(id, k, v){ const it = BATCH.find(x=>x.id===id); if(!it) return; if(k==="millesime") it.r.millesime = v===""?null:+v; else it.r[k] = v; renderBatch(); }
+function bqty(id, d){ const it = BATCH.find(x=>x.id===id); if(!it) return; it.qty = Math.max(1, it.qty + d); renderBatch(); }
 function bdrop(id){ BATCH = BATCH.filter(x=>x.id!==id); renderBatch(); }
 function bretry(id){ const it = BATCH.find(x=>x.id===id); if(it){ it.state="wait"; delete it.err; runBatch(); } }
 async function batchAdd(){
   const items = BATCH.filter(x=>x.state==="done" && x.r && x.r.nom);
-  let added = 0, merged = 0;
+  let added = 0, merged = 0, bottles = 0;
   for(const it of items){
     const r = it.r;
     let photo = null;
     try{ const p = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:it.b64})})).json(); photo = p.path||null; }catch(e){}
-    const dup = D.wines.find(w => w.nom.toLowerCase()===r.nom.toLowerCase().trim() && (w.millesime||null)===(r.millesime||null));
-    if(dup){ dup.stock[it.loc] = (dup.stock[it.loc]||0) + it.qty; if(photo && !dup.photo) dup.photo = photo; merged++; }
+    const dup = existing(r);
+    if(dup){ dup.stock[BATCH_LOC] = (dup.stock[BATCH_LOC]||0) + it.qty; if(photo && !dup.photo) dup.photo = photo; merged++; }
     else {
-      const stock = {}; stock[it.loc] = it.qty;
+      const stock = {}; stock[BATCH_LOC] = it.qty;
       D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||"", couleur: r.couleur||"rouge",
         cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null, accords: r.accords||[], classe: r.classe||null,
         notes: r.description||"", prix: null, stock, photo});
       added++;
     }
+    bottles += it.qty;
   }
-  dlg("dlg-batch").close(); save();
-  setStatus(`${added} vin${added>1?"s":""} ajouté${added>1?"s":""}${merged?`, ${merged} fusionné${merged>1?"s":""} avec l'existant`:""}`, "ok");
+  BATCH = []; dlg("dlg-batch").close(); save();
+  setStatus(`${bottles} bouteille${bottles>1?"s":""} ajoutée${bottles>1?"s":""} (${added} nouveau${added>1?"x":""} vin${added>1?"s":""}${merged?`, ${merged} déjà en cave`:""})`, "ok");
 }
+// glisser-déposer sur la zone
+(function(){
+  const z = $("bdrop");
+  ["dragenter","dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("over"); }));
+  z.addEventListener("drop", e => batchFiles(e.dataTransfer.files));
+})();
 
 /* ============================================================ ouvrir une bouteille */
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
@@ -1051,12 +1247,33 @@ function undoOpen(id){
 }
 
 /* ============================================================ réglages */
-function openSettings(){
+const SET_TITLES = {general:"Général", ia:"Intelligence artificielle", shop:"Catalogue du caviste", data:"Données"};
+function setTab(p){
+  document.querySelectorAll(".setnav button[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p===p));
+  document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.dataset.p===p));
+  $("settitle").textContent = SET_TITLES[p] || "Réglages";
+}
+async function setModel(m){
+  try{ await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_model:m})}); CFG = await (await fetch("/api/config")).json(); }catch(e){}
+  renderModel();
+}
+function renderModel(){
+  const m = CFG.chat_model || "claude-opus-5-5";
+  document.querySelectorAll("#modelseg button").forEach(b => b.classList.toggle("on", b.dataset.m===m));
+  $("kchat").textContent = m==="claude-sonnet-5-5" ? "0,5 à 1,5 c" : "1 à 3 c";
+}
+function openSettings(tab){
   $("loclist").innerHTML = D.locations.map(l => `<div><span>${esc(l)} <span class="muted small">· ${D.wines.reduce((a,w)=>a+qty(w,l),0)} bouteilles</span></span>${D.locations.length>1?`<button class="btn small" onclick="removeLoc('${esc(l)}')">Retirer</button>`:""}</div>`).join("");
   $("set_nom").value = D.nom || ""; $("set_key").value = "";
-  renderShopStatus();
-  $("aistatus").innerHTML = AI ? `<span class="ok">Activée.</span> Les photos d'étiquettes sont envoyées à Claude pour remplir la fiche (quelques centimes par photo).` : `Désactivée. Colle une clé API Anthropic ci-dessous pour l'activer. Tout le reste fonctionne sans.`;
-  dlg("dlg-settings").showModal();
+  $("keyon").style.display = AI ? "" : "none"; $("keyoff").style.display = AI ? "none" : "";
+  $("keystate").textContent = AI ? "● Activée" : "○ Pas de clé"; $("keystate").className = "state " + (AI ? "ok" : "off");
+  renderModel(); renderShopStatus();
+  const nb = D.wines.reduce((a,w)=>a+qty(w,""),0);
+  $("datastats").textContent = `${D.wines.length} références, ${nb} bouteilles, ${D.journal.length} bouteille${D.journal.length>1?"s":""} ouverte${D.journal.length>1?"s":""} au journal.`;
+  $("setfoot").textContent = "Cave · données locales";
+  document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.t===(localStorage.getItem("cave-theme")||"auto")));
+  setTab(typeof tab === "string" ? tab : (document.querySelector(".setnav button.on")?.dataset.p || "general"));
+  if(!dlg("dlg-settings").open) dlg("dlg-settings").showModal();
 }
 function addLoc(){ const v = $("newloc").value.trim(); if(!v || D.locations.includes(v)) return; D.locations.push(v); $("newloc").value=""; save(); openSettings(); }
 function removeLoc(l){
@@ -1080,7 +1297,7 @@ function go(v){ VIEW = VIEWS.includes(v) ? v : "soir"; if(location.hash !== "#"+
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
 VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "soir";
-const WANT_ADD = location.hash === "#ajouter"; if(WANT_ADD) history.replaceState(null,"","#soir");
+const WANT_ADD = location.hash === "#ajouter"; const WANT_SET = location.hash.startsWith("#reglages"); const SET_TAB = (location.hash.split(":")[1] || "general"); if(WANT_ADD || WANT_SET) history.replaceState(null,"","#soir");
 document.querySelectorAll("#colseg button").forEach(b => b.onclick = () => { COL = b.dataset.c; render(); });
 document.querySelectorAll("#density button").forEach(b => b.onclick = () => { DENSITY = b.dataset.d; localStorage.setItem("cave-density", DENSITY); render(); });
 document.querySelectorAll("#themeseg button").forEach(b => b.onclick = () => applyTheme(b.dataset.t));

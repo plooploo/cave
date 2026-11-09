@@ -472,8 +472,9 @@ class Handler(SimpleHTTPRequestHandler):
                     cat = {"maj": c.get("maj"), "n": len(c.get("produits", []))}
                 except Exception:
                     cat = None
-            return self._json(200, {"ai": bool(api_key()), "model": MODEL, "accords": ACCORDS,
-                                    "has_data": os.path.exists(DATA), "shop": SHOP_URL,
+            cm = (cfg.get("chat_model") or "").strip()
+            return self._json(200, {"ai": bool(api_key()), "model": MODEL, "chat_model": cm if cm in MODELS else MODEL,
+                                    "accords": ACCORDS, "has_data": os.path.exists(DATA), "shop": SHOP_URL,
                                     "catalogue_dir": CATALOGUE_DIR, "catalogue": cat})
         if path == "/":
             self.path = "/index.html"
@@ -510,6 +511,8 @@ class Handler(SimpleHTTPRequestHandler):
             cfg = config()
             if "anthropic_api_key" in body:
                 cfg["anthropic_api_key"] = (body.get("anthropic_api_key") or "").strip()
+            if "chat_model" in body:
+                cfg["chat_model"] = body.get("chat_model") if body.get("chat_model") in MODELS else ""
             cfg.pop("shop_email", None)
             cfg.pop("shop_password", None)
             with open(CONFIG, "w", encoding="utf-8") as f:
