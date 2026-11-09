@@ -410,6 +410,11 @@
   dialog .dh h2{font-size:22px;flex:1}
   dialog .db{padding:4px 20px 18px;max-height:min(74vh,760px);overflow:auto}
   dialog .df{display:flex;gap:10px;padding:12px 20px 18px;border-top:1px solid var(--line);align-items:center}
+  dialog.ask{max-width:440px}
+  dialog.ask .dh{padding-bottom:4px} dialog.ask .dh h2{font-size:20px}
+  dialog.ask .db p{margin:0;font-size:14px;line-height:1.5;color:var(--stone)}
+  dialog.ask .df{border-top:0;padding-top:4px}
+  dialog.ask .btn.danger{background:var(--passe);color:#fff;border-color:var(--passe)}
   .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
   .f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--stone);min-width:0}
   .f label.full{grid-column:1/-1}
@@ -662,6 +667,13 @@
   <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="confirmOpen()">C'est ouvert</button></div>
 </dialog>
 
+<!-- ======= DIALOG CONFIRMATION ======= -->
+<dialog id="dlg-ask" class="ask">
+  <div class="dh"><h2 id="ask_title">Confirmer</h2></div>
+  <div class="db"><p id="ask_text"></p></div>
+  <div class="df"><span class="spacer"></span><button class="btn" type="button" id="ask_no">Annuler</button><button class="btn primary" type="button" id="ask_ok">Oui</button></div>
+</dialog>
+
 <!-- ======= DIALOG MOT DU JOURNAL ======= -->
 <dialog id="dlg-jnote">
   <div class="dh"><h2>Un mot sur cette bouteille</h2><button class="btn small" type="button" onclick="dlg('dlg-jnote').close()">Annuler</button></div>
@@ -699,7 +711,7 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       <div class="dt" id="bdroptext">Glisse des photos d'étiquettes ici, une par bouteille. Les doublons sont regroupés en quantité.</div>
       <button class="btn" type="button" onclick="document.getElementById('b_files').click()" id="bchoose">Choisir des photos</button>
-      <button class="btn" type="button" onclick="closeAdd();openWine()">Saisir à la main</button>
+      <button class="btn" type="button" onclick="closeAdd().then(()=>{ if(!BATCH.length) openWine(); })">Saisir à la main</button>
       <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this.files);this.value=''">
     </div>
     <div class="bbar" id="bbar" style="display:none">
@@ -771,7 +783,7 @@
         <div class="card">
           <div class="ct row"><div><b>cagc.fr</b><span id="shopstatus"></span></div></div>
           <div class="line">
-            <a class="btn" id="bookmarklet" href="#" title="Glisse ce bouton dans ta barre de favoris" onclick="alert('Ne clique pas ici : glisse ce bouton dans la barre de favoris de ton navigateur, puis utilise-le quand tu es sur la page « Tous les vins » de cagc.fr.');return false;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.3 6 20.6l1.3-6.6L2.4 9.4l6.7-.8z"/></svg>Envoyer à la cave</a>
+            <a class="btn" id="bookmarklet" href="#" title="Glisse ce bouton dans ta barre de favoris" onclick="notify('Ne clique pas ici : glisse ce bouton dans la barre de favoris de ton navigateur, puis utilise-le quand tu es sur la page « Tous les vins » de cagc.fr.', 'Bouton à glisser');return false;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.3 6 20.6l1.3-6.6L2.4 9.4l6.7-.8z"/></svg>Envoyer à la cave</a>
             <button class="btn" onclick="document.getElementById('shopfile').click()">Importer une page</button>
             <input type="file" id="shopfile" accept=".html,.htm,text/html" multiple style="display:none" onchange="importShopFiles(this)">
             <button class="btn" id="shopsync" onclick="syncShop()" title="Relire le dossier catalogue/">Relire</button>
@@ -924,7 +936,7 @@ async function saveKey(k){
   try{
     const r = await (await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({anthropic_api_key:k})})).json();
     AI = !!r.ai; return true;
-  }catch(e){ alert("Impossible d'enregistrer la clé (serveur injoignable)."); return false; }
+  }catch(e){ notify("Impossible d'enregistrer la clé : le serveur ne répond pas."); return false; }
 }
 async function finishSetup(){
   const locs = $("s_locs").value.split("\n").map(x=>x.trim()).filter(Boolean);
@@ -1309,7 +1321,7 @@ function renderChat(){
 const THINK_SVG = `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="bowlclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#bowlclip)"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V40 H-20 Z"/></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 const thinking = label => `<div class="think" role="status" aria-label="Le sommelier réfléchit">${THINK_SVG}<span>${label ? esc(label) : '<span class="dots"><i></i><i></i><i></i></span>'}</span></div>`;
 function askChat(q){ $("chatq").value = q; sendChat(); }
-function resetChat(){ if(CHAT.length && !confirm("Effacer la conversation ?")) return; CHAT = []; localStorage.removeItem("cave-chat"); renderChat(); }
+async function resetChat(){ if(CHAT.length && !await ask("La conversation avec le sommelier sera effacée. Ta cave n'est pas touchée.", {title:"Effacer la conversation ?", ok:"Effacer", danger:true})) return; CHAT = []; localStorage.removeItem("cave-chat"); renderChat(); }
 async function sendChat(ev){
   if(ev) ev.preventDefault();
   const q = $("chatq").value.trim(); if(!q || chatBusy || !AI) return false;
@@ -1396,7 +1408,7 @@ function fillForm(r){
 async function saveWine(){
   const f = readForm();
   if(!f.nom){ $("w_nom").focus(); return; }
-  if(f.garde_debut && f.garde_fin && f.garde_fin < f.garde_debut){ alert("La fin de garde est avant le début."); return; }
+  if(f.garde_debut && f.garde_fin && f.garde_fin < f.garde_debut){ notify("La fin de garde est avant le début. Corrige l'une des deux années."); return; }
   if(pendingPhoto){
     try{ const r = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:pendingPhoto})})).json(); if(r.path) f.photo = r.path; }catch(e){}
   }
@@ -1405,7 +1417,7 @@ async function saveWine(){
     const w = D.wines.find(x=>x.id===id); Object.assign(w, f);
   } else {
     const dup = D.wines.find(w => w.nom.toLowerCase()===f.nom.toLowerCase() && (w.millesime||null)===(f.millesime||null));
-    if(dup && confirm(`« ${dup.nom}${dup.millesime?" "+dup.millesime:""} » existe déjà. Ajouter ces bouteilles au stock existant ?`)){
+    if(dup && await ask(`« ${dup.nom}${dup.millesime?" "+dup.millesime:""} » est déjà dans la cave. Ajouter ces bouteilles à son stock plutôt que de créer un doublon ?`, {title:"Déjà en cave", ok:"Ajouter au stock"})){
       D.locations.forEach(l => dup.stock[l] = (dup.stock[l]||0) + (f.stock[l]||0));
       if(f.photo && !dup.photo) dup.photo = f.photo;
     } else {
@@ -1414,9 +1426,9 @@ async function saveWine(){
   }
   dlg("dlg-wine").close(); save();
 }
-function deleteWine(){
+async function deleteWine(){
   const id = $("w_id").value; const w = D.wines.find(x=>x.id===id);
-  if(!w || !confirm(`Supprimer « ${w.nom} » de la cave ? (le journal garde les bouteilles déjà bues)`)) return;
+  if(!w || !await ask(`« ${w.nom} » disparaît de la cave. Le journal garde les bouteilles déjà bues.`, {title:"Supprimer ce vin ?", ok:"Supprimer", danger:true})) return;
   D.journal.forEach(e => { if(e.wine_id===id){ e.label = w.nom + (w.millesime?" "+w.millesime:""); } });
   D.wines = D.wines.filter(x=>x.id!==id);
   dlg("dlg-wine").close(); save();
@@ -1470,9 +1482,9 @@ function openAdd(){
   $("bchoose").disabled = off;
   renderBatch(); dlg("dlg-batch").showModal();
 }
-function closeAdd(){
+async function closeAdd(){
   const pending = BATCH.filter(x=>x.state==="done").length;
-  if(pending && !confirm(`${pending} vin${pending>1?"s":""} reconnu${pending>1?"s":""} pas encore ajouté${pending>1?"s":""}. Fermer quand même ?`)) return;
+  if(pending && !await ask(`${pending} vin${pending>1?"s":""} reconnu${pending>1?"s":""} n'${pending>1?"ont":"a"} pas encore été ajouté${pending>1?"s":""} à la cave.`, {title:"Fermer sans ajouter ?", ok:"Fermer quand même", danger:true})) return;
   BATCH = []; dlg("dlg-batch").close();
 }
 function resizeFile(file){
@@ -1575,6 +1587,26 @@ async function batchAdd(){
   z.addEventListener("drop", e => batchFiles(e.dataTransfer.files));
 })();
 
+/* ============================================================ confirmations (remplacent confirm/alert) */
+function ask(text, {title="Confirmer", ok="Oui", danger=false} = {}){
+  return new Promise(res => {
+    const d = dlg("dlg-ask"); $("ask_title").textContent = title; $("ask_text").textContent = text;
+    const bOk = $("ask_ok"), bNo = $("ask_no"); bOk.textContent = ok; bOk.className = "btn " + (danger ? "danger" : "primary"); bNo.style.display = "";
+    const done = v => { d.close(); res(v); };
+    bOk.onclick = () => done(true); bNo.onclick = () => done(false); d.oncancel = e => { e.preventDefault(); done(false); };
+    d.showModal(); bOk.focus();
+  });
+}
+function notify(text, title="Attention"){
+  return new Promise(res => {
+    const d = dlg("dlg-ask"); $("ask_title").textContent = title; $("ask_text").textContent = text;
+    const bOk = $("ask_ok"); bOk.textContent = "D'accord"; bOk.className = "btn primary"; $("ask_no").style.display = "none";
+    const done = () => { d.close(); res(); };
+    bOk.onclick = done; d.oncancel = e => { e.preventDefault(); done(); };
+    d.showModal(); bOk.focus();
+  });
+}
+
 /* ============================================================ ouvrir une bouteille */
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
 function openBottle(id){
@@ -1592,10 +1624,10 @@ function confirmOpen(){
   D.journal.push({id: uid(), ts: Date.now(), date: $("o_date").value || today(), wine_id: w.id, location: loc, rating: openRating||null, note: $("o_note").value.trim()});
   dlg("dlg-open").close(); save();
 }
-function undoOpen(id){
+async function undoOpen(id){
   const e = D.journal.find(x=>x.id===id); if(!e) return;
   const w = D.wines.find(x=>x.id===e.wine_id);
-  if(!confirm(w ? `Annuler cette ouverture et remettre une bouteille « ${w.nom} » ${e.location?"à "+e.location:""} ?` : "Retirer cette ligne du journal ?")) return;
+  if(!await ask(w ? `La ligne du ${fmtDate(e.date)} est retirée du journal et une bouteille « ${w.nom} » revient en stock${e.location?" à "+e.location:""}.` : "Cette ligne est retirée du journal.", {title:"Annuler cette ouverture ?", ok:"Remettre en stock"})) return;
   if(w && e.location){ w.stock[e.location] = (w.stock[e.location]||0) + 1; }
   D.journal = D.journal.filter(x=>x.id!==id); save();
 }
@@ -1630,9 +1662,9 @@ function openSettings(tab){
   if(!dlg("dlg-settings").open) dlg("dlg-settings").showModal();
 }
 function addLoc(){ const v = $("newloc").value.trim(); if(!v || D.locations.includes(v)) return; D.locations.push(v); $("newloc").value=""; save(); openSettings(); }
-function removeLoc(l){
+async function removeLoc(l){
   const n = D.wines.reduce((a,w)=>a+qty(w,l),0);
-  if(n && !confirm(`« ${l} » contient encore ${n} bouteille(s). Les retirer du stock aussi ?`)) return;
+  if(n && !await ask(`« ${l} » contient encore ${n} bouteille${n>1?"s":""}. Elles seront retirées du stock avec le lieu.`, {title:"Supprimer ce lieu ?", ok:"Supprimer", danger:true})) return;
   D.locations = D.locations.filter(x=>x!==l); D.wines.forEach(w => { if(w.stock) delete w.stock[l]; }); if(LOC===l) LOC="";
   save(); openSettings();
 }
@@ -1642,7 +1674,7 @@ function exportJSON(){
 }
 function importJSON(input){
   const f = input.files[0]; if(!f) return;
-  f.text().then(t => { const d = JSON.parse(t); if(!d.wines) throw 0; if(!D.wines.length || confirm("Remplacer toutes les données actuelles par ce fichier ?")){ D = d; save(); dlg("dlg-settings").close(); dlg("dlg-setup").close(); } }).catch(()=>alert("Fichier invalide.")); input.value="";
+  f.text().then(async t => { const d = JSON.parse(t); if(!d.wines) throw 0; if(!D.wines.length || await ask("La cave et le journal actuels seront remplacés par le contenu de ce fichier.", {title:"Remplacer toutes les données ?", ok:"Remplacer", danger:true})){ D = d; save(); dlg("dlg-settings").close(); dlg("dlg-setup").close(); } }).catch(()=>notify("Ce fichier n'est pas une sauvegarde de la cave.", "Fichier invalide")); input.value="";
 }
 
 /* ============================================================ init */
