@@ -35,7 +35,7 @@ C'est tout. Chaque personne qui installe l'appli a sa propre cave, ses données 
 sur son ordinateur.
 
 Les exécutables sont construits par GitHub Actions (`.github/workflows/build.yml`) à chaque
-tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
+tag `v*` : `git tag v1.4 && git push --tags` publie une nouvelle release.
 
 ## Fichiers locaux (jamais sur git)
 
