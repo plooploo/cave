@@ -47,11 +47,11 @@ tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
 - Bouton **+** : ajouter un vin. Sur téléphone, « Photo » ouvre l'appareil photo et la fiche
   se remplit toute seule si une clé API est renseignée.
 - **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire).
-- **Ce soir** : quatre tuiles (en cave, à boire vite, à point, trop jeune) qui filtrent la liste ; à gauche « Avec quoi ? », choisis le plat et la cave propose en commençant par ce qui doit partir ; en bas, les fenêtres qui se ferment d'ici fin d'année prochaine.
+- **Ce soir** : quatre tuiles (en cave, à boire vite, à point, trop jeune) et les pastilles de plats filtrent un seul tableau, du plus urgent au moins urgent.
 - **Horizon** : les fenêtres de garde sur une frise, rangées par état (fermée, se ferme bientôt, à point, trop jeune) ; la partie passée de chaque barre est estompée.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
-- **Cave** : filtres à gauche (couleur, état, classe 1 quotidien … 5 grand cru, lieu) avec le nombre de bouteilles ; à droite une ligne par vin, rangée par région (ou état, classe, millésime).
+- **Cave** : l'écran d'accueil. Quatre tuiles (en cave, à boire vite, à point, trop jeune) et des filtres à gauche (couleur, plat, classe 1 quotidien … 5 grand cru, lieu) avec le nombre de bouteilles ; une ligne par vin, rangée par région (ou état, classe, millésime).
 - **Sommelier** : un chat qui connaît ta cave (stock, gardes, journal) pour choisir quoi boire,
   quoi acheter dans un budget, trouver des vins proches d'une bouteille aimée. Il cherche sur le web
   quand un prix ou une disponibilité compte. 1 à 3 centimes par échange, nécessite la clé API.
