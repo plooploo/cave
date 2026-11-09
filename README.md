@@ -47,7 +47,7 @@ tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
 - Bouton **+** : ajouter un vin. Sur téléphone, « Photo » ouvre l'appareil photo et la fiche
   se remplit toute seule si une clé API est renseignée.
 - **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire).
-- **Ce soir** : choisis le plat, la cave propose en commençant par ce qui doit partir.
+- **Ce soir** : quatre tuiles (en cave, à boire vite, à point, trop jeune) qui filtrent la liste ; à gauche « Avec quoi ? », choisis le plat et la cave propose en commençant par ce qui doit partir ; en bas, les fenêtres qui se ferment d'ici fin d'année prochaine.
 - **Horizon** : toutes les fenêtres de garde sur une frise, avec l'année en cours.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
