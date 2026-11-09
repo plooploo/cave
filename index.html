@@ -128,7 +128,7 @@
   .mrow .name .v{color:var(--stone);margin-left:6px;font-size:15px}
   .mrow .sl{font-size:12px}
   .soir2 > *{min-width:0}
-  .srow{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 108px auto auto;gap:0 12px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--soft);align-items:center;cursor:pointer}
+  .srow{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 108px auto 72px;gap:0 12px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--soft);align-items:center;cursor:pointer}
   .srow:hover{background:var(--soft)}
   .srow > *{min-width:0}
   .srow .dot{margin-top:0;width:10px;height:10px}
@@ -176,20 +176,6 @@
   .cls svg,.stars svg{width:10px;height:10px;display:block}
   .cls svg.on,.stars svg.on{fill:var(--vite);stroke:var(--vite)}
   .cls svg.off,.stars svg.off{fill:none;stroke:var(--line)}
-
-  /* ---------- vue compacte ---------- */
-  .compact .row{padding:5px 2px;grid-template-columns:14px minmax(0,1.6fr) minmax(0,1fr) 150px 225px;align-items:center;gap:0 12px}
-  .compact .row .right{justify-content:flex-end}
-  .compact .row .name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .compact .row .name .v{font-size:14px}
-  .compact .row .sub{display:none}
-  .compact .row .app{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .compact .row .win{margin:0;grid-template-columns:1fr;gap:0}
-  .compact .row .wl{display:none}
-  .compact .row .right{flex-direction:row;align-items:center;gap:10px}
-  .compact .row .btn{padding:2px 7px;font-size:12px}
-  .app{display:none}
-  .compact .app{display:block}
 
   /* ---------- ajouter à la cave ---------- */
   dialog.wide{max-width:900px}
@@ -247,9 +233,69 @@
   .st-passe{color:var(--passe)} .st-vite{color:var(--vite)} .st-point{color:var(--point)} .st-garde{color:var(--garde)} .st-inconnu{color:var(--stone)}
 
   /* ---------- toolbar ---------- */
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .toolbar input[type=search]{flex:1;min-width:180px;height:var(--h);padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-sizing:border-box}
-  .toolbar select{height:var(--h);padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-sizing:border-box}
+  /* ---------- la cave : rail + tableau ---------- */
+  .cave2{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+  .fbtn{display:none}
+  .rail{display:flex;flex-direction:column;position:sticky;top:76px}
+  .rail input[type=search]{height:var(--h);padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-sizing:border-box;width:100%}
+  .rail input[type=search]:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+  .rail .ft{font-size:12px;color:var(--stone);font-weight:500;margin:14px 0 6px}
+  .rail .fv{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;font-size:13px;cursor:pointer;border:0;background:none;color:var(--ink);width:100%;text-align:left;font-family:inherit}
+  .rail .fv:hover{background:var(--soft)}
+  .rail .fv.on{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--ink);font-weight:600}
+  .rail .fv.on i{color:var(--green);font-weight:600}
+  .rail .fv .dot{width:8px;height:8px;margin:0;flex:none}
+  .rail .fv > span:not(.dot){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rail .fv i{font-style:normal;color:var(--stone);font-size:12px}
+  .rail .fv.zero{opacity:.45}
+  .rail .chk{display:flex;gap:6px;align-items:center;margin-top:14px}
+  .rail .reset{margin-top:10px}
+  .ctop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px}
+  .ctop .grp{display:flex;align-items:center;gap:8px;max-width:100%;overflow-x:auto}
+  .ctop .grp > span{white-space:nowrap}
+  .crow{display:grid;grid-template-columns:12px minmax(0,1.6fr) minmax(0,1fr) 140px 96px 150px 72px;gap:0 10px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--soft)}
+  .crow > *{min-width:0}
+  .crow.thead{border-bottom:1px solid var(--line);padding:6px 2px 8px}
+  .th{font-size:12px;color:var(--stone);font-weight:500;background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:default;white-space:nowrap}
+  button.th{cursor:pointer}
+  button.th:hover,button.th.on{color:var(--ink)}
+  button.th.on::after{content:" ↓"}
+  button.th.on.asc::after{content:" ↑"}
+  .th.r{text-align:right;justify-self:end}
+  .crow.w{cursor:pointer}
+  .crow.w:hover{background:var(--soft)}
+  .crow .dot{margin-top:0;width:10px;height:10px}
+  .crow .name{font-family:var(--serif);font-size:16px;line-height:1.2}
+  .crow .name .v{color:var(--stone);margin-left:6px;font-size:15px}
+  .crow .ap{font-size:12px;color:var(--stone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+  .crow .ap small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .track{margin:0}
+  .crow .sl{font-size:12px;font-weight:500;white-space:nowrap}
+  .crow .sk{font-size:12px;color:var(--stone);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .sk b{color:var(--ink);font-weight:600}
+  .crow .btn,.srow .btn{justify-self:end}
+  .ghead{display:flex;align-items:baseline;gap:10px;padding:7px 10px;margin-top:14px;border-radius:8px;position:sticky;top:60px;background:var(--soft);z-index:2}
+  .ghead h3{font-size:16px;font-weight:600;color:var(--ink)}
+  .ghead span{font-size:12px;color:var(--stone)}
+  #cavelist .ghead:first-child{margin-top:8px}
+  @media (max-width:1000px){
+    .cave2{grid-template-columns:1fr;gap:10px}
+    .fbtn{display:inline-flex;width:fit-content}
+    .rail{display:none;position:static}
+    .rail.open{display:flex}
+    .rail #facets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 16px}
+  }
+  @media (max-width:720px){
+    .thead{display:none}
+    .crow{grid-template-columns:12px 1fr auto;gap:3px 10px;padding:9px 2px}
+    .crow .track{display:none}
+    .crow .name{white-space:normal}
+    .crow .ap{grid-column:2}
+    .crow .sl{grid-column:2}
+    .crow .sk{grid-column:2;text-align:left}
+    .crow .btn{grid-column:3;grid-row:1 / span 4}
+    .ghead{top:52px}
+  }
   .empty{color:var(--stone);padding:26px 0;text-align:center}
 
   /* ---------- horizon ---------- */
@@ -325,7 +371,7 @@
   .f label.full{grid-column:1/-1}
   .f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;width:100%;font-size:15px;box-sizing:border-box}
   .f input,.f select{height:38px;padding:0 10px}
-  .f input:focus,.f select:focus,.f textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .f textarea{min-height:56px;resize:vertical}
   .photo{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:var(--paper)}
   .photo img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:none}
@@ -376,8 +422,6 @@
   .loclist div{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 12px;min-height:var(--h);box-sizing:border-box;background:var(--card)}
   .hint{font-size:13px;color:var(--stone)}
   .plain{flex:1;min-width:0;height:var(--h);padding:0 10px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
-  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-  .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
   .chip .n{color:var(--muted);font-size:12px;margin-left:3px}
   .chip.on .n{color:inherit;opacity:.7}
   .chip.zero{opacity:.45}
@@ -415,11 +459,6 @@
     .row .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:6px}
     .win{grid-template-columns:1fr;gap:3px;max-width:none}
     .wl{white-space:normal}
-    .compact .row{grid-template-columns:12px 1fr auto;padding:7px 2px;align-items:center}
-    .compact .row > div:nth-child(2){grid-column:2;grid-row:1}
-    .compact .row .app{display:none}
-    .compact .row .win{grid-column:2;grid-row:2;margin-top:3px}
-    .compact .row .right{grid-column:3;grid-row:1 / span 2;margin-top:0;flex-direction:column;align-items:flex-end;gap:4px}
     .f{grid-template-columns:1fr 1fr}
     dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:16px 16px 0 0}
     dialog .db{max-height:70vh}
@@ -471,24 +510,23 @@
 
   <!-- ======= CAVE ======= -->
   <section class="view" id="v-cave">
-    <div class="toolbar">
-      <input type="search" id="q" placeholder="Chercher un vin, une appellation, un cépage…" oninput="render()">
-      <div class="seg" id="colseg">
-        <button data-c="" class="on">Tout</button><button data-c="rouge">Rouge</button><button data-c="blanc">Blanc</button><button data-c="rosé">Rosé</button><button data-c="effervescent">Bulles</button>
+    <div class="cave2">
+      <button class="btn fbtn" onclick="document.getElementById('rail').classList.toggle('open')">Filtres <span id="fcount"></span></button>
+      <aside class="rail" id="rail">
+        <input type="search" id="q" placeholder="Chercher…" oninput="render()">
+        <div id="facets"></div>
+        <label class="small muted chk"><input type="checkbox" id="showEmpty" onchange="render()"> Montrer les épuisés</label>
+        <a href="#" class="small reset" onclick="resetFacets();return false">Tout réinitialiser</a>
+      </aside>
+      <div class="cmain">
+        <div class="ctop">
+          <div class="lh" style="border:0;padding:0"><h2>Toute la cave</h2><span class="small muted" id="cavesum"></span></div>
+          <div class="grp"><span class="small muted">Ranger par</span><div class="seg" id="groupseg"><button data-g="reg">Région</button><button data-g="etat">État</button><button data-g="cls">Classe</button><button data-g="mill">Millésime</button><button data-g="none">Aucun</button></div></div>
+        </div>
+        <div class="thead crow"><span></span><button class="th" data-s="nom" onclick="sortBy('nom')">Vin</button><button class="th" data-s="app" onclick="sortBy('app')">Appellation</button><button class="th" data-s="urg" onclick="sortBy('urg')">Garde</button><button class="th" data-s="fin" onclick="sortBy('fin')">Fenêtre</button><button class="th r" data-s="qty" onclick="sortBy('qty')">Stock</button><span></span></div>
+        <div id="cavelist"></div>
       </div>
-      <select id="sort" onchange="render()">
-        <option value="urg">Par urgence</option>
-        <option value="nom">Par nom</option>
-        <option value="mill">Par millésime</option>
-        <option value="reg">Par région</option>
-        <option value="cls">Par classe</option>
-        <option value="qty">Par quantité</option>
-      </select>
-      <select id="fcls" onchange="render()"><option value="">Toutes classes</option><option value="1">Classe 1</option><option value="2">Classe 2</option><option value="3">Classe 3</option><option value="4">Classe 4</option><option value="5">Classe 5</option></select>
-      <label class="small muted" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="showEmpty" onchange="render()"> épuisés</label>
-      <div class="seg" id="density"><button data-d="" >Détail</button><button data-d="compact">Compact</button></div>
     </div>
-    <div class="list" id="cavelist"></div>
   </section>
 
   <!-- ======= HORIZON ======= -->
@@ -715,8 +753,12 @@ let VIEW = "soir";
 let AI = false;
 let pendingPhoto = null; // base64 jpeg en attente d'enregistrement
 const QS = new URLSearchParams(location.search);
-let DENSITY = QS.get("density") || localStorage.getItem("cave-density") || "";
-if(QS.get("dish")) DISH = QS.get("dish"); if(QS.get("state")) STATE = QS.get("state");
+let GROUP = localStorage.getItem("cave-group") || "reg"; // rangement de la cave
+let SORT = "urg", DIR = 1; // tri dans chaque rayon : nom | app | urg | fin | qty, DIR 1 ou -1
+function sortBy(k){ if(SORT===k) DIR = -DIR; else { SORT = k; DIR = 1; } render(); }
+let FST = new Set(), FCLS = new Set(), FLOC = new Set(); // facettes état, classe, lieu
+if(QS.get("empty")) document.addEventListener("DOMContentLoaded", () => { const c=document.getElementById("showEmpty"); if(c) c.checked=true; });
+if(QS.get("dish")) DISH = QS.get("dish"); if(QS.get("state")) STATE = QS.get("state"); if(QS.get("group")) GROUP = QS.get("group");
 if(QS.get("theme")) localStorage.setItem("cave-theme", QS.get("theme"));
 function applyTheme(t){ t = t || localStorage.getItem("cave-theme") || "auto"; if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); localStorage.setItem("cave-theme", t); document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.t===t)); }
 applyTheme();
@@ -854,23 +896,6 @@ function qtyHtml(w){
   const parts = D.locations.filter(l => (w.stock||{})[l]).map(l => `<span><b>×${w.stock[l]}</b> ${esc(l)}</span>`);
   return parts.length ? parts.join("") : `<span class="muted">épuisé</span>`;
 }
-function rowHtml(w, R, opts={}){
-  const canOpen = qty(w, LOC) > 0;
-  return `<div class="row" onclick="openWine('${w.id}')">
-    <span class="dot ${w.couleur}"></span>
-    <div>
-      <div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div>
-      <div class="sub">${esc(subline(w))}</div>
-      ${opts.compact?"":winBar(w,R)}
-      ${opts.tags && (w.accords||[]).length ? `<div class="tags">${w.accords.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div>` : ""}
-    </div>
-    ${opts.compact?`<div class="app">${esc([w.appellation,w.region&&w.region!==w.appellation?w.region:""].filter(Boolean).join(" · "))}</div>${winBar(w,R)}`:""}
-    <div class="right">
-      <div class="qty">${qtyHtml(w)}</div>
-      ${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:""}
-    </div>
-  </div>`;
-}
 function visible(){ return D.wines.filter(w => qty(w, LOC) > 0); }
 const byUrg = (a,b) => status(a).r - status(b).r || (a.garde_fin||9999)-(b.garde_fin||9999) || (a.nom||"").localeCompare(b.nom);
 
@@ -955,27 +980,76 @@ function miniRow(w){
   const win = st.k==="passe" ? `fenêtre fermée en ${f}` : st.k==="vite" ? `à boire vite · jusqu'en ${f}` : st.k==="point" ? `à point${f?` · ${d||"?"}–${f}`:""}` : st.k==="garde" ? `trop jeune · dès ${d}` : "garde non renseignée";
   return `<div class="mrow" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="sl st-${st.k}">${win}</div></div><button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button></div>`;
 }
+const CLSB = [["4","Cru classé et plus", w=>(w.classe||0)>=4],["3","Villages, cru bourgeois", w=>w.classe===3],["2","Appellation courante", w=>w.classe===2],["1","Quotidien", w=>w.classe===1],["0","Classe non renseignée", w=>!w.classe]];
+const STB = [["vite","À boire vite", w=>status(w).r<=1],["point","À point", w=>status(w).r===2],["garde","Trop jeune", w=>status(w).r===4],["inconnu","Garde inconnue", w=>status(w).r===3]];
+function toggleSet(set, v){ set.has(v) ? set.delete(v) : set.add(v); render(); }
+function resetFacets(){ COL=""; FST.clear(); FCLS.clear(); FLOC.clear(); $("q").value=""; $("showEmpty").checked=false; render(); }
 function renderCave(){
-  document.querySelectorAll("#colseg button").forEach(b => b.classList.toggle("on", b.dataset.c===COL));
   const q = ($("q").value||"").trim().toLowerCase();
-  let ws = $("showEmpty").checked ? D.wines.slice() : visible();
-  if(COL) ws = ws.filter(w => w.couleur===COL);
-  const fc = $("fcls").value; if(fc) ws = ws.filter(w => String(w.classe||"")===fc);
-  document.querySelectorAll("#density button").forEach(b => b.classList.toggle("on", b.dataset.d===DENSITY));
-  $("cavelist").classList.toggle("compact", DENSITY==="compact");
-  if(q) ws = ws.filter(w => [w.nom,w.domaine,w.appellation,w.region,w.pays,(w.cepages||[]).join(" "),w.millesime,w.notes].join(" ").toLowerCase().includes(q));
-  const s = $("sort").value;
-  const sorters = {
-    urg: byUrg,
+  let base = $("showEmpty").checked ? D.wines.slice() : visible();
+  if(q) base = base.filter(w => [w.nom,w.domaine,w.appellation,w.region,w.pays,(w.cepages||[]).join(" "),w.millesime,w.notes].join(" ").toLowerCase().includes(q));
+  const fCol = ws => COL ? ws.filter(w=>w.couleur===COL) : ws;
+  const fSt = ws => FST.size ? ws.filter(w => STB.some(([k,,f])=>FST.has(k)&&f(w))) : ws;
+  const fCls = ws => FCLS.size ? ws.filter(w => CLSB.some(([k,,f])=>FCLS.has(k)&&f(w))) : ws;
+  const fLoc = ws => (FLOC.size && !LOC) ? ws.filter(w => [...FLOC].some(l => (w.stock||{})[l]>0)) : ws;
+  const nb = ws => ws.reduce((a,w)=>a+qty(w,LOC),0);
+  // facettes : chaque groupe est compté avec les autres filtres appliqués
+  const fv = (on, label, n, click, dot="") => `<button class="fv ${on?"on":""} ${n?"":"zero"}" onclick="${click}">${dot}<span>${label}</span><i>${n}</i></button>`;
+  let h = `<div class="ft">Couleur</div>`;
+  const bc = fLoc(fCls(fSt(base)));
+  h += fv(!COL, "Tout", nb(bc), "COL='';render()");
+  [["rouge","Rouge"],["blanc","Blanc"],["rosé","Rosé"],["effervescent","Bulles"]].forEach(([k,l]) => h += fv(COL===k, l, nb(bc.filter(w=>w.couleur===k)), `COL='${k}';render()`, `<span class="dot ${k}"></span>`));
+  h += `<div class="ft">État</div>`;
+  const bs = fLoc(fCls(fCol(base)));
+  STB.forEach(([k,l,f]) => { if(k==="inconnu" && !base.some(f)) return; h += fv(FST.has(k), l, nb(bs.filter(f)), `toggleSet(FST,'${k}')`); });
+  h += `<div class="ft">Classe</div>`;
+  const bk = fLoc(fSt(fCol(base)));
+  CLSB.forEach(([k,l,f]) => { if(k==="0" && !base.some(f)) return; h += fv(FCLS.has(k), l, nb(bk.filter(f)), `toggleSet(FCLS,'${k}')`); });
+  if(D.locations.length > 1 && !LOC){
+    h += `<div class="ft">Lieu</div>`;
+    const bl = fCls(fSt(fCol(base)));
+    D.locations.forEach(l => h += fv(FLOC.has(l), esc(l), bl.reduce((a,w)=>a+((w.stock||{})[l]||0),0), `toggleSet(FLOC,'${esc(l)}')`));
+  }
+  $("facets").innerHTML = h;
+  const nf = (COL?1:0) + FST.size + FCLS.size + FLOC.size; $("fcount").textContent = nf ? `(${nf})` : "";
+
+  let ws = fLoc(fCls(fSt(fCol(base))));
+  document.querySelectorAll("#groupseg button").forEach(b => b.classList.toggle("on", b.dataset.g===GROUP));
+  document.querySelectorAll(".thead button.th").forEach(b => { b.classList.toggle("on", b.dataset.s===SORT); b.classList.toggle("asc", b.dataset.s===SORT && DIR===-1); });
+  const cmp = {
     nom: (a,b)=>(a.nom||"").localeCompare(b.nom)||(a.millesime||0)-(b.millesime||0),
-    mill: (a,b)=>(a.millesime||0)-(b.millesime||0)||(a.nom||"").localeCompare(b.nom),
-    cls: (a,b)=>(b.classe||0)-(a.classe||0)||byUrg(a,b),
-    reg: (a,b)=>(a.region||"").localeCompare(b.region||"")||(a.appellation||"").localeCompare(b.appellation||"")||(a.nom||"").localeCompare(b.nom),
+    app: (a,b)=>(a.appellation||a.region||"").localeCompare(b.appellation||b.region||"")||(a.nom||"").localeCompare(b.nom),
+    urg: byUrg,
+    fin: (a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0)||(a.nom||"").localeCompare(b.nom),
     qty: (a,b)=>qty(b,LOC)-qty(a,LOC)||(a.nom||"").localeCompare(b.nom),
-  };
-  ws.sort(sorters[s]||byUrg);
+  }[SORT] || byUrg;
+  const sorter = (a,b) => DIR * cmp(a,b);
   const R = range(visible());
-  $("cavelist").innerHTML = ws.length ? ws.map(w=>rowHtml(w,R,{compact:DENSITY==="compact", tags:DENSITY!=="compact"})).join("") : `<div class="empty">Aucun vin ne correspond.</div>`;
+  const tot = nb(ws);
+  $("cavesum").textContent = ws.length ? `${tot} bouteille${tot>1?"s":""} · ${ws.length} vin${ws.length>1?"s":""}` : "";
+  if(!ws.length){ $("cavelist").innerHTML = `<div class="empty">Aucun vin ne correspond.${nf||q?" <a href='#' onclick='resetFacets();return false'>Tout réinitialiser</a>":""}</div>`; return; }
+  const keyOf = {
+    reg: w => w.region || w.pays || "Région inconnue",
+    etat: w => (STB.find(([,,f])=>f(w))||[,"Autre"])[1],
+    cls: w => w.classe ? `Classe ${w.classe} · ${CLS[w.classe]}` : "Classe non renseignée",
+    mill: w => w.millesime ? String(w.millesime) : "Sans millésime",
+    none: w => "",
+  }[GROUP] || (w => w.region || "Région inconnue");
+  const groups = new Map(); ws.forEach(w => { const k = keyOf(w); (groups.get(k) || groups.set(k, []).get(k)).push(w); });
+  const rank = {etat: k => STB.findIndex(x=>x[1]===k), cls: k => -(parseInt(k.replace("Classe ",""))||0), mill: k => -(parseInt(k)||0)}[GROUP];
+  const keys = [...groups.keys()].sort((a,b) => rank ? rank(a)-rank(b) : nb(groups.get(b))-nb(groups.get(a)) || a.localeCompare(b));
+  $("cavelist").innerHTML = keys.map(k => {
+    const g = groups.get(k).sort(sorter); const n = nb(g);
+    return (k ? `<div class="ghead"><h3>${esc(k)}</h3><span>${n} bouteille${n>1?"s":""} · ${g.length} vin${g.length>1?"s":""}</span></div>` : "") + g.map(w=>caveRow(w,R)).join("");
+  }).join("");
+}
+function caveRow(w, R){
+  const st = status(w); const canOpen = qty(w, LOC) > 0;
+  let track = `<div class="track"><span class="now" style="left:${pct(NOW,R)}%"></span></div>`;
+  if(st.k!=="inconnu"){ const d = w.garde_debut || (w.garde_fin - 3), f = w.garde_fin || (w.garde_debut + 4); const l = pct(d,R), r = pct(f+1,R); track = `<div class="track"><span class="fill ${w.couleur}" style="left:${l}%;width:${Math.max(1.5,r-l)}%"></span><span class="now" style="left:${pct(NOW,R)}%"></span></div>`; }
+  const sub = [w.domaine && w.domaine!==w.nom ? w.domaine : "", (w.cepages||[]).join(", ")].filter(Boolean).join(" · ");
+  const sk = D.locations.filter(l => (w.stock||{})[l]).map(l => `<b>×${w.stock[l]}</b> ${esc(l)}`).join(" · ") || "épuisé";
+  return `<div class="crow w" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="ap">${esc(w.appellation||w.region||"")}${sub?`<small>${esc(sub)}</small>`:""}</div>${track}<span class="sl st-${st.k}" title="${st.l}">${shortWin(w)}</span><span class="sk">${sk}</span>${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:"<span></span>"}</div>`;
 }
 function renderHorizon(){
   const ws = visible().filter(w => w.garde_debut || w.garde_fin).sort((a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0));
@@ -1385,8 +1459,7 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.da
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
 VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "soir";
 const WANT_ADD = location.hash === "#ajouter"; const WANT_SET = location.hash.startsWith("#reglages"); const SET_TAB = (location.hash.split(":")[1] || "general"); if(WANT_ADD || WANT_SET) history.replaceState(null,"","#soir");
-document.querySelectorAll("#colseg button").forEach(b => b.onclick = () => { COL = b.dataset.c; render(); });
-document.querySelectorAll("#density button").forEach(b => b.onclick = () => { DENSITY = b.dataset.d; localStorage.setItem("cave-density", DENSITY); render(); });
+document.querySelectorAll("#groupseg button").forEach(b => b.onclick = () => { GROUP = b.dataset.g; localStorage.setItem("cave-group", GROUP); render(); });
 document.querySelectorAll("#themeseg button").forEach(b => b.onclick = () => applyTheme(b.dataset.t));
 applyTheme();
 load();

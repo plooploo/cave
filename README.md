@@ -51,7 +51,7 @@ tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
 - **Horizon** : toutes les fenêtres de garde sur une frise, avec l'année en cours.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
-- **Cave** : bouton « Compact » pour une ligne par vin ; filtre et tri par classe (1 quotidien … 5 grand cru).
+- **Cave** : filtres à gauche (couleur, état, classe 1 quotidien … 5 grand cru, lieu) avec le nombre de bouteilles ; à droite une ligne par vin, rangée par région (ou état, classe, millésime).
 - **Sommelier** : un chat qui connaît ta cave (stock, gardes, journal) pour choisir quoi boire,
   quoi acheter dans un budget, trouver des vins proches d'une bouteille aimée. Il cherche sur le web
   quand un prix ou une disponibilité compte. 1 à 3 centimes par échange, nécessite la clé API.
