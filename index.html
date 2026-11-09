@@ -337,12 +337,37 @@
   }
 
   /* ---------- journal ---------- */
-  .jrow{display:grid;grid-template-columns:86px 1fr auto;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:start}
-  .jrow .d{color:var(--stone);font-size:13px;padding-top:3px}
-  .jrow .n{font-family:var(--serif);font-size:17px}
-  .jrow .note{color:var(--stone);font-size:13px;margin-top:2px}
+  .jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+  .jgrid > div{grid-column:span 3} .jgrid > aside{grid-column:span 1}
+  #jlist .ghead:first-child{margin-top:0}
+  .jside{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px}
+  .jbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .jbox > b{font-size:13px}
+  .jbars{display:flex;align-items:flex-end;gap:3px;height:70px;padding:0}
+  .jbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+  .jbars i{display:block;width:100%;background:var(--rouge);border-radius:3px 3px 0 0;margin-top:auto;min-height:2px}
+  .jbars i.z{background:var(--soft)}
+  .jbars span{font-size:9px;color:var(--stone);letter-spacing:-.2px}
+  .jfav{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+  .jfav .dot{margin:0;flex:none} .jfav .stars{flex:none} .jfav em{flex:1;font-style:normal;font-family:var(--serif);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .jfav em span{color:var(--stone)}
+  .jrow{display:grid;grid-template-columns:44px 12px minmax(0,1fr) 150px 72px;gap:0 12px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--soft);align-items:center;border-radius:6px}
+  .jrow:hover{background:var(--soft)}
+  .jrow .d{font-family:var(--serif);font-size:20px;color:var(--stone);text-align:right}
+  .jrow .dot{margin:0}
+  .jrow .n{font-family:var(--serif);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .jrow .n span{color:var(--stone)}
+  .jrow .note{color:var(--stone);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .jrow .note a{font-size:12px}
+  .jrow .loc{font-size:12px;color:var(--stone);text-align:right}
+  .jrow .btn{justify-self:end;visibility:hidden}
+  .jrow:hover .btn{visibility:visible}
   .stars{display:inline-flex;gap:1px;vertical-align:middle;position:relative;top:-2px}
+  .jrow .stars{margin-left:6px}
   .jrow .stars svg{width:12px;height:12px}
+  @media (max-width:1000px){
+    .jgrid{grid-template-columns:minmax(0,1fr)} .jgrid > div,.jgrid > aside{grid-column:auto} .jside{position:static}
+    .jrow{grid-template-columns:34px 10px minmax(0,1fr) 64px} .jrow .loc{display:none} .jrow .d{font-size:17px} .jrow .btn{visibility:visible} .jrow .n,.jrow .note{white-space:normal} .jrow .n{line-height:1.2}
+  }
   .stars.pick{gap:6px;top:0;margin-top:4px}
   .stars.pick span{cursor:pointer;display:inline-flex}
   .stars.pick span svg{width:26px;height:26px;fill:none;stroke:var(--line);stroke-width:1.6}
@@ -553,9 +578,15 @@
 
   <!-- ======= JOURNAL ======= -->
   <section class="view" id="v-journal">
-    <h2 class="lead" style="font-size:26px">Bouteilles ouvertes</h2>
-    <div class="muted" id="jstats"></div>
-    <div class="list block" id="jlist"></div>
+    <div class="ctop" style="padding-top:4px;align-items:flex-end">
+      <div><h2 style="font-size:26px">Carnet de dégustation</h2><p class="muted" style="margin:6px 0 0;font-size:14px">Chaque bouteille ouverte, avec ta note et un mot pour t'en souvenir.</p></div>
+      <div class="seg" id="jyearseg"></div>
+    </div>
+    <div class="tiles" id="jtiles" style="margin-top:14px"></div>
+    <div class="jgrid">
+      <div id="jlist"></div>
+      <aside class="jside" id="jside"></aside>
+    </div>
   </section>
 </main>
 
@@ -629,6 +660,19 @@
     </div>
   </div>
   <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="confirmOpen()">C'est ouvert</button></div>
+</dialog>
+
+<!-- ======= DIALOG MOT DU JOURNAL ======= -->
+<dialog id="dlg-jnote">
+  <div class="dh"><h2>Un mot sur cette bouteille</h2><button class="btn small" type="button" onclick="dlg('dlg-jnote').close()">Annuler</button></div>
+  <div class="db">
+    <div class="row" style="cursor:default;border:0;padding:0 0 10px" id="j_wine"></div>
+    <div class="f">
+      <label class="full">Note <div class="stars pick" id="j_stars"><span data-r="1"></span><span data-r="2"></span><span data-r="3"></span><span data-r="4"></span><span data-r="5"></span></div></label>
+      <label class="full">Commentaire <textarea id="j_note" placeholder="Avec qui, avec quoi, comment c'était"></textarea></label>
+    </div>
+  </div>
+  <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="saveJnote()">Enregistrer</button></div>
 </dialog>
 
 <!-- ======= DIALOG PREMIÈRE OUVERTURE ======= -->
@@ -825,6 +869,12 @@ async function load(){
   if(fresh){ dlg("dlg-setup").showModal(); return; }
   try{ const c = await (await fetch("/api/config")).json(); CFG = c; AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
   if(WANT_ADD) openAdd();
+  if(QS.get("demo")==="journal"){ // journal fictif en mémoire (captures d'écran), jamais enregistré
+    const pickW = i => D.wines.filter(w => qty(w) > 0)[i % Math.max(1, D.wines.filter(w => qty(w) > 0).length)];
+    const fake = [["2026-11-07",4,"Maison","Encore très vivant, fruits noirs et cuir. Avec un gigot."],["2026-10-31",5,"Chez papa","Anniversaire de papa. Parfait."],["2026-10-18",2,"Maison","Trop froid, un peu court."],["2026-10-12",4,"Maison","Belle surprise, tannins fondus. Côte de bœuf."],["2026-09-27",3,"Maison","Correct à l'apéro, mais fatigué."],["2026-09-14",3,"Chez papa","Un peu sec. Fin de fenêtre."],["2026-08-30",4,"Maison","Frais, gourmand, servi légèrement rafraîchi."],["2026-08-15",5,"Chez papa","Huîtres du 15 août. Il tient incroyablement."],["2026-07-19",3,"Maison",""],["2026-06-21",4,"Maison","Fête de la musique, barbecue."]];
+    D.journal = fake.map((f,i) => ({id:"demo"+i, ts:i, date:f[0], wine_id:(pickW(i*3)||{}).id, location:f[2], rating:f[1], note:f[3]}));
+    save = () => {}; render();
+  }
   if(QS.get("demo")==="batch"){ // aperçu du tableau sans appel API (pour les captures d'écran)
     const ph = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#ECEBE4"/></svg>');
     BATCH = [
@@ -1140,16 +1190,90 @@ function renderHorizon(){
     </div>
   </div>` + (unknown.length ? `<p class="hint" style="margin-top:12px">Sans fenêtre renseignée : ${unknown.map(w=>esc(w.nom)+(w.millesime?" "+w.millesime:"")).join(", ")}.</p>` : "");
 }
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+let JYEAR = null;                                          // année affichée au journal (null = tout)
+function jName(e){ const w = D.wines.find(x=>x.id===e.wine_id); return w ? {w, nom:w.nom, mil:w.millesime, col:w.couleur} : {w:null, nom:e.label||"vin supprimé", mil:null, col:"rouge"}; }
 function renderJournal(){
-  const j = D.journal.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
-  const thisYear = j.filter(e => (e.date||"").startsWith(String(NOW))).length;
-  $("jstats").textContent = j.length ? `${j.length} bouteille${j.length>1?"s":""} ouverte${j.length>1?"s":""} au total, ${thisYear} en ${NOW}.` : "Quand tu ouvres une bouteille (bouton « J'ouvre »), elle apparaît ici.";
-  $("jlist").innerHTML = j.map(e => {
-    const w = D.wines.find(x=>x.id===e.wine_id);
-    const name = w ? `${esc(w.nom)}${w.millesime?" "+w.millesime:""}` : esc(e.label||"vin supprimé");
-    const stars = e.rating ? `<span class="stars" title="${e.rating}/5">${starsHtml(e.rating)}</span>` : "";
-    return `<div class="jrow"><div class="d">${fmtDate(e.date)}</div><div><div class="n">${name} ${stars}</div><div class="note">${esc([e.location, e.note].filter(Boolean).join(" · "))}</div></div><button class="btn small" onclick="undoOpen('${e.id}')" title="Annuler et remettre la bouteille en stock">Annuler</button></div>`;
-  }).join("");
+  const all = D.journal.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  const years = [...new Set(all.map(e => (e.date||"").slice(0,4)).filter(Boolean))].sort().reverse();
+  if(JYEAR === null) JYEAR = years.includes(String(NOW)) ? String(NOW) : (years[0] || "all");
+  if(JYEAR !== "all" && !years.includes(JYEAR)) JYEAR = years[0] || "all";
+  $("jyearseg").innerHTML = years.length > 1 || (years.length === 1 && JYEAR === "all") ? years.map(y => `<button class="${JYEAR===y?"on":""}" onclick="JYEAR='${y}';render()">${y}</button>`).join("") + `<button class="${JYEAR==="all"?"on":""}" onclick="JYEAR='all';render()">Tout</button>` : "";
+  $("jyearseg").style.display = $("jyearseg").innerHTML ? "" : "none";
+  const j = JYEAR === "all" ? all : all.filter(e => (e.date||"").startsWith(JYEAR));
+  if(!all.length){
+    $("jtiles").innerHTML = ""; $("jside").innerHTML = "";
+    $("jlist").innerHTML = `<div class="empty">Quand tu ouvres une bouteille (bouton « J'ouvre »), elle apparaît ici avec ta note et ton mot.</div>`;
+    return;
+  }
+  // tuiles
+  const rated = j.filter(e => e.rating);
+  const avg = rated.length ? (rated.reduce((a,e)=>a+e.rating,0)/rated.length) : 0;
+  const month = today().slice(0,7);
+  const thisMonth = j.filter(e => (e.date||"").startsWith(month)).length;
+  const first = j[j.length-1], last = j[0];
+  const span = j.length ? Math.max(1, (new Date(last.date) - new Date(first.date)) / (30.4*864e5) + 1) : 1;
+  const months = JYEAR === "all" ? span : Math.min(span, JYEAR === String(NOW) ? new Date().getMonth()+1 : 12);
+  const rythme = j.length / months;
+  const we = j.filter(e => [0,6].includes(new Date(e.date).getDay())).length;
+  const fav = rated.slice().sort((a,b)=>b.rating-a.rating || (b.date||"").localeCompare(a.date||""))[0];
+  const favN = fav ? jName(fav) : null;
+  const fmtN = n => n.toLocaleString("fr-FR", {maximumFractionDigits:1});
+  const favDate = fav ? `le ${+fav.date.slice(8,10)} ${MOIS[+fav.date.slice(5,7)-1]}${fav.location?", "+(/^chez/i.test(fav.location)?"":"à la ")+fav.location.toLowerCase():""}` : "";
+  $("jtiles").innerHTML =
+    `<div class="tile" style="cursor:default"><span class="tl">${JYEAR==="all"?"Bouteilles ouvertes":"Ouvertes en "+JYEAR}</span><b class="tn">${j.length}</b><span class="ts">${j.length>1?"bouteilles":"bouteille"}${JYEAR===String(NOW)||JYEAR==="all" ? ` · ${thisMonth} ce mois-ci` : ""}</span></div>` +
+    `<div class="tile" style="cursor:default"><span class="tl">Note moyenne</span><b class="tn">${rated.length ? fmtN(avg) : "–"}</b><span class="ts">${rated.length ? `sur 5 · ${rated.length} note${rated.length>1?"s":""}` : "aucune note pour l'instant"}</span></div>` +
+    `<div class="tile" style="cursor:default"><span class="tl">Rythme</span><b class="tn">${fmtN(rythme)}</b><span class="ts">bouteille${rythme>=2?"s":""} par mois${j.length>=3 ? (we/j.length >= .5 ? " · surtout le week-end" : " · surtout en semaine") : ""}</span></div>` +
+    (fav ? `<div class="tile" onclick="${favN.w?`openWine('${favN.w.id}')`:""}"><span class="tl">Ma meilleure</span><b class="tn" style="font-family:var(--serif);font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(favN.nom)}${favN.mil?` <span class="muted" style="font-weight:400">${favN.mil}</span>`:""}</b><span class="ts">${fav.rating}/5 · ${favDate}</span></div>`
+         : `<div class="tile" style="cursor:default"><span class="tl">Ma meilleure</span><b class="tn">–</b><span class="ts">note tes bouteilles pour la trouver</span></div>`);
+  // carnet par mois
+  const groups = [];
+  j.forEach(e => { const k = (e.date||"").slice(0,7); if(!groups.length || groups[groups.length-1].k !== k) groups.push({k, es:[]}); groups[groups.length-1].es.push(e); });
+  $("jlist").innerHTML = j.length ? groups.map(g => {
+    const [y,m] = g.k.split("-");
+    const label = m ? `${MOIS[+m-1][0].toUpperCase()}${MOIS[+m-1].slice(1)} ${y}` : "Sans date";
+    return `<div class="ghead"><h3>${label}</h3><span>${g.es.length} bouteille${g.es.length>1?"s":""}</span></div>` + g.es.map(e => {
+      const n = jName(e);
+      const stars = e.rating ? `<span class="stars" title="${e.rating}/5">${starsHtml(e.rating)}</span>` : "";
+      const noteHtml = e.note ? esc(e.note) : `<a href="#" onclick="return false">Ajouter un mot</a>`;
+      return `<div class="jrow"><span class="d">${+(e.date||"").slice(8,10) || ""}</span><span class="dot ${n.col}"></span><div style="min-width:0"><div class="n" onclick="${n.w?`openWine('${n.w.id}')`:""}">${esc(n.nom)}${n.mil?` <span>${n.mil}</span>`:""}${stars}</div><div class="note" onclick="editJnote('${e.id}')" title="Modifier la note et le mot">${noteHtml}</div></div><span class="loc">${esc(e.location||"")}</span><button class="btn small" onclick="undoOpen('${e.id}')" title="Annuler et remettre la bouteille en stock">Annuler</button></div>`;
+    }).join("");
+  }).join("") : `<div class="empty">Aucune bouteille ouverte en ${JYEAR}.</div>`;
+  // panneau : ouvertures par mois + préférées
+  const now = new Date();
+  const bars = []; 
+  for(let i=0;i<12;i++){
+    let y, m;
+    if(JYEAR === "all"){ const d = new Date(now.getFullYear(), now.getMonth()-11+i, 1); y = d.getFullYear(); m = d.getMonth(); }
+    else { y = +JYEAR; m = i; }
+    const k = `${y}-${String(m+1).padStart(2,"0")}`;
+    bars.push({lab: ["jan","fév","mar","avr","mai","juin","juil","aoû","sep","oct","nov","déc"][m], c: all.filter(e => (e.date||"").startsWith(k)).length});
+  }
+  const mx = Math.max(1, ...bars.map(b=>b.c));
+  const favs = rated.slice().sort((a,b)=>b.rating-a.rating || (b.date||"").localeCompare(a.date||"")).slice(0,3);
+  $("jside").innerHTML =
+    `<div class="jbox"><b>Bouteilles ouvertes par mois</b><div class="jbars">${bars.map(b => `<div title="${b.c} en ${b.lab}"><i class="${b.c?"":"z"}" style="height:${b.c ? Math.round(10 + 44*b.c/mx) : 2}px"></i><span>${b.lab}</span></div>`).join("")}</div></div>` +
+    (favs.length ? `<div class="jbox"><b>Ce que tu as préféré</b>${favs.map(e => { const n = jName(e); return `<div class="jfav" onclick="${n.w?`openWine('${n.w.id}')`:""}"><span class="dot ${n.col}"></span><em>${esc(n.nom)}${n.mil?` <span>${n.mil}</span>`:""}</em><span class="stars">${starsHtml(e.rating)}</span></div>`; }).join("")}${AI ? `<a href="#" class="small" style="margin-top:4px" onclick="askFavs();return false">Demander au sommelier des vins dans ce goût</a>` : ""}</div>` : "");
+}
+function askFavs(){
+  const favs = D.journal.filter(e => e.rating >= 4).sort((a,b)=>b.rating-a.rating).slice(0,5).map(e => { const n = jName(e); return `${n.nom}${n.mil?" "+n.mil:""} (${e.rating}/5)`; });
+  go("chat");
+  $("chatq").value = `Voici les bouteilles que j'ai préférées : ${favs.join(", ")}. Que me conseilles-tu d'acheter dans ce goût, et qu'est-ce que j'ai déjà en cave qui s'en rapproche ?`;
+  if(AI) sendChat();
+}
+let jnoteTarget = null, jnoteRating = 0;
+function editJnote(id){
+  const e = D.journal.find(x=>x.id===id); if(!e) return; jnoteTarget = e; jnoteRating = e.rating || 0;
+  const n = jName(e);
+  $("j_wine").innerHTML = `<span class="dot ${n.col}"></span><div><div class="name">${esc(n.nom)}${n.mil?`<span class="v">${n.mil}</span>`:""}</div><div class="sub">${fmtDate(e.date)}${e.location?" · "+esc(e.location):""}</div></div>`;
+  $("j_note").value = e.note || "";
+  $("j_stars").querySelectorAll("span").forEach(s => { s.innerHTML = star(true); s.classList.toggle("on", +s.dataset.r <= jnoteRating); s.onclick = () => { jnoteRating = +s.dataset.r; $("j_stars").querySelectorAll("span").forEach(x => x.classList.toggle("on", +x.dataset.r <= jnoteRating)); }; });
+  dlg("dlg-jnote").showModal();
+}
+function saveJnote(){
+  if(!jnoteTarget) return;
+  jnoteTarget.rating = jnoteRating || null; jnoteTarget.note = $("j_note").value.trim();
+  dlg("dlg-jnote").close(); save();
 }
 function fmtDate(s){ if(!s) return ""; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; }
 

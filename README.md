@@ -47,6 +47,7 @@ tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
 - Bouton **+** : ajouter un vin. Sur téléphone, « Photo » ouvre l'appareil photo et la fiche
   se remplit toute seule si une clé API est renseignée.
 - **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire).
+- **Journal** : le carnet de dégustation. Quatre tuiles (bouteilles ouvertes dans l'année, note moyenne, rythme, ta meilleure), les ouvertures rangées par mois avec la note et ton mot (cliquer dessus pour le modifier ou l'ajouter après coup), les ouvertures par mois et tes préférées à droite, avec un pont vers le sommelier.
 - **Ce soir** : l'écran d'accueil. Choisis le plat et l'occasion, la cave propose trois bouteilles (la plus urgente qui va avec, la plus belle, une pour changer) avec une description, pourquoi maintenant et comment la servir. Les descriptions sont écrites une fois par l'IA (environ 15 centimes pour 25 vins) et gardées dans chaque fiche.
 - **Horizon** : les fenêtres de garde sur une frise, rangées par état (fermée, se ferme bientôt, à point, trop jeune) ; la partie passée de chaque barre est estompée.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
