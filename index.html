@@ -176,6 +176,8 @@
   .drop{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--paper);color:var(--stone);margin-bottom:12px}
   .drop.over{border-color:var(--green);background:var(--soft)}
   .drop .dt{flex:1;font-size:14px}
+  .drop .cam{display:none}
+  @media (max-width:720px){.drop .cam{display:inline-flex}}
   .drop.off .dt{color:var(--vite)}
   .bbar{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
   .btable{border-top:1px solid var(--line)}
@@ -183,7 +185,18 @@
   .bhead{font-size:11px;color:var(--muted);padding:6px 4px}
   .brow{border-top:1px solid var(--soft)}
   .brow.warn{background:color-mix(in srgb,var(--vite) 8%,transparent)}
-  .brow.wait{opacity:.55}
+  .brow.wait{opacity:.7}
+  .brow.wait.run{opacity:1}
+  .brow .th .scan{position:absolute;inset:0;border-radius:8px;overflow:hidden;pointer-events:none}
+  .brow .th .scan::before{content:"";position:absolute;left:-30%;right:-30%;height:14px;top:-14px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--green) 75%,white) 50%,transparent);filter:blur(1px);animation:scan 1.6s ease-in-out infinite}
+  .brow .th .scan::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--green);border-radius:8px;opacity:.6;animation:ring 1.6s ease-in-out infinite}
+  @keyframes scan{0%{top:-14px}50%{top:100%}100%{top:-14px}}
+  @keyframes ring{0%,100%{opacity:.25}50%{opacity:.7}}
+  .brow .rd .reading{color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+  .brow .rd .reading .dots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--green);margin-left:3px;animation:blink 1.2s infinite}
+  .brow .rd .reading .dots i:nth-child(2){animation-delay:.2s} .brow .rd .reading .dots i:nth-child(3){animation-delay:.4s}
+  .bbar .think{min-height:0;color:var(--ink)} .bbar .think svg{width:20px;height:28px}
+  @media (prefers-reduced-motion:reduce){.brow .th .scan::before,.brow .th .scan::after,.brow .rd .reading .dots i{animation:none}}
   .brow img{width:48px;height:48px;object-fit:cover;border-radius:8px}
   .brow .th{position:relative;width:48px}
   .brow .th b{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:var(--paper);border-radius:999px;font-size:10px;padding:1px 6px;font-weight:600}
@@ -388,13 +401,15 @@
   .think{display:flex;align-items:center;gap:10px;color:var(--stone);font-size:13px;min-height:36px}
   .think svg{display:block;color:var(--stone)}
   .think .wine{fill:var(--rouge);animation:swirl 1.5s linear infinite}
+  .think .lvl{animation:fillup 4.2s ease-in-out infinite}
+  @keyframes fillup{0%{transform:translateY(16px)}60%{transform:translateY(-10px)}78%{transform:translateY(-10px)}92%{transform:translateY(16px)}100%{transform:translateY(16px)}}
   .think .bob{animation:bob 2.4s ease-in-out infinite}
   .think .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--stone);margin-right:4px;opacity:.25;animation:blink 1.4s infinite}
   .think .dots i:nth-child(2){animation-delay:.2s} .think .dots i:nth-child(3){animation-delay:.4s}
   @keyframes swirl{from{transform:translateX(0)}to{transform:translateX(-20px)}}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(-3deg)}}
   @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-  @media (prefers-reduced-motion:reduce){.think .wine,.think .bob,.think .dots i{animation:none}.think .dots i{opacity:.6}}
+  @media (prefers-reduced-motion:reduce){.think .wine,.think .bob,.think .lvl,.think .dots i{animation:none}.think .dots i{opacity:.6}}
   .msg.bot.err{color:var(--passe)}
   .msg.bot a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
   .chatsug{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
@@ -423,7 +438,14 @@
   .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .f textarea{min-height:56px;resize:vertical}
   .photo{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:14px;background:var(--paper)}
-  .photo img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:none}
+  .photo .pv{position:relative;display:none;width:64px;height:64px;flex:none}
+  .photo.has .pv{display:block}
+  .photo img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}
+  .photo .pv .scan{position:absolute;inset:0;border-radius:8px;overflow:hidden;display:none}
+  .photo.busy .pv .scan{display:block}
+  .photo .pv .scan::before{content:"";position:absolute;left:-30%;right:-30%;height:16px;top:-16px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--green) 75%,white) 50%,transparent);filter:blur(1px);animation:scan 1.6s ease-in-out infinite}
+  .photo .pv .scan::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--green);border-radius:8px;animation:ring 1.6s ease-in-out infinite}
+  .photo.busy .t b{color:var(--green)}
   .photo .t{flex:1;font-size:13px;color:var(--stone)}
   .photo .t b{display:block;color:var(--ink);font-weight:500;font-size:14px}
   .ai{display:inline-flex;align-items:center;gap:6px}
@@ -616,7 +638,7 @@
     <div class="db">
       <input type="hidden" id="w_id">
       <div class="photo">
-        <img id="w_preview" alt="">
+        <div class="pv"><img id="w_preview" alt=""><span class="scan"></span></div>
         <div class="t"><b id="photo_title">Prendre l'étiquette en photo</b><span id="photo_msg">La fiche se remplit toute seule (nom, millésime, garde, accords). Tu corriges ensuite.</span></div>
         <input type="file" id="w_file" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(this)">
         <button class="btn" type="button" onclick="document.getElementById('w_file').click()">Photo</button>
@@ -709,9 +731,11 @@
   <div class="db">
     <div class="drop" id="bdrop">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      <div class="dt" id="bdroptext">Glisse des photos d'étiquettes ici, une par bouteille. Les doublons sont regroupés en quantité.</div>
+      <div class="dt" id="bdroptext">Une photo d'étiquette par bouteille : glisse-les ici ou choisis-les. Les doublons sont regroupés en quantité.</div>
+      <button class="btn primary cam" type="button" onclick="document.getElementById('b_cam').click()" id="bcam"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Prendre une photo</button>
       <button class="btn" type="button" onclick="document.getElementById('b_files').click()" id="bchoose">Choisir des photos</button>
       <button class="btn" type="button" onclick="closeAdd().then(()=>{ if(!BATCH.length) openWine(); })">Saisir à la main</button>
+      <input type="file" id="b_cam" accept="image/*" capture="environment" style="display:none" onchange="batchFiles(this.files);this.value=''">
       <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this.files);this.value=''">
     </div>
     <div class="bbar" id="bbar" style="display:none">
@@ -1318,7 +1342,7 @@ function renderChat(){
   $("chatsend").disabled = chatBusy || !AI;
   log.scrollTop = log.scrollHeight;
 }
-const THINK_SVG = `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="bowlclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#bowlclip)"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V40 H-20 Z"/></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const THINK_SVG = `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="bowlclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#bowlclip)"><g class="lvl"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V80 H-20 Z"/></g></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 const thinking = label => `<div class="think" role="status" aria-label="Le sommelier réfléchit">${THINK_SVG}<span>${label ? esc(label) : '<span class="dots"><i></i><i></i><i></i></span>'}</span></div>`;
 function askChat(q){ $("chatq").value = q; sendChat(); }
 async function resetChat(){ if(CHAT.length && !await ask("La conversation avec le sommelier sera effacée. Ta cave n'est pas touchée.", {title:"Effacer la conversation ?", ok:"Effacer", danger:true})) return; CHAT = []; localStorage.removeItem("cave-chat"); renderChat(); }
@@ -1376,7 +1400,7 @@ function openWine(id){
   const acc = new Set(w ? (w.accords||[]) : []);
   $("w_accords").innerHTML = ACCORDS.map(a => `<button type="button" class="chip ${acc.has(a)?"on":""}" data-a="${esc(a)}" onclick="this.classList.toggle('on')">${esc(a)}</button>`).join("");
   $("w_stock").innerHTML = D.locations.map(l => `<label>${esc(l)}<input type="number" min="0" data-loc="${esc(l)}" value="${w ? ((w.stock||{})[l]||0) : (l===(LOC||D.locations[0])?1:0)}"></label>`).join("");
-  const img = $("w_preview"); img.style.display = w && w.photo ? "" : "none"; img.src = w && w.photo ? w.photo : "";
+  const img = $("w_preview"); img.closest(".photo").classList.toggle("has", !!(w && w.photo)); img.closest(".photo").classList.remove("busy"); img.src = w && w.photo ? w.photo : "";
   $("photo_title").textContent = w && w.photo ? "Étiquette" : "Prendre l'étiquette en photo";
   $("photo_msg").textContent = AI ? "La fiche se remplit toute seule (nom, millésime, garde, accords). Tu corriges ensuite." : "Pas de clé API : la photo est gardée, mais la fiche est à remplir à la main.";
   $("aibtn").disabled = !AI; $("aibtn").title = AI ? "" : "Ajoute une clé API Anthropic (voir Réglages)";
@@ -1444,7 +1468,7 @@ function onPhoto(input){
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     const dataUrl = c.toDataURL("image/jpeg",.82);
     pendingPhoto = dataUrl.split(",")[1];
-    const p = $("w_preview"); p.src = dataUrl; p.style.display = "";
+    const p = $("w_preview"); p.src = dataUrl; p.closest(".photo").classList.add("has");
     $("photo_title").textContent = "Étiquette prise";
     URL.revokeObjectURL(url); input.value = "";
     if(AI) aiComplete(pendingPhoto);
@@ -1453,7 +1477,7 @@ function onPhoto(input){
 }
 async function aiComplete(imageB64){
   const btn = $("aibtn"); if(btn.classList.contains("busy")) return;
-  btn.classList.add("busy"); $("photo_msg").textContent = imageB64 ? "Lecture de l'étiquette…" : "Recherche à partir des champs remplis…";
+  btn.classList.add("busy"); $("w_preview").closest(".photo").classList.toggle("busy", !!imageB64); $("photo_msg").textContent = imageB64 ? "Je lis l'étiquette et je remplis la fiche…" : "Recherche à partir des champs remplis…";
   const f = readForm();
   const hints = {nom:f.nom, domaine:f.domaine, appellation:f.appellation, region:f.region, millesime:f.millesime, couleur: f.nom ? f.couleur : ""};
   if(!imageB64 && !f.nom){ $("photo_msg").textContent = "Tape au moins le nom du vin, ou prends une photo."; btn.classList.remove("busy"); return; }
@@ -1465,7 +1489,7 @@ async function aiComplete(imageB64){
     fillForm(j);
     $("photo_msg").textContent = `Fiche remplie (confiance ${j.confiance}). Vérifie le millésime et la garde avant d'enregistrer.`;
   }catch(e){ $("photo_msg").textContent = "Échec : " + e.message; }
-  btn.classList.remove("busy");
+  btn.classList.remove("busy"); $("w_preview").closest(".photo").classList.remove("busy");
 }
 
 /* ============================================================ ajouter à la cave (photos) */
@@ -1478,8 +1502,8 @@ function openAdd(){
   const mobile = matchMedia("(max-width:720px)").matches;
   $("bdroptext").textContent = off ? "La lecture des étiquettes a besoin d'une clé API (Réglages). Tu peux saisir à la main."
     : (mobile ? "Une photo par bouteille, les doublons sont regroupés en quantité." : "Glisse des photos d'étiquettes ici, une par bouteille. Les doublons sont regroupés en quantité.");
-  $("bchoose").textContent = mobile ? "Photographier ou choisir" : "Choisir des photos";
-  $("bchoose").disabled = off;
+  $("bchoose").textContent = mobile ? "Choisir dans la galerie" : "Choisir des photos";
+  $("bchoose").disabled = $("bcam").disabled = off;
   renderBatch(); dlg("dlg-batch").showModal();
 }
 async function closeAdd(){
@@ -1526,7 +1550,8 @@ function renderBatch(){
   const n = BATCH.length, done = BATCH.filter(x=>x.state==="done"), run = BATCH.filter(x=>x.state==="run"||x.state==="wait").length;
   const bottles = done.reduce((a,x)=>a+(+x.qty||0),0);
   $("bbar").style.display = $("btable").style.display = $("bfoot").style.display = n ? "" : "none";
-  $("bstatus").textContent = run ? `Lecture des étiquettes… ${done.length} lue${done.length>1?"s":""} sur ${n}` : `${done.length} vin${done.length>1?"s":""} reconnu${done.length>1?"s":""}, ${bottles} bouteille${bottles>1?"s":""}. Corrige ce qui cloche, ajuste les quantités.`;
+  if(run) $("bstatus").innerHTML = thinking(n === 1 ? "Je lis l'étiquette…" : `Je lis les étiquettes, ${done.length} sur ${n}…`);
+  else $("bstatus").textContent = `${done.length} vin${done.length>1?"s":""} reconnu${done.length>1?"s":""}, ${bottles} bouteille${bottles>1?"s":""}. Corrige ce qui cloche, ajuste les quantités.`;
   $("blocl").style.display = $("blocseg").style.display = D.locations.length < 2 ? "none" : "";
   $("blocseg").innerHTML = D.locations.map(l => `<button class="${l===BATCH_LOC?"on":""}" onclick="BATCH_LOC=${JSON.stringify(l).replace(/"/g,"&quot;")};renderBatch()">${esc(l)}</button>`).join("");
   $("baddbtn").disabled = !done.length || run>0;
@@ -1534,7 +1559,7 @@ function renderBatch(){
   $("blist").innerHTML = BATCH.map(it => {
     const r = it.r || {};
     if(it.state!=="done"){
-      return `<div class="brow wait"><div class="th"><img src="${it.thumb}" alt=""></div><div class="rd">${it.state==="err" ? `<span class="err">Échec : ${esc(it.err)}</span> <button class="btn small" onclick="bretry('${it.id}')">Réessayer</button>` : (it.state==="run" ? "Lecture…" : "En attente")}</div><div></div><div></div><div></div><button class="rm" onclick="bdrop('${it.id}')">Retirer</button></div>`;
+      return `<div class="brow wait ${it.state}"><div class="th"><img src="${it.thumb}" alt="">${it.state==="run" ? `<span class="scan"></span>` : ""}</div><div class="rd">${it.state==="err" ? `<span class="err">Échec : ${esc(it.err)}</span> <button class="btn small" onclick="bretry('${it.id}')">Réessayer</button>` : (it.state==="run" ? `<span class="reading">Je lis l'étiquette<span class="dots"><i></i><i></i><i></i></span></span>` : "En attente")}</div><div></div><div></div><div></div><button class="rm" onclick="bdrop('${it.id}')">Retirer</button></div>`;
     }
     const ex = existing(r); const miss = !r.millesime; const low = r.confiance==="basse";
     const cur = ex ? qty(ex, BATCH_LOC) : 0;
