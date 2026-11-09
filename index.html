@@ -128,7 +128,7 @@
   .mrow .name .v{color:var(--stone);margin-left:6px;font-size:15px}
   .mrow .sl{font-size:12px}
   .soir2 > *{min-width:0}
-  .srow{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 108px auto 72px;gap:0 12px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--soft);align-items:center;cursor:pointer}
+  .srow{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 108px 118px 72px;gap:0 12px;padding:8px 6px 8px 2px;border-bottom:1px solid var(--soft);align-items:center;cursor:pointer}
   .srow:hover{background:var(--soft)}
   .srow > *{min-width:0}
   .srow .dot{margin-top:0;width:10px;height:10px}
@@ -137,9 +137,6 @@
   .srow .app{display:block;color:var(--stone);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .srow .track{margin:0}
   .srow .sl{font-size:12px;font-weight:500;white-space:nowrap}
-  .srow .qty{font-size:12px}
-  .srow .qty b{font-size:13px}
-  .srow .qty span:first-child{margin-left:0}
   @media (max-width:1000px){.soir2{grid-template-columns:1fr}.scroll{max-height:none}.tiles{grid-template-columns:1fr 1fr}}
   @media (max-width:720px){
     .srow{grid-template-columns:12px 1fr auto;gap:4px 10px;padding:9px 2px}
@@ -168,9 +165,13 @@
   .row .name .v{color:var(--stone);font-weight:400;margin-left:6px;font-size:17px}
   .row .sub{color:var(--stone);font-size:13px;margin-top:2px}
   .row .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .qty{font-size:13px;color:var(--stone);white-space:nowrap}
-  .qty b{color:var(--ink);font-weight:600;font-size:15px}
-  .qty span{margin-left:8px}
+  .qty,.sk{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 3px;border-radius:999px;background:var(--soft);font-size:11px;color:var(--stone);white-space:nowrap;line-height:1}
+  .pill b{width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+  .pill.off{padding:0 8px;font-style:italic}
+  .btn.open{border-radius:999px;gap:5px;padding:0 11px 0 8px;font-size:12px;height:28px}
+  .btn.open svg{width:14px;height:14px}
+  .btn.open:hover{background:var(--green);color:var(--green-ink);border-color:var(--green)}
   .thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
   .cls{display:inline-flex;gap:1px;margin-left:8px;vertical-align:middle;position:relative;top:-2px}
   .cls svg,.stars svg{width:10px;height:10px;display:block}
@@ -271,8 +272,6 @@
   .crow .ap small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .crow .track{margin:0}
   .crow .sl{font-size:12px;font-weight:500;white-space:nowrap}
-  .crow .sk{font-size:12px;color:var(--stone);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .crow .sk b{color:var(--ink);font-weight:600}
   .crow .btn,.srow .btn{justify-self:end}
   .ghead{display:flex;align-items:baseline;gap:10px;padding:7px 10px;margin-top:14px;border-radius:8px;position:sticky;top:60px;background:var(--soft);z-index:2}
   .ghead h3{font-size:16px;font-weight:600;color:var(--ink)}
@@ -292,7 +291,7 @@
     .crow .name{white-space:normal}
     .crow .ap{grid-column:2}
     .crow .sl{grid-column:2}
-    .crow .sk{grid-column:2;text-align:left}
+    .crow .sk{grid-column:2;justify-content:flex-start}
     .crow .btn{grid-column:3;grid-row:1 / span 4}
     .ghead{top:52px}
   }
@@ -893,8 +892,8 @@ function subline(w){
   return [w.appellation, w.region && w.region!==w.appellation ? w.region : "", w.domaine && w.domaine!==w.nom ? w.domaine : "", (w.cepages||[]).join(", ")].filter(Boolean).join(" · ");
 }
 function qtyHtml(w){
-  const parts = D.locations.filter(l => (w.stock||{})[l]).map(l => `<span><b>×${w.stock[l]}</b> ${esc(l)}</span>`);
-  return parts.length ? parts.join("") : `<span class="muted">épuisé</span>`;
+  const parts = D.locations.filter(l => (w.stock||{})[l]).map(l => `<span class="pill" title="${w.stock[l]} bouteille${w.stock[l]>1?"s":""} · ${esc(l)}"><b>${w.stock[l]}</b>${esc(l)}</span>`);
+  return parts.length ? parts.join("") : `<span class="pill off">épuisé</span>`;
 }
 function visible(){ return D.wines.filter(w => qty(w, LOC) > 0); }
 const byUrg = (a,b) => status(a).r - status(b).r || (a.garde_fin||9999)-(b.garde_fin||9999) || (a.nom||"").localeCompare(b.nom);
@@ -973,12 +972,12 @@ function soirRow(w, R){
   let track = `<div class="track"><span class="now" style="left:${pct(NOW,R)}%"></span></div>`;
   if(st.k!=="inconnu"){ const d = w.garde_debut || (w.garde_fin - 3), f = w.garde_fin || (w.garde_debut + 4); const l = pct(d,R), r = pct(f+1,R); track = `<div class="track"><span class="fill ${w.couleur}" style="left:${l}%;width:${Math.max(1.5,r-l)}%"></span><span class="now" style="left:${pct(NOW,R)}%"></span></div>`; }
   const app = [w.appellation, w.region && w.region!==w.appellation ? w.region : ""].filter(Boolean).join(" · ");
-  return `<div class="srow" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div>${app?`<span class="app">${esc(app)}</span>`:""}</div>${track}<span class="sl st-${st.k}" title="${st.l}">${shortWin(w)}</span><div class="qty">${qtyHtml(w)}</div>${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:"<span></span>"}</div>`;
+  return `<div class="srow" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div>${app?`<span class="app">${esc(app)}</span>`:""}</div>${track}<span class="sl st-${st.k}" title="${st.l}">${shortWin(w)}</span><div class="qty">${qtyHtml(w)}</div>${canOpen?`<button class="btn small open" onclick="event.stopPropagation();openBottle('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>J'ouvre</button>`:"<span></span>"}</div>`;
 }
 function miniRow(w){
   const st = status(w); const d = w.garde_debut, f = w.garde_fin;
   const win = st.k==="passe" ? `fenêtre fermée en ${f}` : st.k==="vite" ? `à boire vite · jusqu'en ${f}` : st.k==="point" ? `à point${f?` · ${d||"?"}–${f}`:""}` : st.k==="garde" ? `trop jeune · dès ${d}` : "garde non renseignée";
-  return `<div class="mrow" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="sl st-${st.k}">${win}</div></div><button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button></div>`;
+  return `<div class="mrow" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="sl st-${st.k}">${win}</div></div><button class="btn small open" onclick="event.stopPropagation();openBottle('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>J'ouvre</button></div>`;
 }
 const CLSB = [["4","Cru classé et plus", w=>(w.classe||0)>=4],["3","Villages, cru bourgeois", w=>w.classe===3],["2","Appellation courante", w=>w.classe===2],["1","Quotidien", w=>w.classe===1],["0","Classe non renseignée", w=>!w.classe]];
 const STB = [["vite","À boire vite", w=>status(w).r<=1],["point","À point", w=>status(w).r===2],["garde","Trop jeune", w=>status(w).r===4],["inconnu","Garde inconnue", w=>status(w).r===3]];
@@ -1048,8 +1047,8 @@ function caveRow(w, R){
   let track = `<div class="track"><span class="now" style="left:${pct(NOW,R)}%"></span></div>`;
   if(st.k!=="inconnu"){ const d = w.garde_debut || (w.garde_fin - 3), f = w.garde_fin || (w.garde_debut + 4); const l = pct(d,R), r = pct(f+1,R); track = `<div class="track"><span class="fill ${w.couleur}" style="left:${l}%;width:${Math.max(1.5,r-l)}%"></span><span class="now" style="left:${pct(NOW,R)}%"></span></div>`; }
   const sub = [w.domaine && w.domaine!==w.nom ? w.domaine : "", (w.cepages||[]).join(", ")].filter(Boolean).join(" · ");
-  const sk = D.locations.filter(l => (w.stock||{})[l]).map(l => `<b>×${w.stock[l]}</b> ${esc(l)}`).join(" · ") || "épuisé";
-  return `<div class="crow w" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="ap">${esc(w.appellation||w.region||"")}${sub?`<small>${esc(sub)}</small>`:""}</div>${track}<span class="sl st-${st.k}" title="${st.l}">${shortWin(w)}</span><span class="sk">${sk}</span>${canOpen?`<button class="btn small" onclick="event.stopPropagation();openBottle('${w.id}')">J'ouvre</button>`:"<span></span>"}</div>`;
+  const sk = qtyHtml(w);
+  return `<div class="crow w" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><div class="name">${esc(w.nom)}${w.millesime?`<span class="v">${w.millesime}</span>`:""}${clsHtml(w)}</div><div class="ap">${esc(w.appellation||w.region||"")}${sub?`<small>${esc(sub)}</small>`:""}</div>${track}<span class="sl st-${st.k}" title="${st.l}">${shortWin(w)}</span><span class="sk">${sk}</span>${canOpen?`<button class="btn small open" onclick="event.stopPropagation();openBottle('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>J'ouvre</button>`:"<span></span>"}</div>`;
 }
 function renderHorizon(){
   const ws = visible().filter(w => w.garde_debut || w.garde_fin).sort((a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0));
