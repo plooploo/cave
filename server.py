@@ -90,13 +90,29 @@ CHAT_SYSTEM = (
     "comme un caviste de confiance : pas de blabla, des noms de domaines, d'appellations, de cépages, des fourchettes "
     "de prix réalistes en euros (prix caviste / grande distribution en France). "
     "Tu connais l'inventaire ci-dessous (stock par lieu, fenêtres de garde estimées, accords, classe 1 à 5, notes). "
+    "Le catalogue du caviste n'est joint que quand la question parle d'achat ; s'il manque et qu'on te demande des achats, "
+    "dis à l'utilisateur de reformuler en parlant d'acheter pour que tu puisses le consulter. "
     "Quand on te demande quoi boire, privilégie les bouteilles en stock dont la fenêtre se ferme. "
     "Quand on te demande des achats ou des vins similaires, propose 3 à 6 pistes précises avec prix indicatif et "
     "explique en une phrase pourquoi ça ressemble (cépage, style, région). Si les goûts ne sont pas connus, "
     "pose une ou deux questions courtes avant de recommander. Utilise la recherche web uniquement quand un prix "
     "actuel, une disponibilité ou un millésime récent compte vraiment. Réponses courtes, en Markdown léger "
-    "(gras, listes), sans tableaux."
+    "(gras, listes), sans tableaux. Nomme les vins de la cave exactement comme dans l'inventaire (nom puis millésime), "
+    "pour qu'ils soient reconnus. "
+    "Termine toujours par une ligne seule qui commence par `>>` et contient 2 ou 3 relances courtes (ce que "
+    "l'utilisateur pourrait te demander ensuite), séparées par ` | `. Exemple : `>> Et avec un dessert ? | Plutôt un blanc`"
 )
+
+# Tarif indicatif (dollars par million de tokens) pour afficher le coût d'une réponse.
+PRICE = {"input": 5.0, "output": 25.0, "cache_read": 0.5, "cache_write": 6.25, "search": 10.0 / 1000}
+
+
+def cost_cents(usage, searches=0):
+    u = usage or {}
+    d = (u.get("input_tokens") or 0) * PRICE["input"] + (u.get("output_tokens") or 0) * PRICE["output"] \
+        + (u.get("cache_read_input_tokens") or 0) * PRICE["cache_read"] \
+        + (u.get("cache_creation_input_tokens") or 0) * PRICE["cache_write"]
+    return round(d / 1e6 * 100 + searches * PRICE["search"] * 100, 2)
 
 
 def cellar_summary():
@@ -137,6 +153,18 @@ def cellar_summary():
     return "\n".join(lines)
 
 
+SHOP_WORDS = re.compile(r"achet|achat|acquérir|command|prix|coût|cout|budget|€|euro|cavist|catalogue|boutique|magasin|"
+                        r"similaire|proche|ressembl|dans ce goût|dans ce style|manque|compl[ée]t|équilibr|cadeau|offrir|"
+                        r"recommand|conseill.*(vin|bouteille).*(nouveau|autre)|trouver|où", re.I)
+
+
+def wants_catalogue(messages):
+    """Le catalogue du caviste n'est envoyé que si la conversation parle d'acheter (il pèse lourd dans le contexte)."""
+    users = [m.get("content", "") for m in messages if m.get("role") == "user"]
+    recent = " ".join(c if isinstance(c, str) else "" for c in users[-3:])
+    return bool(SHOP_WORDS.search(recent))
+
+
 def chat_stream(messages, out):
     """Appelle Claude en streaming et écrit des lignes JSON dans `out` (une par événement)."""
     key = api_key()
@@ -150,7 +178,7 @@ def chat_stream(messages, out):
         "max_tokens": 4096,
         "stream": True,
         "system": [{"type": "text", "text": CHAT_SYSTEM}]
-                  + ([{"type": "text", "text": catalogue_summary(), "cache_control": {"type": "ephemeral"}}] if catalogue_summary() else [])
+                  + ([{"type": "text", "text": catalogue_summary(), "cache_control": {"type": "ephemeral"}}] if wants_catalogue(messages) and catalogue_summary() else [])
                   + [{"type": "text", "text": f"INVENTAIRE DE LA CAVE :\n{cellar_summary()}", "cache_control": {"type": "ephemeral"}},
                      {"type": "text", "text": f"Date du jour : {today}."}],
         "tools": [{"type": "web_search_20260209", "name": "web_search", "max_uses": 3}],
@@ -175,6 +203,7 @@ def chat_stream(messages, out):
             pass
         out(json.dumps({"error": f"API Anthropic : HTTP {e.code} — {detail}"}))
         return
+    usage, searches = {}, 0
     with resp:
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -185,9 +214,12 @@ def chat_stream(messages, out):
             except Exception:
                 continue
             t = ev.get("type")
-            if t == "content_block_start":
+            if t == "message_start":
+                usage.update(ev.get("message", {}).get("usage", {}) or {})
+            elif t == "content_block_start":
                 cb = ev.get("content_block", {})
                 if cb.get("type") == "server_tool_use":
+                    searches += 1
                     out(json.dumps({"status": "Recherche sur le web…"}))
                 elif cb.get("type") == "text":
                     out(json.dumps({"status": ""}))
@@ -196,12 +228,16 @@ def chat_stream(messages, out):
                 if dl.get("type") == "text_delta":
                     out(json.dumps({"text": dl.get("text", "")}))
             elif t == "message_delta":
+                usage.update(ev.get("usage", {}) or {})
                 sr = ev.get("delta", {}).get("stop_reason")
                 if sr == "refusal":
                     out(json.dumps({"error": "La demande a été refusée par l'API."}))
             elif t == "error":
                 out(json.dumps({"error": ev.get("error", {}).get("message", "erreur de flux")}))
-    out(json.dumps({"done": True}))
+    cents = cost_cents(usage, searches)
+    print(f"[{datetime.datetime.now():%H:%M:%S}] sommelier : {usage.get('input_tokens', 0)} + {usage.get('output_tokens', 0)} tokens, "
+          f"{searches} recherche(s), ≈ {cents:.1f} c")
+    out(json.dumps({"done": True, "cents": cents, "searches": searches}))
 
 
 def config():

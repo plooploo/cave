@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Cave</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -388,11 +388,52 @@
   .stars.pick span.on svg{fill:var(--vite);stroke:var(--vite)}
 
   /* ---------- sommelier ---------- */
-  .chat{max-width:760px;margin:0 auto}
-  .chatlog{display:flex;flex-direction:column;gap:14px;padding-bottom:10px}
-  .msg{max-width:92%;padding:10px 14px;border-radius:14px;line-height:1.5;font-size:15px}
-  .msg.user{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:4px;white-space:pre-wrap}
-  .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .chat2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+  .crail{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .ctop .grp.cmob{display:none}
+  .crail .newc{width:100%;justify-content:flex-start;gap:8px}
+  .crail .newc svg{width:14px;height:14px}
+  .crail .know{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .crail .know b{font-size:13px}
+  .crail .know p{margin:0;font-size:13px;color:var(--stone);line-height:1.5}
+  .crail .know a{font-size:12px}
+  .crail .grp2{display:flex;flex-direction:column;gap:6px}
+  .crail .grp2 span{font-size:12px;color:var(--stone)}
+  .crail .grp2 button{font:inherit;font-size:13px;text-align:left;color:var(--ink);padding:6px 9px;border-radius:6px;background:var(--card);border:1px solid var(--line);line-height:1.3;cursor:pointer}
+  .crail .grp2 button:hover{background:var(--soft)}
+  .crail .convs button{display:flex;gap:6px;align-items:baseline;border:0;background:none;font:inherit;font-size:13px;text-align:left;padding:5px 8px;border-radius:6px;color:var(--stone);cursor:pointer;width:100%;min-width:0}
+  .crail .convs button em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crail .convs button small{font-size:11px;flex:none}
+  .crail .convs button.on{background:var(--soft);color:var(--ink);font-weight:600}
+  .crail .convs button:hover{background:var(--soft)}
+  .convsel{display:none;height:var(--h);border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:0 8px;max-width:180px}
+  .chat{min-width:0}
+  .chatlog{display:flex;flex-direction:column;gap:18px;padding:4px 0 10px}
+  .msg{max-width:92%;padding:10px 14px;border-radius:14px;line-height:1.55;font-size:15px}
+  .msg.user{align-self:flex-end;max-width:78%;background:var(--ink);color:var(--paper);border-bottom-right-radius:4px;white-space:pre-wrap}
+  .msg.bot{align-self:flex-start;max-width:100%;padding:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+  .msg.bot .av{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .msg.bot .av svg{width:16px;height:22px;display:block;color:var(--ink)} .msg.bot .av .wine{fill:var(--rouge)}
+  .msg.bot .bd{min-width:0}
+  .msg.bot .meta{font-size:11px;color:var(--stone);margin-top:6px}
+  .msg.bot .think{min-height:34px}
+  .wchip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:999px;background:var(--soft);font-size:13px;white-space:nowrap;vertical-align:middle;cursor:pointer;line-height:1;margin:0 1px}
+  .wchip .dot{margin:0;width:8px;height:8px} .wchip b{font-family:var(--serif);font-weight:500;font-size:14px;color:var(--ink)} .wchip span{color:var(--stone)} .wchip i{font-style:normal;color:var(--stone);font-size:11px}
+  .wchip:hover{background:var(--line)}
+  .incave{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+  .incave .row2{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .incave .row2 .dot{margin:0;flex:none} .incave .row2 .nm{font-family:var(--serif);font-size:15px;flex:1;min-width:0;cursor:pointer} .incave .row2 .nm span{color:var(--stone)} .incave .row2 small{color:var(--stone);font-size:12px}
+  .follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .follow .chip{font-size:13px;padding:4px 11px}
+  @media (max-width:1000px){
+    .chat2{grid-template-columns:minmax(0,1fr)} .crail .know,.crail .convs{display:none} .crail{flex-direction:row;flex-wrap:wrap;gap:6px}
+    .crail .grp2{display:contents} .crail .grp2 span{display:none} .crail .grp2 button{border-radius:999px;padding:5px 11px}
+    .crail.hide{display:none} .convsel{display:inline-block} .ctop .grp.cmob{display:flex} .crail .newc{display:none}
+    .chat .chatin{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));z-index:15;background:var(--paper);padding:8px 0 10px;margin:0}
+    .chat .sendbtn{bottom:17px;right:7px}
+    .chat > .hint{display:none}
+    body.in-chat .fab{display:none} .msg.bot{grid-template-columns:minmax(0,1fr)} .msg.bot .av{display:none}
+  }
   .msg.bot p{margin:0 0 8px} .msg.bot p:last-child{margin:0}
   .msg.bot ul,.msg.bot ol{margin:4px 0 8px;padding-left:20px}
   .msg.bot li{margin:2px 0}
@@ -410,10 +451,16 @@
   @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(-3deg)}}
   @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
   @media (prefers-reduced-motion:reduce){.think .wine,.think .bob,.think .lvl,.think .dots i{animation:none}.think .dots i{opacity:.6}}
-  .msg.bot.err{color:var(--passe)}
+  .msg.bot.err .bd{color:var(--passe)}
   .msg.bot a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
   .chatsug{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
-  .chatin{display:flex;gap:8px;align-items:flex-end}
+  .chatin{display:flex;gap:8px;align-items:flex-end;position:relative}
+  .chatin textarea{padding:11px 48px 11px 14px !important;line-height:24px !important;min-height:46px !important;height:46px;border-radius:14px !important;overflow:hidden}
+  .chatin textarea.multi{overflow-y:auto}
+  .sendbtn{position:absolute;right:7px;bottom:7px;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s}
+  .sendbtn svg{width:16px;height:16px}
+  .sendbtn:hover{background:var(--green);color:var(--green-ink)}
+  .sendbtn:disabled{background:var(--soft);color:var(--stone);cursor:default}
   .chatin textarea{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;resize:none;min-height:var(--h);max-height:160px;font-size:15px;background:var(--card);color:var(--ink);box-sizing:border-box}
   .chatin textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
   .chat .empty{padding:30px 0 10px}
@@ -615,21 +662,27 @@
       <aside class="jside" id="jside"></aside>
     </div>
   </section>
-</main>
 
   <!-- ======= SOMMELIER ======= -->
   <section class="view" id="v-chat">
-    <div class="chat">
-      <div class="chatlog" id="chatlog"></div>
-      <div class="chatsug" id="chatsug"></div>
-      <form class="chatin" onsubmit="return sendChat(event)">
-        <textarea id="chatq" rows="1" placeholder="Pose ta question au sommelier…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat(event);}"></textarea>
-        <button class="btn primary" type="submit" id="chatsend">Envoyer</button>
-        <button class="btn" type="button" onclick="resetChat()" title="Nouvelle conversation">Nouveau</button>
-      </form>
-      <p class="hint" style="margin:6px 0 0">Le sommelier connaît ta cave (stock, gardes, journal). Chaque échange coûte 1 à 3 centimes, un peu plus s'il cherche des prix sur le web.</p>
+    <div class="ctop" style="padding-top:4px;align-items:flex-end">
+      <div><h2 style="font-size:26px">Le sommelier</h2><p class="muted" style="margin:6px 0 0;font-size:14px">Il connaît ta cave. Demande-lui quoi ouvrir, quoi acheter, ou pourquoi.</p></div>
+      <div class="grp cmob"><select class="convsel" id="convsel" onchange="switchConv(this.value)"></select><button class="btn" type="button" onclick="newConv();renderChat();$('chatq').focus()">Nouvelle</button></div>
+    </div>
+    <div class="chat2">
+      <aside class="crail" id="crail"></aside>
+      <div class="chat">
+        <div class="chatlog" id="chatlog"></div>
+        <div class="chatsug" id="chatsug"></div>
+        <form class="chatin" onsubmit="return sendChat(event)">
+          <textarea id="chatq" rows="1" placeholder="Pose ta question au sommelier…" oninput="chatInput()" onfocus="setTimeout(()=>this.scrollIntoView({block:'end'}),250)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat(event);}"></textarea>
+          <button class="sendbtn" type="submit" id="chatsend" title="Envoyer" aria-label="Envoyer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </form>
+        <p class="hint" style="margin:6px 0 0">Il connaît ton stock, tes gardes, ton journal et le catalogue du caviste. Chaque échange coûte quelques centimes.</p>
+      </div>
     </div>
   </section>
+</main>
 
 <!-- ======= DIALOG VIN ======= -->
 <dialog id="dlg-wine">
@@ -911,6 +964,13 @@ async function load(){
     D.journal = fake.map((f,i) => ({id:"demo"+i, ts:i, date:f[0], wine_id:(pickW(i*3)||{}).id, location:f[2], rating:f[1], note:f[3]}));
     save = () => {}; render();
   }
+  if(QS.get("demo")==="chat"){ // conversation fictive en mémoire (captures d'écran)
+    const w = D.wines.filter(x => qty(x) > 0); const nm = i => w[i % w.length] ? `${w[i % w.length].nom}${w[i % w.length].millesime ? " " + w[i % w.length].millesime : ""}` : "ce vin";
+    CONVS = [{id:"demo1", ts:Date.now(), msgs:[{role:"user", content:"Quel vin de ma cave avec un poulet rôti ce soir ?"},
+      {role:"assistant", content:`Trois pistes, dans l'ordre où je les ouvrirais :\n\n- **${nm(0)}** : sa fenêtre se ferme, c'est le bon prétexte. Carafe 30 min, 16 °C.\n- **${nm(3)}** : plus droit, parfait si la volaille est farcie aux herbes.\n- **${nm(6)}** si tu préfères changer : gras et tendu à la fois, très bien avec un jus citronné.\n\nÉvite ${nm(1)} ce soir, sa fenêtre est fermée : ouvre-le un soir sans enjeu pour voir ce qu'il reste.\n\n>> Et si on est six ? | Plutôt un blanc | Combien ça vaut, le premier ?`, meta:{ms:4200, searches:0}}]},
+      {id:"demo2", ts:Date.now()-7*864e5, msgs:[{role:"user", content:"Que me conseilles-tu d'acheter avec 100 € pour Noël ?"},{role:"assistant", content:"Des bulles, un blanc de repas et un moelleux.", meta:{ms:9000, searches:2}}]}];
+    CUR = "demo1"; saveConvs = () => {}; render();
+  }
   if(QS.get("demo")==="batch"){ // aperçu du tableau sans appel API (pour les captures d'écran)
     const ph = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#ECEBE4"/></svg>');
     BATCH = [
@@ -1018,6 +1078,7 @@ function renderHeader(){
   const items = ["", ...D.locations];
   seg.innerHTML = items.map(l => `<button class="${LOC===l?"on":""}" onclick="LOC='${esc(l)}';render()">${l?esc(l):"Partout"}</button>`).join("");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v===VIEW));
+  document.body.classList.toggle("in-chat", VIEW==="chat");
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id==="v-"+VIEW));
 }
 function renderSoir(){
@@ -1086,9 +1147,9 @@ async function describeMissing(){
 }
 function askSoir(){
   const occ = {semaine:"un soir de semaine", invites:"avec des invités", fete:"pour une fête"}[OCC];
-  go("chat");
+  go("chat"); newConv();
   $("chatq").value = `Ce soir, ${occ}${DISH ? `, on mange ${DISH}` : ""}. Qu'est-ce que je devrais ouvrir dans ma cave, et pourquoi ?`;
-  if(AI) sendChat();
+  chatInput(); if(AI) sendChat();
 }
 const OPEN_BTN = w => qty(w, LOC) > 0 ? `<button class="btn small open" onclick="event.stopPropagation();openBottle('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>J'ouvre</button>` : "";
 function shortWin(w){
@@ -1293,9 +1354,9 @@ function renderJournal(){
 }
 function askFavs(){
   const favs = D.journal.filter(e => e.rating >= 4).sort((a,b)=>b.rating-a.rating).slice(0,5).map(e => { const n = jName(e); return `${n.nom}${n.mil?" "+n.mil:""} (${e.rating}/5)`; });
-  go("chat");
+  go("chat"); newConv();
   $("chatq").value = `Voici les bouteilles que j'ai préférées : ${favs.join(", ")}. Que me conseilles-tu d'acheter dans ce goût, et qu'est-ce que j'ai déjà en cave qui s'en rapproche ?`;
-  if(AI) sendChat();
+  chatInput(); if(AI) sendChat();
 }
 let jnoteTarget = null, jnoteRating = 0;
 function editJnote(id){
@@ -1314,9 +1375,28 @@ function saveJnote(){
 function fmtDate(s){ if(!s) return ""; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; }
 
 /* ============================================================ sommelier */
-let CHAT = []; try{ CHAT = JSON.parse(localStorage.getItem("cave-chat")||"[]"); }catch(e){ CHAT = []; }
+/* conversations : plusieurs fils, gardés dans le navigateur */
+let CONVS = []; try{ CONVS = JSON.parse(localStorage.getItem("cave-convs")||"[]"); }catch(e){ CONVS = []; }
+try{ const old = JSON.parse(localStorage.getItem("cave-chat")||"[]"); if(old.length && !CONVS.length){ CONVS.push({id:uid(), ts:Date.now(), msgs:old}); } localStorage.removeItem("cave-chat"); }catch(e){}
+let CUR = CONVS.length ? CONVS[0].id : null;
+let CHAT = [];                                            // messages de la conversation courante
 let chatBusy = false;
-const SUGG = ["Qu'est-ce que je devrais boire en premier et pourquoi ?","Qu'est-ce qui manque dans ma cave pour être bien équilibré ?","Je cherche des vins proches de ceux que j'ai aimés, à moins de 15 €.","Que me conseilles-tu d'acheter avec 100 € pour les repas de fin d'année ?","Quel vin de ma cave avec un poulet rôti ce soir ?"];
+function curConv(){ let c = CONVS.find(x=>x.id===CUR); if(!c){ c = {id:uid(), ts:Date.now(), msgs:[]}; CONVS.unshift(c); CUR = c.id; } CHAT = c.msgs; return c; }
+function newConv(){ const c = CONVS.find(x=>x.id===CUR); if(c && !c.msgs.length) return c; const n = {id:uid(), ts:Date.now(), msgs:[]}; CONVS.unshift(n); CUR = n.id; CHAT = n.msgs; return n; }
+function switchConv(id){ if(chatBusy) return; CUR = id; curConv(); renderChat(); }
+async function dropConv(id, ev){
+  if(ev) ev.stopPropagation(); const c = CONVS.find(x=>x.id===id); if(!c) return;
+  if(c.msgs.length && !await ask("Cette conversation avec le sommelier sera effacée. Ta cave n'est pas touchée.", {title:"Effacer la conversation ?", ok:"Effacer", danger:true})) return;
+  CONVS = CONVS.filter(x=>x.id!==id); if(CUR===id) CUR = CONVS.length ? CONVS[0].id : null; saveConvs(); renderChat();
+}
+function saveConvs(){ CONVS = CONVS.filter(c => c.msgs.length || c.id===CUR).slice(0, 20); try{ localStorage.setItem("cave-convs", JSON.stringify(CONVS.map(c => ({...c, msgs:c.msgs.filter(m=>!m.error).slice(-40)})))); }catch(e){} }
+function convTitle(c){ const u = c.msgs.find(m=>m.role==="user"); if(!u) return "Nouvelle conversation"; const t = u.content.replace(/\s+/g," ").trim(); return t.length > 48 ? t.slice(0,46).replace(/\s\S*$/,"") + "…" : t; }
+function convWhen(c){ const d = new Date(c.ts); const t = new Date(); if(d.toDateString()===t.toDateString()) return "auj."; return `${d.getDate()} ${MOIS[d.getMonth()].slice(0,4)}${d.getFullYear()!==t.getFullYear()?" "+d.getFullYear():""}`; }
+const STARTERS = [
+  ["Boire", ["Qu'est-ce que je devrais ouvrir en premier, et pourquoi ?", "Un vin de ma cave pour un poulet rôti ce soir", "Des invités samedi : quoi sortir sans me ruiner ?"]],
+  ["Acheter", ["Compléter la cave avec 100 €", "Des vins proches de ceux que j'ai aimés, à moins de 15 €", "Qu'est-ce qui manque pour que ma cave soit équilibrée ?"]],
+  ["Comprendre", ["Pourquoi certains de mes vins sont à boire vite ?", "Explique-moi les régions de ma cave, deux phrases chacune"]],
+];
 function mdLite(t){
   let h = esc(t);
   h = h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -1334,28 +1414,94 @@ function mdLite(t){
   }
   close(); return out;
 }
+
+/* texte affiché d'un message du sommelier : sans la ligne de relances `>> a | b` */
+function botText(m){ return (m.content||"").replace(/\n?^>>.*$/m, "").replace(/\n?>>[^\n]*$/, "").trim(); }
+function botFollow(m){ const x = /^>>\s*(.+)$/m.exec(m.content||""); return x ? x[1].split("|").map(s=>s.trim()).filter(Boolean).slice(0,3) : []; }
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/* transforme les noms de vins de la cave en pastilles cliquables, dans les nœuds texte d'un élément */
+function linkWines(root){
+  const seen = new Set(); const ws = D.wines.filter(w => w.nom && w.nom.trim().length >= 4 && !seen.has(w.nom.toLowerCase()) && seen.add(w.nom.toLowerCase())).sort((a,b)=>b.nom.length-a.nom.length);
+  for(const w of ws){
+    const same = D.wines.filter(x => x.nom.toLowerCase()===w.nom.toLowerCase());
+    const re = new RegExp("(^|[^\\p{L}\\p{N}])(" + escRe(w.nom.trim()) + ")(?:\\s+(\\d{4}))?(?=$|[^\\p{L}\\p{N}])", "giu");
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; let n;
+    while((n = walker.nextNode())){ if(!n.parentElement.closest(".wchip, a, .incave")) nodes.push(n); }
+    for(const t of nodes){
+      const txt = t.nodeValue; re.lastIndex = 0; if(!re.test(txt)) continue; re.lastIndex = 0;
+      const frag = document.createDocumentFragment(); let last = 0, m;
+      while((m = re.exec(txt))){
+        const start = m.index + m[1].length, mil = m[3];
+        frag.appendChild(document.createTextNode(txt.slice(last, start)));
+        const target = (mil && same.find(x => String(x.millesime)===mil)) || (same.length===1 ? same[0] : (same.find(x=>qty(x)>0) || same[0]));
+        const el = document.createElement("span"); el.className = "wchip"; el.dataset.id = target.id; el.title = "Voir la fiche"; el.onclick = () => openWine(target.id);
+        const showMil = mil || (same.length===1 && target.millesime ? target.millesime : "");
+        const q = qty(target, LOC);
+        el.innerHTML = `<span class="dot ${target.couleur}"></span><b>${esc(target.nom)}</b>${showMil?`<span>${showMil}</span>`:""}${q>0?`<i>×${q}</i>`:""}`;
+        frag.appendChild(el); last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(txt.slice(last))); t.replaceWith(frag);
+    }
+  }
+}
+function inCaveStrip(root){
+  const ids = [...new Set([...root.querySelectorAll(".wchip")].map(e => e.dataset.id))].map(id => D.wines.find(w=>w.id===id)).filter(w => w && qty(w, LOC) > 0).slice(0, 5);
+  if(!ids.length) return "";
+  return `<div class="incave">${ids.map(w => `<div class="row2"><span class="dot ${w.couleur}"></span><span class="nm" onclick="openWine('${w.id}')">${esc(w.nom)}${w.millesime?` <span>${w.millesime}</span>`:""}</span><small>${esc(shortWin(w))}</small>${qtyHtml(w)}${OPEN_BTN(w)}</div>`).join("")}</div>`;
+}
+function metaText(m){
+  if(!m.meta) return "";
+  const bits = []; if(m.meta.ms) bits.push(`${Math.max(1, Math.round(m.meta.ms/1000))} s`);
+  if(m.meta.searches) bits.push(`recherche web ×${m.meta.searches}`);
+  return bits.join(" · ");
+}
+function botHtml(m, last){
+  const el = document.createElement("div"); el.innerHTML = m.error ? esc(m.content) : mdLite(botText(m));
+  if(!m.error){ linkWines(el); el.innerHTML += inCaveStrip(el); }
+  const follow = last && !m.error ? botFollow(m) : [];
+  return `<div class="msg bot ${m.error?"err":""}"><div class="av">${thinkSvg()}</div><div class="bd">${el.innerHTML}${metaText(m) ? `<div class="meta">${metaText(m)}</div>` : ""}${follow.length ? `<div class="follow">${follow.map(q => `<button class="chip" onclick="askChat(${JSON.stringify(q).replace(/"/g,"&quot;")})">${esc(q)}</button>`).join("")}</div>` : ""}</div></div>`;
+}
+function renderRail(){
+  const ws = D.wines.filter(w => qty(w) > 0), nb = ws.reduce((a,w)=>a+qty(w),0);
+  const vite = ws.filter(w => status(w).k==="vite").length, passe = ws.filter(w => status(w).k==="passe").length;
+  const rated = D.journal.filter(e => e.rating), avg = rated.length ? (rated.reduce((a,e)=>a+e.rating,0)/rated.length).toLocaleString("fr-FR",{maximumFractionDigits:1}) : null;
+  const cat = CFG.catalogue && CFG.catalogue.n ? `<br>Catalogue du caviste : ${CFG.catalogue.n} vins` : "";
+  const know = `<div class="know"><b>Ce qu'il sait de toi</b><p>${ws.length} vin${ws.length>1?"s":""}, ${nb} bouteille${nb>1?"s":""} sur ${D.locations.length} lieu${D.locations.length>1?"x":""}<br>${vite} à boire vite, ${passe} fenêtre${passe>1?"s":""} fermée${passe>1?"s":""}<br>${D.journal.length} bouteille${D.journal.length>1?"s":""} au journal${avg ? `, notée${rated.length>1?"s":""} ${avg}/5` : ""}${cat}</p>${rated.length < 3 ? `<a href="#" onclick="go('journal');return false">Il ne connaît pas encore tes goûts : note tes bouteilles</a>` : ""}</div>`;
+  const starters = STARTERS.map(([t, qs]) => `<div class="grp2"><span>${t}</span>${qs.map(q => `<button type="button" onclick="askChat(${JSON.stringify(q).replace(/"/g,"&quot;")})">${esc(q)}</button>`).join("")}</div>`).join("");
+  const convs = CONVS.filter(c => c.msgs.length);
+  const list = convs.length ? `<div class="grp2 convs"><span>Conversations</span>${convs.map(c => `<button type="button" class="${c.id===CUR?"on":""}" onclick="switchConv('${c.id}')" title="${esc(convTitle(c))}"><em>${esc(convTitle(c))}</em><small>${convWhen(c)}</small></button>`).join("")}</div>` : "";
+  const newc = `<button class="btn newc" type="button" onclick="newConv();renderChat();$('chatq').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle conversation</button>`;
+  $("crail").innerHTML = newc + know + starters + list;
+  $("crail").classList.toggle("hide", CHAT.length > 0);
+  $("convsel").innerHTML = `<option value="${CUR}" ${!convs.some(c=>c.id===CUR)?"":"hidden"}>Conversations</option>` + convs.map(c => `<option value="${c.id}" ${c.id===CUR?"selected":""}>${esc(convTitle(c))}</option>`).join("");
+  $("convsel").style.visibility = convs.length ? "" : "hidden";
+}
 function renderChat(){
+  curConv(); renderRail();
   const log = $("chatlog");
-  log.innerHTML = CHAT.length ? CHAT.map(m => m.role==="user" ? `<div class="msg user">${esc(m.content)}</div>` : `<div class="msg bot ${m.error?"err":""}">${m.error?esc(m.content):mdLite(m.content)}</div>`).join("")
-    : `<div class="empty">Demande un conseil : quoi boire ce soir, quoi acheter, des vins proches d'une bouteille que tu as aimée, ce qui manque à ta cave…${AI?"":"<br><br>Il faut une clé API (Réglages) pour utiliser le sommelier."}</div>`;
-  $("chatsug").innerHTML = CHAT.length ? "" : SUGG.map(q => `<button class="chip" onclick="askChat(${JSON.stringify(q).replace(/"/g,"&quot;")})">${esc(q)}</button>`).join("");
-  $("chatsend").disabled = chatBusy || !AI;
+  const lastBot = [...CHAT].reverse().find(m => m.role==="assistant");
+  log.innerHTML = CHAT.length ? CHAT.map(m => m.role==="user" ? `<div class="msg user">${esc(m.content)}</div>` : botHtml(m, m===lastBot)).join("")
+    : `<div class="empty">Pose une question, ou pars d'une des idées${matchMedia("(max-width:1000px)").matches ? " ci-dessous" : " à gauche"}.${AI?"":"<br><br>Il faut une clé API (Réglages) pour utiliser le sommelier."}</div>`;
+  $("chatsug").innerHTML = "";
+  chatInput();
   log.scrollTop = log.scrollHeight;
 }
-const THINK_SVG = `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="bowlclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#bowlclip)"><g class="lvl"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V80 H-20 Z"/></g></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-const thinking = label => `<div class="think" role="status" aria-label="Le sommelier réfléchit">${THINK_SVG}<span>${label ? esc(label) : '<span class="dots"><i></i><i></i><i></i></span>'}</span></div>`;
+const thinkSvg = () => { const id = "bc" + Math.random().toString(36).slice(2,8); return `<svg viewBox="0 0 40 56" width="26" height="36" aria-hidden="true"><defs><clipPath id="${id}"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g class="bob" style="transform-origin:20px 36px"><g clip-path="url(#${id})"><g class="lvl"><path class="wine" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 T60 23 V80 H-20 Z"/></g></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`; };
+const thinking = label => `<div class="think" role="status" aria-label="Le sommelier réfléchit">${thinkSvg()}<span>${label ? esc(label) : '<span class="dots"><i></i><i></i><i></i></span>'}</span></div>`;
+function chatInput(){ const t = $("chatq"); t.style.height = "46px"; const h = Math.min(160, t.scrollHeight); t.style.height = h + "px"; t.classList.toggle("multi", t.scrollHeight > 160); $("chatsend").disabled = chatBusy || !AI || !t.value.trim(); }
 function askChat(q){ $("chatq").value = q; sendChat(); }
-async function resetChat(){ if(CHAT.length && !await ask("La conversation avec le sommelier sera effacée. Ta cave n'est pas touchée.", {title:"Effacer la conversation ?", ok:"Effacer", danger:true})) return; CHAT = []; localStorage.removeItem("cave-chat"); renderChat(); }
 async function sendChat(ev){
   if(ev) ev.preventDefault();
   const q = $("chatq").value.trim(); if(!q || chatBusy || !AI) return false;
-  $("chatq").value = ""; chatBusy = true;
-  CHAT = CHAT.filter(m => !m.error);                       // on oublie les tentatives échouées
+  $("chatq").value = ""; chatInput(); chatBusy = true;
+  const conv = curConv(); conv.ts = Date.now();
+  conv.msgs = conv.msgs.filter(m => !m.error); CHAT = conv.msgs;   // on oublie les tentatives échouées
   CHAT.push({role:"user", content:q}); const bot = {role:"assistant", content:""}; CHAT.push(bot);
   // historique envoyé : sans la réponse en cours, et en fusionnant deux tours consécutifs du même rôle
   const hist = []; for(const m of CHAT){ if(!m.content) continue; const last = hist[hist.length-1]; if(last && last.role===m.role) last.content += "\n\n" + m.content; else hist.push({role:m.role, content:m.content}); }
   renderChat();
-  const log = $("chatlog"); const el = document.createElement("div"); el.className = "msg bot"; el.innerHTML = thinking(""); log.lastElementChild.replaceWith(el);
+  const log = $("chatlog"); const el = document.createElement("div"); el.className = "msg bot"; el.innerHTML = `<div class="av">${thinkSvg()}</div><div class="bd">${thinking("")}</div>`; log.lastElementChild.replaceWith(el);
+  const bd = el.querySelector(".bd"); const t0 = Date.now();
   try{
     const r = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages: hist})});
     if(!r.ok){ const j = await r.json().catch(()=>({})); throw new Error(j.error||r.status); }
@@ -1369,15 +1515,17 @@ async function sendChat(ev){
         if(j.text) bot.content += j.text;
         if(j.status !== undefined) status = j.status;
         if(j.error){ bot.error = true; bot.content = j.error; }
-        el.innerHTML = bot.error ? esc(bot.content) : (!bot.content ? thinking(status) : mdLite(bot.content) + (status ? `<div class="st">${esc(status)}</div>` : ""));
+        if(j.done){ bot.meta = {ms: Date.now()-t0, cents: j.cents, searches: j.searches}; }
+        const shown = botText(bot);
+        bd.innerHTML = bot.error ? esc(bot.content) : (!shown ? thinking(status) : mdLite(shown) + (status ? `<div class="st">${esc(status)}</div>` : ""));
         el.classList.toggle("err", !!bot.error);
         log.scrollTop = log.scrollHeight;
       }
     }
-    if(!bot.content){ bot.error = true; bot.content = "Pas de réponse."; }
+    if(!botText(bot) && !bot.error){ bot.error = true; bot.content = "Pas de réponse."; }
   }catch(e){ bot.error = true; bot.content = "Échec : " + e.message; }
   chatBusy = false;
-  try{ localStorage.setItem("cave-chat", JSON.stringify(CHAT.filter(m=>!m.error).slice(-40))); }catch(e){}
+  saveConvs();
   renderChat();
   return false;
 }

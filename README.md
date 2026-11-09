@@ -53,9 +53,7 @@ tag `v*` : `git tag v1.3 && git push --tags` publie une nouvelle release.
 - **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
 - **Cave** : quatre tuiles (en cave, à boire vite, à point, trop jeune) et des filtres à gauche (couleur, plat, classe 1 quotidien … 5 grand cru, lieu) avec le nombre de bouteilles ; une ligne par vin, rangée par région (ou état, classe, millésime).
-- **Sommelier** : un chat qui connaît ta cave (stock, gardes, journal) pour choisir quoi boire,
-  quoi acheter dans un budget, trouver des vins proches d'une bouteille aimée. Il cherche sur le web
-  quand un prix ou une disponibilité compte. 1 à 3 centimes par échange, nécessite la clé API.
+- **Sommelier** : une conversation avec un sommelier qui connaît ta cave (stock, gardes, journal, catalogue du caviste). À gauche, ce qu'il sait de toi, des points de départ (boire, acheter, comprendre) et tes conversations précédentes, gardées dans le navigateur. Dans ses réponses, les vins de ta cave deviennent des pastilles cliquables et un bandeau « J'ouvre » apparaît sous la réponse ; il propose des relances. Il cherche sur le web quand un prix ou une disponibilité compte.
 - **Catalogue du caviste** (Réglages) : le site cagc.fr demande une connexion avec reCAPTCHA, l'appli
   ne peut pas le lire seule. Glisse une fois le bouton « ★ Envoyer à la cave » dans la barre de favoris
   du navigateur ; ensuite, connecté sur cagc.fr, page « Tous les vins », un clic sur ce favori parcourt
