@@ -107,12 +107,33 @@
   .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
 
   /* ---------- ce soir : plats + tableau ---------- */
-  .dishbar{display:flex;align-items:flex-start;gap:12px;margin-top:18px}
-  .dishbar > span{white-space:nowrap;padding-top:5px}
+  .props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-top:4px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .pcard .tag{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;border:0;padding:0;border-radius:0}
+  .pcard .tag.urgent{color:var(--vite)} .pcard .tag.best{color:var(--point)} .pcard .tag.change{color:var(--stone)}
+  .pcard .nm{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .pcard .nm .dot{margin:0;flex:none}
+  .pcard .nm b{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.15}
+  .pcard .nm b span{color:var(--stone);font-weight:400}
+  .pcard .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--stone);flex-wrap:wrap}
+  .pcard .meta .cls{margin-left:0;top:-1px}
+  .pcard p{margin:2px 0 0;font-size:14px;line-height:1.5}
+  .pcard p.wait{color:var(--stone);font-style:italic}
+  .pcard .why{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;color:var(--stone);border-top:1px solid var(--soft);padding-top:10px}
+  .pcard .why b{display:block;color:var(--ink);font-weight:600;font-size:12px}
+  .pcard .acts{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:8px}
+  .pcard .acts .btn.open{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+  .pcard .acts .btn.open:hover{filter:brightness(.92)}
+  .btn.next{border-radius:999px;gap:6px;padding:0 12px 0 9px;font-size:12px;height:28px;background:var(--soft);border-color:transparent;color:var(--ink);font-weight:600}
+  .btn.next svg{width:14px;height:14px}
+  .btn.next i{font-style:normal;color:var(--stone);font-weight:500}
+  .btn.next:hover{background:var(--line)}
+  .somm{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:20px;font-size:14px}
+  @media (max-width:1000px){.props{grid-template-columns:1fr}.somm{flex-direction:column;align-items:stretch;text-align:center}}
   .chips.mini{gap:6px}
   .chips.mini .chip{font-size:12px;padding:3px 10px}
   .chips.mini .chip .n{font-size:11px}
-  .lh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px}
+  .lh{display:flex;align-items:baseline;justify-content:flex-start;gap:12px;margin-top:18px;margin-bottom:12px}
   .lh h2{font-size:19px}
   .lh h2 span{color:var(--stone);font-weight:400}
   @media (max-width:1000px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -469,8 +490,8 @@
   <div class="in">
     <h1><svg class="logo" viewBox="0 0 40 56" width="18" height="25" aria-hidden="true"><defs><clipPath id="logoclip"><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z"/></clipPath></defs><g clip-path="url(#logoclip)"><path fill="var(--rouge)" d="M-20 23 Q-15 19 -10 23 T0 23 T10 23 T20 23 T30 23 T40 23 T50 23 V40 H-20 Z"/></g><path d="M8 4 H32 V18 C32 30 26 36 20 36 C14 36 8 30 8 18 Z M20 36 V48 M12 50 H28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cave</span></h1>
     <nav class="tabs" id="tabs">
-      <button data-v="cave" class="on">La cave</button>
-      <button data-v="soir">Ce soir</button>
+      <button data-v="soir" class="on">Ce soir</button>
+      <button data-v="cave">La cave</button>
       <button data-v="horizon">Horizon</button>
       <button data-v="journal">Journal</button>
       <button data-v="chat">Sommelier</button>
@@ -490,12 +511,14 @@
 <main>
   <!-- ======= CE SOIR ======= -->
   <section class="view" id="v-soir">
-    <div class="tiles" id="tiles"></div>
-    <div class="dishbar"><span class="small muted">Avec quoi&nbsp;?</span><div class="chips mini" id="dishchips"></div></div>
-    <div class="lh"><h2 id="stitle"></h2><span class="small muted" id="ssub"></span></div>
-    <div class="thead crow"><span></span><span class="th">Vin</span><span class="th">Appellation</span><span class="th">Garde</span><span class="th">Fenêtre</span><span class="th r">Stock</span><span></span></div>
-    <div id="slist"></div>
-    <p class="hint" style="margin-top:14px">Un menu complet, des invités&nbsp;? <a href="#chat" onclick="go('chat');return false">Demande au sommelier</a>, il connaît la cave.</p>
+    <div class="ctop" style="padding-top:4px;align-items:flex-end">
+      <div><h2 style="font-size:30px">Qu'est-ce qu'on boit ce soir&nbsp;?</h2><p class="muted" style="margin:6px 0 0;font-size:14px">Dis ce que vous mangez, la cave propose trois bouteilles et explique pourquoi.</p></div>
+      <div class="grp"><span class="small muted">Occasion</span><div class="seg" id="occseg"><button data-o="semaine">En semaine</button><button data-o="invites">Invités</button><button data-o="fete">Fête</button></div></div>
+    </div>
+    <div class="chips mini" id="dishchips" style="margin-top:14px"></div>
+    <div class="lh"><h2 id="stitle"></h2><span class="small muted" id="ssub"></span><a href="#cave" class="small" id="seeall" onclick="go('cave');return false" style="margin-left:auto">Voir dans la cave</a></div>
+    <div class="props" id="props"></div>
+    <div class="somm"><span>Un menu complet, un invité difficile, un budget pour compléter&nbsp;? Le sommelier connaît la cave et le plat est déjà renseigné.</span><button class="btn" onclick="askSoir()">Affiner avec le sommelier</button></div>
   </section>
 
   <!-- ======= CAVE ======= -->
@@ -562,6 +585,7 @@
         <input type="file" id="w_file" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(this)">
         <button class="btn" type="button" onclick="document.getElementById('w_file').click()">Photo</button>
       </div>
+      <p class="hint" id="w_desc" style="margin:0 0 12px;display:none"></p>
       <div class="f">
         <label class="full">Nom (cuvée / château) <input id="w_nom" placeholder="Château Blaignan" required></label>
         <label>Domaine / producteur <input id="w_domaine" placeholder="M. Chapoutier"></label>
@@ -740,8 +764,9 @@ let D = {version:1, nom:"", locations:["Maison"], wines:[], journal:[]};
 let LOC = "";            // filtre lieu global ("" = partout)
 let COL = "";            // filtre couleur (vue cave)
 let DISH = "";           // accord sélectionné (ce soir)
-let STATE = "all";       // tuile sélectionnée (ce soir) : all | vite | point | garde
-let VIEW = "cave";
+let OCC = localStorage.getItem("cave-occ") || "semaine"; // occasion (ce soir)
+let SKIP = {urgent:0, best:0, change:0};                  // « Une autre » : décalage par carte
+let VIEW = "soir";
 let AI = false;
 let pendingPhoto = null; // base64 jpeg en attente d'enregistrement
 const QS = new URLSearchParams(location.search);
@@ -750,7 +775,7 @@ let SORT = "urg", DIR = 1; // tri dans chaque rayon : nom | app | urg | fin | qt
 function sortBy(k){ if(SORT===k) DIR = -DIR; else { SORT = k; DIR = 1; } render(); }
 let FST = new Set(), FCLS = new Set(), FLOC = new Set(); // facettes état, classe, lieu
 if(QS.get("empty")) document.addEventListener("DOMContentLoaded", () => { const c=document.getElementById("showEmpty"); if(c) c.checked=true; });
-if(QS.get("dish")) DISH = QS.get("dish"); if(QS.get("state")) STATE = QS.get("state"); if(QS.get("group")) GROUP = QS.get("group");
+if(QS.get("dish")) DISH = QS.get("dish"); if(QS.get("group")) GROUP = QS.get("group");
 if(QS.get("theme")) localStorage.setItem("cave-theme", QS.get("theme"));
 function applyTheme(t){ t = t || localStorage.getItem("cave-theme") || "auto"; if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); localStorage.setItem("cave-theme", t); document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.t===t)); }
 applyTheme();
@@ -910,46 +935,74 @@ function renderHeader(){
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id==="v-"+VIEW));
 }
 function renderSoir(){
-  const ws = visible(); const R = range(ws);
-  const nb = arr => arr.reduce((a,w)=>a+qty(w,LOC),0);
-  const tot = nb(ws);
-  const byCol = {rouge:0, blanc:0, "rosé":0, effervescent:0};
-  ws.forEach(w => byCol[w.couleur] = (byCol[w.couleur]||0) + qty(w,LOC));
-  const names = {rouge:"rouges", blanc:"blancs", "rosé":"rosés", effervescent:"bulles"};
-  const cv = c => `var(--${c==="rosé"?"rose":c==="effervescent"?"bulles":c})`;
-  const where = (!LOC && D.locations.length>1) ? " · " + D.locations.map(l => `${D.wines.reduce((a,w)=>a+qty(w,l),0)} ${esc(l).toLowerCase()==="maison"?"à la maison":esc(l).toLowerCase()}`).join(", ") : "";
-  const urg = ws.filter(w => status(w).r <= 1).sort(byUrg);
-  const passe = urg.filter(w => status(w).r === 0);
-  const rdy = ws.filter(w => status(w).r === 2).sort(byUrg);
-  const yng = ws.filter(w => status(w).r === 4).sort((a,b)=>(a.garde_debut||0)-(b.garde_debut||0)||(a.nom||"").localeCompare(b.nom));
-  const unk = ws.filter(w => status(w).r === 3);
-  const tile = (k, cls, label, n, sub, extra="") => `<button class="tile ${cls} ${STATE===k?"on":""}" onclick="STATE='${k}';render()"><span class="tl">${label}</span><span class="tn">${n}</span><span class="ts">${sub}</span>${extra}</button>`;
-  const bar = tot ? `<div class="stockbar">${Object.keys(byCol).filter(c=>byCol[c]).map(c=>`<span style="flex:${byCol[c]};background:${cv(c)}"></span>`).join("")}</div><div class="legend">${Object.keys(byCol).filter(c=>byCol[c]).map(c=>`<span><i style="background:${cv(c)}"></i>${byCol[c]} ${names[c]}</span>`).join("")}</div>` : "";
-  $("tiles").innerHTML =
-    tile("all","", "En cave", tot, tot ? `bouteille${tot>1?"s":""} · ${ws.length} référence${ws.length>1?"s":""}${where}` : "rien en stock ici", bar) +
-    tile("vite","vite", "À boire vite", nb(urg), passe.length ? `dont ${nb(passe)} au-delà de leur fenêtre` : (urg.length ? "fenêtre qui se ferme" : "rien qui presse")) +
-    tile("point","point", "À point", nb(rdy), "dans leur fenêtre") +
-    tile("garde","", "Trop jeune", nb(yng), yng.length ? `à laisser dormir, dès ${Math.min(...yng.map(w=>w.garde_debut))}` : "rien à attendre");
-
-  // pastilles de plats
+  document.querySelectorAll("#occseg button").forEach(b => b.classList.toggle("on", b.dataset.o===OCC));
+  const ws = visible();
   const cnt = a => ws.filter(w => (w.accords||[]).includes(a)).length;
-  $("dishchips").innerHTML = `<button class="chip ${DISH?"":"on"}" onclick="DISH='';render()">Tout<span class="n">${ws.length}</span></button>` + ACCORDS.map(a => { const n = cnt(a); return `<button class="chip ${DISH===a?"on":""} ${n?"":"zero"}" onclick="DISH=DISH==='${esc(a)}'?'':'${esc(a)}';render()">${esc(a)}<span class="n">${n}</span></button>`; }).join("");
+  $("dishchips").innerHTML = `<button class="chip ${DISH?"":"on"}" onclick="DISH='';SKIP={urgent:0,best:0,change:0};render()">Peu importe<span class="n">${ws.length}</span></button>` + ACCORDS.map(a => { const n = cnt(a); return `<button class="chip ${DISH===a?"on":""} ${n?"":"zero"}" onclick="DISH=DISH==='${esc(a)}'?'':'${esc(a)}';SKIP={urgent:0,best:0,change:0};render()">${esc(a)}<span class="n">${n}</span></button>`; }).join("");
 
-  // tableau : tuile × plat
-  const sets = {
-    all:   [ws.slice().sort(byUrg), "En cave", "du plus urgent au moins urgent"],
-    vite:  [urg, "À boire vite", "du plus urgent au moins urgent"],
-    point: [rdy, "À point", "par fin de fenêtre"],
-    garde: [yng, "Trop jeune", "par année d'ouverture"],
+  // candidats : en stock, pas trop jeunes, accord avec le plat
+  let pool = ws.filter(w => status(w).r !== 4);
+  if(DISH) pool = pool.filter(w => (w.accords||[]).includes(DISH));
+  if(OCC==="fete" && pool.some(w => w.couleur==="effervescent" || (w.classe||0) >= 4)) pool = pool.filter(w => w.couleur==="effervescent" || (w.classe||0) >= 3);
+  const cls = w => w.classe || 2;
+  const occPen = w => OCC==="semaine" ? (cls(w) >= 4 ? 1 : 0) : OCC==="invites" ? (cls(w) <= 2 ? 1 : 0) : 0;
+  const byUrgent = (a,b) => occPen(a)-occPen(b) || byUrg(a,b) || cls(b)-cls(a);
+  const byBest = (a,b) => cls(b)-cls(a) || byUrg(a,b);
+  const N = {};                                                    // taille de chaque liste de candidats
+  const pick = (list, k) => { N[k] = list.length; return list.length ? list[SKIP[k] % list.length] : null; };
+  const urgent = pick(pool.slice().sort(byUrgent), "urgent");
+  const bestList = pool.filter(w => w !== urgent).sort(byBest);
+  const best = pick(bestList, "best");
+  const other = pool.filter(w => w !== urgent && w !== best);
+  const diff = w => (urgent && w.couleur !== urgent.couleur ? 2 : 0) + (urgent && w.region && w.region !== urgent.region ? 1 : 0) + (best && w.region && w.region !== best.region ? 1 : 0);
+  const change = pick(other.sort((a,b) => diff(b)-diff(a) || byUrg(a,b)), "change");
+
+  const title = DISH ? `Avec ${/^[aeiouyàâéèêîôûh]/i.test(DISH) ? "de l'" : /e$/.test(DISH)||/viande|cuisine|charcuterie|volaille/.test(DISH) ? "de la " : "du "}${esc(DISH)}` : "Sans plat précis";
+  $("stitle").textContent = title.replace("de la apéro","l'apéro");
+  $("ssub").textContent = pool.length ? `${pool.length} vin${pool.length>1?"s":""} possible${pool.length>1?"s":""} · ${Math.min(3,pool.length)} proposition${pool.length>1?"s":""}` : "";
+  $("seeall").style.display = pool.length ? "" : "none";
+  $("seeall").textContent = DISH ? `Voir les ${pool.length} dans la cave` : "Voir dans la cave";
+
+  if(!pool.length){ $("props").innerHTML = `<div class="empty" style="grid-column:1/-1">${DISH ? `Rien d'évident pour « ${esc(DISH)} » en stock. Les accords se règlent dans la fiche de chaque vin, ou demande au sommelier.` : "Rien à proposer : la cave est vide ici."}</div>`; return; }
+  const why = w => {
+    const st = status(w), n = qty(w, LOC), f = w.garde_fin, d = w.garde_debut;
+    const left = n === 1 ? "C'est ta dernière bouteille." : `Il t'en reste ${n}.`;
+    if(st.k==="passe") return `Sa fenêtre est fermée depuis ${f} : à boire, il ne s'améliorera plus. ${left}`;
+    if(st.k==="vite") return `Sa fenêtre se ferme fin ${f}. ${left}`;
+    if(st.k==="point") return `À point jusqu'en ${f}, aucune urgence. ${left}`;
+    return `Garde non renseignée. ${left}`;
   };
-  let [list, title, order] = sets[STATE] || sets.all;
-  if(DISH) list = list.filter(w => (w.accords||[]).includes(DISH));
-  const dishLabel = DISH ? ` <span>· ${esc(DISH)}</span>` : "";
-  $("stitle").innerHTML = title + dishLabel;
-  $("ssub").textContent = list.length ? `${nb(list)} bouteille${nb(list)>1?"s":""} · ${list.length} vin${list.length>1?"s":""} · ${order}` : "";
-  const empties = {all:"Rien en stock ici. Ajoute un vin avec « Ajouter à la cave ».", vite:"Rien qui presse. Belle cave.", point:"Rien dans sa fenêtre pour l'instant.", garde:"Rien à attendre : tout est prêt à boire. La cave manque de vins de garde ? Demande au sommelier."};
-  const emptyDish = DISH ? `Rien d'évident pour « ${esc(DISH)} »${STATE!=="all"?" dans cette catégorie":""}. Les accords se règlent dans la fiche de chaque vin.` : (empties[STATE]||empties.all);
-  $("slist").innerHTML = list.length ? list.map(w=>caveRow(w,R)).join("") + (STATE==="all" && !DISH && unk.length ? `<div class="hint" style="padding:10px 2px">Sans fenêtre renseignée : ${unk.map(w=>esc(w.nom)).join(", ")}.</div>` : "") : `<div class="empty">${emptyDish}</div>`;
+  const card = (w, k, tag) => w ? `<div class="pcard">
+    <div class="tag ${k}"><span>${tag}</span><span class="qty">${qtyHtml(w)}</span></div>
+    <div class="nm" onclick="openWine('${w.id}')"><span class="dot ${w.couleur}"></span><b>${esc(w.nom)}${w.millesime?` <span>${w.millesime}</span>`:""}</b></div>
+    <div class="meta"><span>${esc([w.appellation, w.region && w.region!==w.appellation ? w.region : ""].filter(Boolean).join(" · "))}</span>${clsHtml(w)}</div>
+    ${w.description ? `<p>${esc(w.description)}</p>` : `<p class="wait">${AI ? "Je rédige la description…" : "Ajoute une clé API dans les réglages pour obtenir une description."}</p>`}
+    <div class="why"><div><b>Pourquoi maintenant</b>${why(w)}</div><div><b>Service</b>${w.service ? esc(w.service) : (AI ? "…" : "–")}</div></div>
+    <div class="acts"><a href="#" class="small" onclick="openWine('${w.id}');return false">Voir la fiche</a><div style="display:flex;gap:8px">${N[k] > 1 ? `<button class="btn small next" onclick="SKIP.${k}++;render()" title="Proposer un autre vin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg>Autre idée <i>${SKIP[k] % N[k] + 1}/${N[k]}</i></button>` : ""}${OPEN_BTN(w)}</div></div>
+  </div>` : "";
+  $("props").innerHTML = card(urgent,"urgent","La plus urgente qui va avec") + card(best,"best","La plus belle de la cave") + card(change,"change","Pour changer");
+  if([urgent,best,change].some(w => w && (!w.description || !w.service))) describeMissing();
+}
+let describing = false;
+async function describeMissing(){
+  if(!AI || describing) return;
+  const miss = D.wines.filter(w => qty(w) > 0 && (!w.description || !w.service)).slice(0, 25);
+  if(!miss.length) return;
+  describing = true;
+  try{
+    const r = await fetch("/api/describe", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({wines: miss})});
+    const j = await r.json(); if(j.error) throw new Error(j.error);
+    (j.vins||[]).forEach(v => { const w = D.wines.find(x => x.id===v.id); if(!w) return; if(!w.description && v.description) w.description = v.description; if(!w.service && v.service) w.service = v.service; });
+    save();
+  }catch(e){ setStatus("Descriptions : " + e.message, "err"); describing = false; return; }
+  describing = false; render();
+  if(D.wines.some(w => qty(w) > 0 && (!w.description || !w.service))) describeMissing();
+}
+function askSoir(){
+  const occ = {semaine:"un soir de semaine", invites:"avec des invités", fete:"pour une fête"}[OCC];
+  go("chat");
+  $("chatq").value = `Ce soir, ${occ}${DISH ? `, on mange ${DISH}` : ""}. Qu'est-ce que je devrais ouvrir dans ma cave, et pourquoi ?`;
+  if(AI) sendChat();
 }
 const OPEN_BTN = w => qty(w, LOC) > 0 ? `<button class="btn small open" onclick="event.stopPropagation();openBottle('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>J'ouvre</button>` : "";
 function shortWin(w){
@@ -1179,6 +1232,8 @@ function openWine(id){
   ["nom","domaine","appellation","region","pays","millesime","notes","prix"].forEach(k => $("w_"+k).value = w ? (w[k] ?? "") : (k==="pays"?"France":""));
   $("w_couleur").value = w ? w.couleur : "rouge";
   $("w_classe").value = w && w.classe ? String(w.classe) : "";
+  const wd = $("w_desc"); const dtxt = w ? [w.description, w.service ? "Service : " + w.service : ""].filter(Boolean).join(" ") : "";
+  wd.style.display = dtxt ? "" : "none"; wd.textContent = dtxt;
   $("w_cepages").value = w ? (w.cepages||[]).join(", ") : "";
   $("w_gd").value = w ? (w.garde_debut||"") : "";
   $("w_gf").value = w ? (w.garde_fin||"") : "";
@@ -1380,7 +1435,7 @@ async function batchAdd(){
       const stock = {}; stock[BATCH_LOC] = it.qty;
       D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||"", couleur: r.couleur||"rouge",
         cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null, accords: r.accords||[], classe: r.classe||null,
-        notes: r.description||"", prix: null, stock, photo});
+        notes: "", description: r.description||"", prix: null, stock, photo});
       added++;
     }
     bottles += it.qty;
@@ -1468,12 +1523,13 @@ function importJSON(input){
 
 /* ============================================================ init */
 const VIEWS = ["soir","cave","horizon","journal","chat"];
-function go(v){ VIEW = VIEWS.includes(v) ? v : "cave"; if(location.hash !== "#"+VIEW) history.replaceState(null,"","#"+VIEW); render(); window.scrollTo(0,0); }
+function go(v){ VIEW = VIEWS.includes(v) ? v : "soir"; if(location.hash !== "#"+VIEW) history.replaceState(null,"","#"+VIEW); render(); window.scrollTo(0,0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
 window.addEventListener("hashchange", () => go(location.hash.slice(1)));
-VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cave";
+VIEW = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "soir";
 const WANT_ADD = location.hash === "#ajouter"; const WANT_SET = location.hash.startsWith("#reglages"); const SET_TAB = (location.hash.split(":")[1] || "general"); if(WANT_ADD || WANT_SET) history.replaceState(null,"","#cave");
 document.querySelectorAll("#groupseg button").forEach(b => b.onclick = () => { GROUP = b.dataset.g; localStorage.setItem("cave-group", GROUP); render(); });
+document.querySelectorAll("#occseg button").forEach(b => b.onclick = () => { OCC = b.dataset.o; localStorage.setItem("cave-occ", OCC); SKIP = {urgent:0,best:0,change:0}; render(); });
 document.querySelectorAll("#themeseg button").forEach(b => b.onclick = () => applyTheme(b.dataset.t));
 applyTheme();
 load();

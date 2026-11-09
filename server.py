@@ -379,6 +379,11 @@ def identify(image, hints, model=None):
         "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
         "messages": [{"role": "user", "content": content}],
     }
+    return call_json(body, key)
+
+
+def call_json(body, key):
+    """Appel Messages non streamé avec sortie structurée ; renvoie le JSON + _meta."""
     req = urllib.request.Request(
         "https://api.anthropic.com/v1/messages",
         data=json.dumps(body).encode("utf-8"),
@@ -391,7 +396,7 @@ def identify(image, hints, model=None):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with urllib.request.urlopen(req, timeout=180) as r:
             resp = json.load(r)
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")
@@ -409,6 +414,43 @@ def identify(image, hints, model=None):
     u = resp.get("usage", {})
     out["_meta"] = {"model": resp.get("model"), "input_tokens": u.get("input_tokens"), "output_tokens": u.get("output_tokens")}
     return out
+
+
+DESCRIBE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["vins"],
+    "properties": {"vins": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": ["id", "description", "service"],
+        "properties": {
+            "id": {"type": "string"},
+            "description": {"type": "string", "description": "2 à 3 phrases, en français, pour un amateur : origine et style, ce qu'on sent et goûte, avec quoi il brille. Pas de superlatifs creux."},
+            "service": {"type": "string", "description": "Une phrase : température, carafage ou non, délai d'ouverture."},
+        }}}},
+}
+
+
+def describe(wines):
+    """Écrit description + conseil de service pour une liste de vins (dicts avec id, nom, domaine, appellation, région, couleur, cépages, millésime, classe, garde)."""
+    key = api_key()
+    if not key:
+        raise RuntimeError("Aucune clé API Anthropic configurée (ANTHROPIC_API_KEY ou config.json).")
+    year = datetime.date.today().year
+    lines = []
+    for w in wines:
+        lines.append(json.dumps({k: w.get(k) for k in ("id", "nom", "domaine", "appellation", "region", "pays", "couleur", "cepages", "millesime", "classe", "garde_debut", "garde_fin") if w.get(k) not in (None, "", [])}, ensure_ascii=False))
+    text = (f"Nous sommes en {year}. Pour chacun des vins suivants (un par ligne, JSON), écris une description et un conseil de service. "
+            "Reste factuel sur ce que tu sais de l'appellation, des cépages et du millésime ; si tu ne connais pas la cuvée précise, décris le style typique sans l'inventer. Tutoie le lecteur, pas de jargon inutile.\n\n" + "\n".join(lines))
+    body = {
+        "model": MODEL,
+        "max_tokens": 8192,
+        "system": SYSTEM,
+        "fallbacks": "default",
+        "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": DESCRIBE_SCHEMA}},
+        "messages": [{"role": "user", "content": [{"type": "text", "text": text}]}],
+    }
+    return call_json(body, key)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -504,6 +546,17 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/identify":
             try:
                 return self._json(200, identify(body.get("image"), body.get("hints"), body.get("model")))
+            except Exception as e:
+                return self._json(502, {"error": str(e)})
+        if path == "/api/describe":
+            ws = body.get("wines") or []
+            if not isinstance(ws, list) or not ws:
+                return self._json(400, {"error": "aucun vin"})
+            try:
+                out = describe(ws[:25])
+                m = out.get("_meta", {})
+                print(f"[{datetime.datetime.now():%H:%M:%S}] descriptions : {len(out.get('vins', []))} vins, {m.get('input_tokens')} + {m.get('output_tokens')} tokens")
+                return self._json(200, out)
             except Exception as e:
                 return self._json(502, {"error": str(e)})
         if path == "/api/config":
