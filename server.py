@@ -17,6 +17,7 @@ import io
 import json
 import os
 import socket
+import ssl
 import sys
 import threading
 import html as htmllib
@@ -974,7 +975,35 @@ def lan_ip():
         return None
 
 
+def install_https():
+    """Certificats racine pour les appels HTTPS (API, site du caviste).
+
+    Dans l'exécutable, Python cherche ses certificats au chemin de la machine qui l'a construit
+    (Homebrew, runner GitHub), absent ailleurs : « certificate verify failed ». On ajoute donc
+    ceux du système (macOS et Linux en fournissent un fichier ; Windows passe par son magasin).
+    """
+    try:
+        ctx = ssl.create_default_context()
+    except Exception:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    extra = [os.environ.get("CAVE_CA_FILE"), "/etc/ssl/cert.pem", "/private/etc/ssl/cert.pem",
+             "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"]
+    try:
+        import certifi  # présent seulement s'il est installé
+        extra.append(certifi.where())
+    except Exception:
+        pass
+    for path in extra:
+        if path and os.path.exists(path):
+            try:
+                ctx.load_verify_locations(cafile=path)
+            except Exception:
+                pass
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx)))
+
+
 def main():
+    install_https()
     os.makedirs(PHOTOS, exist_ok=True)
     url = f"http://127.0.0.1:{PORT}/"
     try:
