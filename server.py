@@ -10,7 +10,10 @@ Aucune dépendance : python3 standard suffit.
 Clé API : variable d'environnement ANTHROPIC_API_KEY, ou fichier config.json
 {"anthropic_api_key": "sk-ant-..."} à côté de ce script.
 """
+import base64
+import csv
 import datetime
+import io
 import json
 import os
 import socket
@@ -21,6 +24,8 @@ import re
 import urllib.error
 import urllib.request
 import webbrowser
+import xml.etree.ElementTree as ET
+import zipfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
@@ -489,6 +494,254 @@ def describe(wines):
     return call_json(body, key)
 
 
+# ---------------------------------------------------------------- import de tableaux (Excel, CSV)
+# Lecture sans dépendance : un .xlsx / .ods est un zip de XML, un .csv du texte.
+
+SHEET_MAX_ROWS = 5000
+SHEET_MAX_COLS = 60
+
+
+def _cell_txt(v):
+    """Nombre Excel « 2015.0 » -> « 2015 », le reste tel quel."""
+    if v is None:
+        return ""
+    s = str(v).strip()
+    if re.fullmatch(r"-?\d+\.0+", s):
+        s = s.split(".")[0]
+    return s
+
+
+def _trim(rows):
+    rows = [[_cell_txt(c) for c in r[:SHEET_MAX_COLS]] for r in rows[:SHEET_MAX_ROWS]]
+    for r in rows:
+        while r and r[-1] == "":
+            r.pop()
+    while rows and not rows[-1]:
+        rows.pop()
+    return rows
+
+
+def _col_index(ref):
+    n = 0
+    for ch in re.match(r"[A-Z]+", ref).group(0):
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def read_xlsx(raw):
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+            shared.append("".join(t.text or "" for t in si.iter("{%s}t" % ns["m"])))
+    rels = {}
+    if "xl/_rels/workbook.xml.rels" in z.namelist():
+        for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels")):
+            t = r.get("Target", "")
+            t = t.lstrip("/") if t.startswith("/") else "xl/" + t
+            rels[r.get("Id")] = t
+    sheets = []
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    for sh in wb.iter("{%s}sheet" % ns["m"]):
+        path = rels.get(sh.get(rid))
+        if not path or path not in z.namelist():
+            continue
+        rows = {}
+        for row in ET.fromstring(z.read(path)).iter("{%s}row" % ns["m"]):
+            ri = int(row.get("r", len(rows) + 1)) - 1
+            if ri >= SHEET_MAX_ROWS:
+                break
+            cells = {}
+            for i, c in enumerate(row.findall("m:c", ns)):
+                ci = _col_index(c.get("r")) if c.get("r") else i
+                t = c.get("t")
+                v = c.find("m:v", ns)
+                if t == "s" and v is not None:
+                    val = shared[int(v.text)] if v.text and int(v.text) < len(shared) else ""
+                elif t == "inlineStr":
+                    val = "".join(x.text or "" for x in c.iter("{%s}t" % ns["m"]))
+                elif t == "b" and v is not None:
+                    val = "VRAI" if v.text == "1" else "FAUX"
+                else:
+                    val = v.text if v is not None else ""
+                if ci < SHEET_MAX_COLS:
+                    cells[ci] = val
+            if cells:
+                rows[ri] = [cells.get(i, "") for i in range(max(cells) + 1)]
+        grid = [rows.get(i, []) for i in range(max(rows) + 1)] if rows else []
+        sheets.append({"name": sh.get("name") or f"Feuille {len(sheets) + 1}", "rows": _trim(grid)})
+    return sheets
+
+
+def read_ods(raw):
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    T = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    O = "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}"
+    X = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    sheets = []
+    for tb in ET.fromstring(z.read("content.xml")).iter(T + "table"):
+        grid = []
+        for row in tb.iter(T + "table-row"):
+            cells = []
+            for c in row:
+                if c.tag not in (T + "table-cell", T + "covered-table-cell"):
+                    continue
+                if c.get(O + "value-type") in ("float", "percentage", "currency"):
+                    val = c.get(O + "value", "")
+                else:
+                    val = "\n".join("".join(p.itertext()) for p in c.iter(X + "p"))
+                rep = min(int(c.get(T + "number-columns-repeated", "1")), SHEET_MAX_COLS)
+                cells.extend([val] * rep)
+            rep = int(row.get(T + "number-rows-repeated", "1"))
+            if not any(str(x).strip() for x in cells):
+                rep = min(rep, 1)
+            for _ in range(min(rep, SHEET_MAX_ROWS)):
+                grid.append(cells[:SHEET_MAX_COLS])
+            if len(grid) >= SHEET_MAX_ROWS:
+                break
+        sheets.append({"name": tb.get(T + "name") or f"Feuille {len(sheets) + 1}", "rows": _trim(grid)})
+    return sheets
+
+
+def read_csv(raw):
+    for enc in ("utf-8-sig", "cp1252", "latin-1"):
+        try:
+            txt = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    sample = txt[:20000]
+    try:
+        delim = csv.Sniffer().sniff(sample, delimiters=";,\t|").delimiter
+    except csv.Error:
+        delim = max(";,\t|", key=sample.count)
+    return [{"name": "Tableau", "rows": _trim(list(csv.reader(io.StringIO(txt), delimiter=delim)))}]
+
+
+def read_sheet(name, raw):
+    ext = os.path.splitext(name or "")[1].lower()
+    if raw[:4] == b"\xd0\xcf\x11\xe0" or ext == ".xls":
+        raise ValueError("Ancien format Excel (.xls) : ouvre le fichier dans Excel et enregistre-le en .xlsx (ou .csv), puis réessaie.")
+    if raw[:2] == b"PK":
+        try:
+            names = zipfile.ZipFile(io.BytesIO(raw)).namelist()
+        except zipfile.BadZipFile:
+            raise ValueError("Fichier illisible.")
+        if "xl/workbook.xml" in names:
+            return read_xlsx(raw)
+        if "content.xml" in names:
+            return read_ods(raw)
+        if any(n.startswith("Index/") for n in names):
+            raise ValueError("Fichier Numbers : dans Numbers, Fichier → Exporter vers → Excel, puis réessaie.")
+        raise ValueError("Format non reconnu : utilise un fichier .xlsx, .ods ou .csv.")
+    return read_csv(raw)
+
+
+IMPORT_ITEM = {k: v for k, v in SCHEMA["properties"].items() if k != "description"}
+IMPORT_ITEM = dict(IMPORT_ITEM)
+IMPORT_ITEM["id"] = {"type": "string"}
+IMPORT_ITEM["confiance"] = {"type": "string", "enum": ["haute", "moyenne", "basse"],
+                            "description": "haute seulement si tu identifies ce vin précis sans ambiguïté (producteur, cuvée, appellation)"}
+IMPORT_ITEM["remarque"] = {"type": "string", "description": "Vide si tout est clair ; sinon une phrase courte : ce qui est incertain ou ce que tu as corrigé"}
+IMPORT_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["vins"],
+    "properties": {"vins": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": list(IMPORT_ITEM.keys()), "properties": IMPORT_ITEM}}},
+}
+
+
+def complete_rows(rows):
+    """Complète des lignes de tableau (dicts avec id + champs connus) en fiches, avec un niveau de confiance."""
+    key = api_key()
+    if not key:
+        raise RuntimeError("Aucune clé API Anthropic configurée (ANTHROPIC_API_KEY ou config.json).")
+    year = datetime.date.today().year
+    lines = [json.dumps({k: v for k, v in r.items() if v not in (None, "", [])}, ensure_ascii=False) for r in rows]
+    text = (f"Nous sommes en {year}. Voici des lignes du tableau Excel où quelqu'un a noté sa cave (un vin par ligne, JSON ; "
+            "« rubrique » est le titre de section sous lequel la ligne apparaît dans le tableau). Pour chacune, remplis la fiche. "
+            "Garde le nom, le domaine et le millésime tels qu'écrits ; corrige seulement une faute de frappe évidente et dis-le dans la remarque. "
+            "Si une garde est donnée, garde-la. Ne devine jamais un millésime absent (null). "
+            "Confiance haute uniquement si tu reconnais ce vin précis sans ambiguïté ; moyenne si le vin est plausible mais que "
+            "le producteur ou la cuvée reste flou ; basse si la ligne est trop vague ou si tu ne reconnais pas le vin. "
+            "Renvoie un objet par ligne, avec le même id.\n\n" + "\n".join(lines))
+    body = {
+        "model": MODEL,
+        "max_tokens": 16000,
+        "system": SYSTEM,
+        "fallbacks": "default",
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": IMPORT_SCHEMA}},
+        "messages": [{"role": "user", "content": [{"type": "text", "text": text}]}],
+    }
+    return call_json(body, key)
+
+
+EXTRACT_ITEM = {
+    "lignes": {"type": "array", "items": {"type": "integer"}, "description": "Numéros des lignes du tableau d'où vient ce vin"},
+    "nom": {"type": "string", "description": "Nom de la cuvée ou du château"},
+    "domaine": {"type": "string"},
+    "appellation": {"type": "string"},
+    "region": {"type": "string"},
+    "pays": {"type": "string"},
+    "couleur": {"type": "string", "enum": ["rouge", "blanc", "rosé", "effervescent"]},
+    "cepages": {"type": "array", "items": {"type": "string"}},
+    "millesime": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+    "non_millesime": {"type": "boolean", "description": "vrai si le tableau indique un vin sans année (NM, BSA)"},
+    "quantite": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Nombre de bouteilles ; 1 si le tableau n'a pas de quantité (une ligne = une bouteille) ; null si illisible ou ambiguë"},
+    "lieu": {"type": "string", "description": "Lieu de rangement indiqué dans le tableau, vide sinon"},
+    "garde_debut": SCHEMA["properties"]["garde_debut"],
+    "garde_fin": SCHEMA["properties"]["garde_fin"],
+    "prix": {"anyOf": [{"type": "number"}, {"type": "null"}], "description": "Prix d'une bouteille en euros s'il est dans le tableau"},
+    "notes": {"type": "string", "description": "Commentaire, emplacement précis, format (magnum…) tirés du tableau, vide sinon"},
+    "accords": SCHEMA["properties"]["accords"],
+    "classe": SCHEMA["properties"]["classe"],
+    "confiance": IMPORT_ITEM["confiance"],
+    "remarque": IMPORT_ITEM["remarque"],
+}
+EXTRACT_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["vins"],
+    "properties": {"vins": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": list(EXTRACT_ITEM.keys()), "properties": EXTRACT_ITEM}}},
+}
+
+
+def extract_rows(rows, titres=None, contexte=None, lieux=None):
+    """Laisse l'IA lire des lignes brutes de tableau (numéro + cellules) et en tirer des fiches."""
+    key = api_key()
+    if not key:
+        raise RuntimeError("Aucune clé API Anthropic configurée (ANTHROPIC_API_KEY ou config.json).")
+    year = datetime.date.today().year
+    fmt = lambda r: f"L{r.get('l')}: " + " | ".join(str(c) for c in (r.get("c") or []))
+    text = (f"Nous sommes en {year}. Voici un extrait du tableau Excel où quelqu'un a noté sa cave. Chaque ligne commence par son numéro, "
+            "les cellules sont séparées par « | ». Le tableau peut être en vrac : titres de section (région, couleur), lignes vides, totaux, "
+            "plusieurs infos dans une même cellule, abréviations. Extrais chaque vin en stock (une fiche par vin et millésime ; si le même vin "
+            "apparaît sur plusieurs lignes, une seule fiche avec toutes les lignes et la quantité totale, sauf s'il est rangé dans des lieux différents). "
+            "Ignore titres, totaux et lignes qui ne sont pas des vins ; une ligne à 0 bouteille donne quantite = 0. "
+            "Garde le nom, le domaine et le millésime tels qu'écrits (corrige seulement une faute évidente et dis-le dans la remarque) ; "
+            "ne devine jamais un millésime absent. Si une garde est donnée, garde-la, sinon estime-la. "
+            "Confiance haute uniquement si tu reconnais ce vin précis sans ambiguïté et que la ligne est claire ; moyenne si le producteur ou la cuvée "
+            "reste flou ; basse si la ligne est trop vague ou que tu as dû interpréter.\n")
+    if lieux:
+        text += "Lieux de rangement connus : " + ", ".join(lieux) + ".\n"
+    if titres:
+        text += "Titres des colonnes : " + " | ".join(str(c) for c in titres) + "\n"
+    if contexte:
+        text += "Lignes juste avant l'extrait (contexte, ne pas extraire) :\n" + "\n".join(fmt(r) for r in contexte) + "\n"
+    text += "\nExtrait :\n" + "\n".join(fmt(r) for r in rows)
+    body = {
+        "model": MODEL,
+        "max_tokens": 32000,
+        "system": SYSTEM,
+        "fallbacks": "default",
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": EXTRACT_SCHEMA}},
+        "messages": [{"role": "user", "content": [{"type": "text", "text": text}]}],
+    }
+    return call_json(body, key)
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=STATIC, **kw)
@@ -595,6 +848,39 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, out)
             except Exception as e:
                 return self._json(502, {"error": str(e)})
+        if path == "/api/sheet":
+            # tableau Excel / ODS / CSV envoyé en base64 -> lignes de cellules (texte)
+            try:
+                raw = base64.b64decode(body.get("data") or "")
+                if not raw:
+                    return self._json(400, {"error": "fichier vide"})
+                return self._json(200, {"sheets": read_sheet(body.get("name"), raw)})
+            except ValueError as e:
+                return self._json(400, {"error": str(e)})
+            except Exception as e:
+                return self._json(400, {"error": f"Lecture impossible : {e}"})
+        if path == "/api/import/extract":
+            rows = body.get("rows") or []
+            if not isinstance(rows, list) or not rows:
+                return self._json(400, {"error": "aucune ligne"})
+            try:
+                out = extract_rows(rows[:40], body.get("titres"), (body.get("contexte") or [])[:3], body.get("lieux"))
+                m = out.get("_meta", {})
+                print(f"[{datetime.datetime.now():%H:%M:%S}] lecture tableau par l'IA : {len(rows)} lignes -> {len(out.get('vins', []))} vins, {m.get('input_tokens')} + {m.get('output_tokens')} tokens")
+                return self._json(200, out)
+            except Exception as e:
+                return self._json(502, {"error": str(e)})
+        if path == "/api/import/complete":
+            rows = body.get("rows") or []
+            if not isinstance(rows, list) or not rows:
+                return self._json(400, {"error": "aucune ligne"})
+            try:
+                out = complete_rows(rows[:15])
+                m = out.get("_meta", {})
+                print(f"[{datetime.datetime.now():%H:%M:%S}] import tableau : {len(out.get('vins', []))} vins, {m.get('input_tokens')} + {m.get('output_tokens')} tokens")
+                return self._json(200, out)
+            except Exception as e:
+                return self._json(502, {"error": str(e)})
         if path == "/api/config":
             # enregistre (ou efface) la clé API dans config.json, jamais renvoyée au navigateur
             cfg = config()
@@ -661,7 +947,6 @@ class Handler(SimpleHTTPRequestHandler):
                     pass
             return
         if path == "/api/photo":
-            import base64
             os.makedirs(PHOTOS, exist_ok=True)
             name = f"{int(datetime.datetime.now().timestamp() * 1000)}.jpg"
             try:

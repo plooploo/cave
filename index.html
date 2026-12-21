@@ -230,6 +230,40 @@
     .brow .rm{grid-column:3;grid-row:4}
   }
 
+  /* import de tableau */
+  .xtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:2px 0 12px;font-size:13px;color:var(--stone)}
+  .xtop select{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+  .xtop b{color:var(--ink);font-weight:600}
+  .xmap{border-top:1px solid var(--line)}
+  .xcol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 220px;gap:0 14px;align-items:center;padding:7px 4px;border-top:1px solid var(--soft);font-size:13px}
+  .xcol.head{font-size:11px;color:var(--muted);border-top:0;padding:6px 4px}
+  .xcol .h{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .xcol .h small{font-weight:400;color:var(--muted);margin-right:6px}
+  .xcol .s{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .xcol select{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:100%}
+  .xcol.off .h,.xcol.off .s{opacity:.5}
+  .xopts{display:flex;flex-direction:column;gap:8px;margin-top:14px;font-size:13px;color:var(--stone)}
+  .xopts label{display:flex;gap:8px;align-items:flex-start}
+  .xopts .seg{margin-left:6px}
+  .xsec{display:flex;align-items:baseline;gap:10px;margin:16px 0 4px;font-size:13px}
+  .xsec h3{margin:0;font-family:var(--serif);font-size:18px;font-weight:500}
+  .xsec .hint{flex:1}
+  .brow .th .ln{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 5px;white-space:nowrap}
+  .brow .qa .stk{font-size:12px;color:var(--muted)}
+  .brow .acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .brow .acts .okb{border:0;background:none;font:inherit;font-size:13px;color:var(--green);font-weight:500;cursor:pointer;padding:0}
+  @media (max-width:720px){
+    .xcol{grid-template-columns:1fr 1fr;gap:4px 10px}
+    .xcol.head{display:none}
+    .xcol .s{grid-column:1 / span 2;grid-row:2}
+    .brow .acts{grid-column:3;grid-row:4;flex-direction:row;gap:12px}
+    .xtop label{max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .xtop select{max-width:100%}
+    #x_foot{flex-wrap:wrap}
+    #x_foot .spacer{display:none}
+    #x_foot .btn{flex:1 1 auto}
+  }
+
   .win{margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;max-width:520px}
   .track{position:relative;height:6px;border-radius:3px;background:var(--soft)}
   .track .fill{position:absolute;top:0;bottom:0;border-radius:3px;opacity:.9}
@@ -774,6 +808,7 @@
     </div>
     <p class="hint">La clé sert à remplir les fiches à partir d'une photo d'étiquette (quelques centimes par photo). Elle reste sur cet ordinateur, dans <code>config.json</code>. Sans clé, tout fonctionne en saisie manuelle.</p>
     <p class="hint">Tu as déjà une sauvegarde ? <button class="btn small" type="button" onclick="document.getElementById('importFile').click()">Importer un fichier JSON</button></p>
+    <p class="hint">Ta cave est notée dans un tableau Excel ? <button class="btn small" type="button" onclick="pickSheet(finishSetup)">Créer la cave depuis un tableau</button></p>
   </div>
   <div class="df"><span class="spacer"></span><button class="btn primary" type="button" onclick="finishSetup()">Créer ma cave</button></div>
 </dialog>
@@ -788,6 +823,7 @@
       <button class="btn primary cam" type="button" onclick="document.getElementById('b_cam').click()" id="bcam"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Prendre une photo</button>
       <button class="btn" type="button" onclick="document.getElementById('b_files').click()" id="bchoose">Choisir des photos</button>
       <button class="btn" type="button" onclick="closeAdd().then(()=>{ if(!BATCH.length) openWine(); })">Saisir à la main</button>
+      <button class="btn" type="button" onclick="pickSheet()" title="Excel, LibreOffice ou CSV : une ligne par vin">Importer un tableau Excel</button>
       <input type="file" id="b_cam" accept="image/*" capture="environment" style="display:none" onchange="batchFiles(this.files);this.value=''">
       <input type="file" id="b_files" accept="image/*" multiple style="display:none" onchange="batchFiles(this.files);this.value=''">
     </div>
@@ -803,6 +839,13 @@
     </div>
   </div>
   <div class="df" id="bfoot" style="display:none"><span class="hint">Les photos sont conservées avec chaque fiche.</span><span class="spacer"></span><button class="btn primary" type="button" id="baddbtn" onclick="batchAdd()" disabled>Ajouter</button></div>
+</dialog>
+
+<!-- ======= DIALOG IMPORTER UN TABLEAU ======= -->
+<dialog id="dlg-import" class="wide">
+  <div class="dh"><h2 id="x_title">Importer un tableau</h2><button class="btn small" type="button" onclick="closeImport()">Fermer</button></div>
+  <div class="db" id="x_body"></div>
+  <div class="df" id="x_foot"></div>
 </dialog>
 
 <!-- ======= DIALOG RÉGLAGES ======= -->
@@ -878,7 +921,7 @@
       <div class="pane" data-p="data">
         <div class="card">
           <div class="ct"><b>Sauvegarde</b><span>Tout vit dans <code>data.json</code> à côté du serveur (vins, stock, journal), plus le dossier <code>photos/</code>. L'export sert de sauvegarde ou pour changer de machine.</span></div>
-          <div class="line"><button class="btn" onclick="exportJSON()">Exporter (JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">Importer</button><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(this)"></div>
+          <div class="line"><button class="btn" onclick="exportJSON()">Exporter (JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">Importer</button><button class="btn" onclick="pickSheet()">Importer un tableau Excel</button><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(this)"></div>
         </div>
         <div class="card">
           <div class="ct"><b>Cette cave</b><span id="datastats"></span></div>
@@ -1759,6 +1802,410 @@ async function batchAdd(){
   ["dragleave","drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("over"); }));
   z.addEventListener("drop", e => batchFiles(e.dataTransfer.files));
 })();
+
+/* ============================================================ importer un tableau (Excel, ODS, CSV) */
+// Le serveur lit le fichier en lignes de cellules ; ici on devine les colonnes (modifiable),
+// on fabrique les fiches, l'IA complète et dit si elle reconnaît le vin, puis on sépare sûrs / à vérifier.
+let XI = null; // {file, step:'load'|'err'|'map'|'review', sheets, si, hdr, map, defLoc, ai, items, zeros, running, done, total}
+const XACCEPT = ".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt";
+const XFIELDS = [
+  ["", "Ignorer"], ["nom","Nom du vin / cuvée"], ["domaine","Domaine / producteur"], ["appellation","Appellation"],
+  ["region","Région"], ["pays","Pays"], ["couleur","Couleur"], ["cepages","Cépages"], ["millesime","Millésime"],
+  ["qty","Nombre de bouteilles"], ["lieu","Lieu (où elles sont)"], ["garde","Garde (« 2025-2030 »)"],
+  ["garde_debut","À boire à partir de"], ["garde_fin","À boire avant"], ["prix","Prix"], ["notes","Commentaire"],
+  ["emplacement","Emplacement (casier…)"], ["format","Format (magnum…)"]
+];
+const XSYN = {
+  nom: ["nom","vin","vins","cuvee","designation","libelle","wine","name","etiquette","produit","nom du vin","nom vin","chateau","reference"],
+  domaine: ["domaine","producteur","proprietaire","viticulteur","negociant","maison","vigneron","producer"],
+  appellation: ["appellation","aoc","aop","igp","denomination","cru"],
+  region: ["region","vignoble","origine","terroir"],
+  pays: ["pays","country"],
+  couleur: ["couleur","type","color","colour","genre","robe"],
+  cepages: ["cepage","cepages","grape","grapes","varietal","assemblage"],
+  millesime: ["millesime","annee","vintage","an","mill"],
+  qty: ["quantite","qte","qty","nombre","nb","nbre","stock","bouteilles","bouteille","btl","btls","bt","quantity","nb bouteilles","nombre de bouteilles","nombre bouteilles"],
+  lieu: ["lieu","localisation","location","cave","ou","endroit","site"],
+  emplacement: ["emplacement","casier","rangement","etagere","rang","case","position","rayon","place"],
+  garde: ["garde","apogee","a boire","boire","fenetre","consommation","maturite","a consommer"],
+  garde_debut: ["a partir de","boire a partir de","a boire a partir de","des","debut garde","garde debut"],
+  garde_fin: ["a boire avant","boire avant","avant","jusqu a","a consommer avant","fin garde","garde fin","limite","boire jusqu en","a boire jusqu en"],
+  prix: ["prix","price","cout","valeur","tarif","prix achat","prix d achat","prix unitaire","eur","euros"],
+  notes: ["notes","note","commentaire","commentaires","remarque","remarques","observation","observations","obs","divers","infos","info"],
+  format: ["format","contenance","taille","volume","cl"]
+};
+const XREG = {"bordeaux":"Bordeaux","bourgogne":"Bourgogne","champagne":"Champagne","loire":"Loire","val de loire":"Loire","vallee de la loire":"Loire",
+  "rhone":"Rhône","vallee du rhone":"Rhône","cotes du rhone":"Rhône","alsace":"Alsace","languedoc":"Languedoc","roussillon":"Roussillon",
+  "languedoc roussillon":"Languedoc-Roussillon","provence":"Provence","sud ouest":"Sud-Ouest","beaujolais":"Beaujolais","jura":"Jura",
+  "savoie":"Savoie","corse":"Corse"};
+const XPAYS = {"italie":"Italie","espagne":"Espagne","portugal":"Portugal","allemagne":"Allemagne","autriche":"Autriche","suisse":"Suisse",
+  "etats unis":"États-Unis","usa":"États-Unis","californie":"États-Unis","argentine":"Argentine","chili":"Chili","australie":"Australie",
+  "nouvelle zelande":"Nouvelle-Zélande","afrique du sud":"Afrique du Sud","liban":"Liban","grece":"Grèce","hongrie":"Hongrie","etranger":""};
+const xnorm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const xyears = s => (String(s ?? "").match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
+const xyear = s => xyears(s)[0] || null;
+const xint = s => { const m = String(s ?? "").replace(/\s/g,"").match(/\d+/); return m ? +m[0] : null; };
+const xprice = s => { const m = String(s ?? "").replace(/\s/g,"").replace(",",".").match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
+const xcolName = c => (c >= 26 ? String.fromCharCode(64 + Math.floor(c/26)) : "") + String.fromCharCode(65 + c % 26);
+function xcouleur(s){
+  const n = xnorm(s); if(!n) return "";
+  if(/^(r|rg|rge|rouge|rouges|red)$/.test(n)) return "rouge";
+  if(/^(b|bl|blc|blanc|blancs|white|blanc sec|blanc moelleux|blanc liquoreux|moelleux|liquoreux|doux)$/.test(n)) return "blanc";
+  if(/^(rs|rose|roses|pink)$/.test(n)) return "rosé";
+  if(/(effervescent|petillant|mousseux|champagne|cremant|bulles|sparkling|prosecco|cava)/.test(n)) return "effervescent";
+  if(/\brouges?\b/.test(n)) return "rouge"; if(/\bblancs?\b/.test(n)) return "blanc"; if(/\broses?\b/.test(n)) return "rosé";
+  return "";
+}
+function xguessHeader(h){
+  const n = xnorm(h); if(!n) return "";
+  for(const l of D.locations) if(xnorm(l) === n) return "qty:" + l;
+  for(const [f, list] of Object.entries(XSYN)) if(list.includes(n)) return f;
+  for(const f of ["garde_fin","garde_debut","garde","millesime","qty","appellation","domaine","cepages","couleur","region","pays","prix","emplacement","lieu","format","notes","nom"])
+    if(XSYN[f].some(w => w.length > 3 && (" "+n+" ").includes(" "+w+" "))) return f;
+  return "";
+}
+function xguessContent(vals){
+  const v = vals.filter(Boolean); if(v.length < 2) return "";
+  const share = f => v.filter(f).length / v.length;
+  if(share(x => /^(19[5-9]\d|20[0-4]\d)$/.test(x) || /^(nm|bsa|sa)$/i.test(x)) > .7) return "millesime";
+  if(share(x => /^\d{1,2}$/.test(x)) > .7) return "qty";
+  if(share(x => !!xcouleur(x) && x.length < 15) > .7) return "couleur";
+  if(share(x => D.locations.some(l => xnorm(l) === xnorm(x))) > .5) return "lieu";
+  return "";
+}
+function xdetectHeader(rows){
+  let best = -1, score = 1;
+  for(let i = 0; i < Math.min(15, rows.length); i++){
+    const sc = (rows[i]||[]).filter(c => xguessHeader(c)).length;
+    if(sc > score){ best = i; score = sc; }
+  }
+  return best;
+}
+function xncol(rows){ return rows.slice(0, 300).reduce((a, r) => Math.max(a, (r||[]).length), 0); }
+function xautoMap(hdr){
+  const rows = XI.sheets[XI.si].rows;
+  XI.hdr = hdr === undefined ? xdetectHeader(rows) : hdr;
+  const head = XI.hdr >= 0 ? rows[XI.hdr] || [] : [], body = rows.slice(XI.hdr + 1, XI.hdr + 301), n = xncol(rows);
+  const col = c => body.map(r => String((r||[])[c] ?? "").trim());
+  const map = [];
+  for(let c = 0; c < n; c++) map[c] = xguessHeader(head[c] || "");
+  for(let c = 0; c < n; c++) if(!map[c]){ const g = xguessContent(col(c)); if(g && !map.includes(g)) map[c] = g; }
+  if(!map.includes("nom")){ // la première colonne de texte bien remplie
+    const filled = body.filter(r => r && r.length).length;
+    for(let c = 0; c < n; c++){ if(map[c]) continue; const v = col(c).filter(x => x && !/^[\d.,\s€]+$/.test(x)); if(v.length >= filled/2 && v.length >= 1){ map[c] = "nom"; break; } }
+  }
+  XI.map = map;
+}
+function xsection(s){
+  const n = xnorm(s); if(!n || n.length > 40) return false;
+  return (/[A-Z]/.test(s) && s === s.toUpperCase()) || !!xcouleur(s) || n in XREG || n in XPAYS || /^(vins?|rouges?|blancs?|roses?|champagnes?|bulles)\b/.test(n);
+}
+function xloc(v){
+  const n = xnorm(v); if(!n) return XI.defLoc;
+  const hit = D.locations.find(l => xnorm(l) === n) || D.locations.find(l => n.includes(xnorm(l)) || xnorm(l).includes(n));
+  return hit || String(v).trim();
+}
+function xbuild(){
+  const rows = XI.sheets[XI.si].rows, map = XI.map, start = XI.hdr + 1;
+  const locCols = map.map((f, i) => [f, i]).filter(([f]) => f && f.startsWith("qty:"));
+  const hasQty = map.includes("qty");
+  const items = [], byKey = {}; let section = "", zeros = 0;
+  for(let ri = start; ri < rows.length; ri++){
+    const row = rows[ri] || [];
+    const cells = row.map(c => String(c ?? "").trim());
+    const filled = cells.filter(Boolean); if(!filled.length) continue;
+    const get = f => map.map((m, i) => m === f ? cells[i] || "" : "").filter(Boolean).join(f === "notes" ? " · " : " ");
+    if(filled.length === 1 && !get("qty") && !get("millesime") && xsection(filled[0])){ section = filled[0]; continue; }
+    let nom = get("nom"); const domaine = get("domaine"), appellation = get("appellation");
+    if(/^(sous )?total\b/.test(xnorm(nom || filled[0]))) continue;
+    const flags = [];
+    if(!nom){ nom = [domaine, appellation].filter(Boolean).join(" "); if(!nom) continue; flags.push("nomrepris"); }
+    const yRaw = get("millesime"), millesime = xyear(yRaw), nm = /\b(nm|bsa|sa|sans|non millesime)\b/.test(xnorm(yRaw));
+    const couleur = xcouleur(get("couleur")) || xcouleur(section) || (/(champagne|cremant|prosecco|cava|petillant|clairette de die|blanquette)/.test(xnorm(nom+" "+appellation)) ? "effervescent" : "");
+    const sn = xnorm(section), sreg = XREG[sn] || Object.entries(XREG).find(([k]) => (" "+sn+" ").includes(" "+k+" "))?.[1] || "";
+    const region = get("region") || sreg, pays = get("pays") || XPAYS[sn] || "";
+    // stock
+    const stock = {}; let qtyDefault = false;
+    if(locCols.length){ locCols.forEach(([f, i]) => { const q = xint(cells[i]); if(q) stock[f.slice(4)] = (stock[f.slice(4)]||0) + q; }); }
+    else {
+      const qRaw = get("qty"); let q = xint(qRaw);
+      if(q === null){ q = 1; if(hasQty) qtyDefault = true; }
+      if(q > 0) stock[xloc(get("lieu"))] = q;
+    }
+    if(!Object.keys(stock).length){ zeros++; continue; }
+    // garde
+    let gd = null, gf = null; const g = xyears(get("garde"));
+    if(g.length >= 2){ gd = g[0]; gf = g[g.length-1]; } else if(g.length === 1) gf = g[0];
+    else { const k = xint(get("garde")); if(k && k <= 60 && millesime) gf = millesime + k; }
+    if(xyear(get("garde_debut"))) gd = xyear(get("garde_debut"));
+    if(xyear(get("garde_fin"))) gf = xyear(get("garde_fin"));
+    if(gd && gf && gd > gf) [gd, gf] = [gf, gd];
+    const notes = [get("notes"), get("emplacement") && "Emplacement : " + get("emplacement"), get("format") && "Format : " + get("format")].filter(Boolean).join(" · ");
+    const cepages = get("cepages").split(/[,;/+]| et /).map(x => x.trim()).filter(Boolean);
+    const r = {nom: nom.replace(/\s+/g," ").trim(), domaine, appellation, region, pays, couleur, cepages, millesime, garde_debut: gd, garde_fin: gf, prix: xprice(get("prix")), notes, accords: [], classe: null};
+    const key = xnorm(r.nom) + "|" + (millesime || "") + "|" + xnorm(get("format"));
+    const twin = byKey[key];
+    if(twin){ // même vin sur plusieurs lignes : on additionne
+      for(const [l, q] of Object.entries(stock)) twin.stock[l] = (twin.stock[l]||0) + q;
+      twin.lines.push(ri + 1); twin.qtyDefault = twin.qtyDefault || qtyDefault;
+      for(const k of ["domaine","appellation","region","pays","couleur","garde_debut","garde_fin","prix"]) if(!twin.r[k] && r[k]) twin.r[k] = r[k];
+      if(r.notes && !twin.r.notes.includes(r.notes)) twin.r.notes = [twin.r.notes, r.notes].filter(Boolean).join(" · ");
+      continue;
+    }
+    const it = {id: uid(), lines: [ri + 1], r, nm, section, stock, flags, qtyDefault, ai: null, aiErr: null, sugg: "", ok: false};
+    byKey[key] = it; items.push(it);
+  }
+  return {items, zeros};
+}
+function xreasons(it){
+  if(it.ok) return [];
+  const r = it.r, out = [];
+  if(it.aiErr) out.push("l'IA n'a pas pu vérifier cette ligne");
+  if(it.ai){
+    if(it.ai.confiance === "basse") out.push("vin pas reconnu");
+    else if(it.ai.confiance === "moyenne") out.push("identification approximative");
+    if(it.ai.remarque) out.push(it.ai.remarque);
+  }
+  if(it.sugg) out.push(`l'IA lit plutôt « ${it.sugg} »`);
+  if(it.flags.includes("nomrepris")) out.push("pas de nom de cuvée : repris du domaine ou de l'appellation");
+  if(!r.millesime && !it.nm && r.couleur !== "effervescent") out.push("millésime absent");
+  if(it.qtyDefault) out.push("quantité absente : 1 par défaut");
+  if(!r.couleur) out.push("couleur inconnue");
+  return out;
+}
+function xtotal(it){ return Object.values(it.stock).reduce((a, b) => a + (+b||0), 0); }
+
+function pickSheet(before){
+  const i = document.createElement("input"); i.type = "file"; i.accept = XACCEPT;
+  i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return; if(before) await before(); importSheetFile(f); };
+  i.click();
+}
+async function importSheetFile(file){
+  if(!file) return;
+  if(dlg("dlg-batch").open){ await closeAdd(); if(dlg("dlg-batch").open) return; }
+  if(dlg("dlg-settings").open) dlg("dlg-settings").close();
+  XI = {file: file.name, step: "load"}; const cur = XI;
+  xrender(); if(!dlg("dlg-import").open) dlg("dlg-import").showModal();
+  try{
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = () => rej(new Error("fichier illisible")); fr.readAsDataURL(file); });
+    const r = await fetch("/api/sheet", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name: file.name, data: b64})});
+    const j = await r.json(); if(!r.ok) throw new Error(j.error || r.status);
+    if(XI !== cur) return;
+    const sheets = (j.sheets || []).filter(s => s.rows && s.rows.length);
+    if(!sheets.length) throw new Error("Ce fichier ne contient aucune ligne.");
+    Object.assign(XI, {sheets, si: sheets.reduce((b, s, i) => s.rows.length > sheets[b].rows.length ? i : b, 0), defLoc: LOC || D.locations[0], ai: AI, step: "map"});
+    xautoMap();
+  }catch(e){ if(XI !== cur) return; XI.step = "err"; XI.err = e.message; }
+  xrender();
+}
+async function closeImport(){
+  if(XI && XI.step === "review" && XI.items.length && !await ask(`${XI.items.length} vin${XI.items.length>1?"s":""} du tableau n'${XI.items.length>1?"ont":"a"} pas encore été ajouté${XI.items.length>1?"s":""} à la cave.`, {title:"Fermer sans ajouter ?", ok:"Fermer quand même", danger:true})) return;
+  XI = null; dlg("dlg-import").close();
+}
+function xrender(){
+  if(!XI) return;
+  const B = $("x_body"), F = $("x_foot");
+  $("x_title").textContent = XI.step === "review" ? "Vérifier avant d'ajouter" : "Importer un tableau";
+  if(XI.step === "load"){ B.innerHTML = `<div class="bbar"><span class="hint">${thinking("Je lis " + XI.file + "…")}</span></div>`; F.innerHTML = ""; return; }
+  if(XI.step === "err"){
+    B.innerHTML = `<p class="err" style="color:var(--passe)">${esc(XI.err)}</p><p class="hint">Formats acceptés : Excel (.xlsx), LibreOffice (.ods), CSV. Une ligne par vin, avec si possible une ligne de titres (Vin, Année, Quantité…).</p>`;
+    F.innerHTML = `<span class="spacer"></span><button class="btn primary" type="button" onclick="pickSheet()">Choisir un autre fichier</button>`; return;
+  }
+  if(XI.step === "map") return xrenderMap(B, F);
+  xrenderReview(B, F);
+}
+function xrenderMap(B, F){
+  const rows = XI.sheets[XI.si].rows, n = xncol(rows), head = XI.hdr >= 0 ? rows[XI.hdr] || [] : [];
+  const opts = [...XFIELDS, ...D.locations.map(l => ["qty:" + l, `Bouteilles à « ${l} »`])];
+  const {items, zeros} = xbuild(), bottles = items.reduce((a, it) => a + xtotal(it), 0);
+  const sheetSel = XI.sheets.length > 1 ? `<label>Feuille <select onchange="XI.si=+this.value;xautoMap();xrender()">${XI.sheets.map((s, i) => `<option value="${i}" ${i===XI.si?"selected":""}>${esc(s.name)} (${s.rows.length} lignes)</option>`).join("")}</select></label>` : "";
+  const hdrSel = `<label>Titres des colonnes <select onchange="xautoMap(+this.value);xrender()"><option value="-1">aucune ligne de titres</option>${rows.slice(0, 15).map((r, i) => `<option value="${i}" ${i===XI.hdr?"selected":""}>ligne ${i+1} : ${esc((r||[]).filter(Boolean).slice(0, 4).join(", ").slice(0, 50))}</option>`).join("")}</select></label>`;
+  const cols = [];
+  for(let c = 0; c < n; c++){
+    const vals = rows.slice(XI.hdr + 1).map(r => String((r||[])[c] ?? "").trim()).filter(Boolean);
+    if(!vals.length && !head[c]) continue;
+    const f = XI.map[c] || "";
+    cols.push(`<div class="xcol ${f?"":"off"}"><div class="h"><small>${xcolName(c)}</small>${esc(head[c] || "(sans titre)")}</div><div class="s" title="${esc(vals.slice(0, 6).join(" · "))}">${esc(vals.slice(0, 3).join(" · ")) || "—"}</div>
+      <select onchange="XI.map[${c}]=this.value;xrender()">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v===f?"selected":""}>${esc(l)}</option>`).join("")}</select></div>`);
+  }
+  const hasNom = XI.map.includes("nom"), hasQty = XI.map.includes("qty") || XI.map.some(f => f && f.startsWith("qty:"));
+  const newLocs = [...new Set(items.flatMap(it => Object.keys(it.stock)).filter(l => !D.locations.includes(l)))];
+  const notes = [
+    !hasNom ? `<span class="ko" style="color:var(--vite)">Indique quelle colonne contient le nom du vin.</span>` : "",
+    hasNom && !hasQty ? "Pas de colonne de quantité : chaque ligne compte pour une bouteille, les lignes identiques sont additionnées." : "",
+    zeros ? `${zeros} ligne${zeros>1?"s":""} à 0 bouteille ser${zeros>1?"ont":"a"} ignorée${zeros>1?"s":""}.` : "",
+    newLocs.length ? `Nouveau${newLocs.length>1?"x":""} lieu${newLocs.length>1?"x":""} créé${newLocs.length>1?"s":""} : ${esc(newLocs.join(", "))}.` : ""
+  ].filter(Boolean);
+  const locSeg = D.locations.length > 1 ? `<div>Sans lieu indiqué, ranger à <div class="seg">${D.locations.map(l => `<button type="button" class="${l===XI.defLoc?"on":""}" onclick="XI.defLoc=${esc(JSON.stringify(l))};xrender()">${esc(l)}</button>`).join("")}</div></div>` : "";
+  const aiOpt = AI ? `<div class="hint"><b>Laisser l'IA lire le tableau</b> : elle lit chaque ligne telle quelle (même en vrac), en tire les vins, dit si elle les reconnaît et complète région, cépages, garde et accords. Pas besoin alors de régler les colonnes ci-dessus : elle se repère seule.</div>
+    <label><input type="checkbox" ${XI.ai?"checked":""} onchange="XI.ai=this.checked"> <span>Avec « Utiliser ces colonnes », faire quand même vérifier et compléter chaque vin par l'IA (environ ${xcost(items.length)}).</span></label>`
+    : `<div class="hint">Sans clé API, seules les infos du tableau sont reprises (pas de garde ni d'accords estimés). Tu pourras compléter chaque fiche plus tard.</div>`;
+  B.innerHTML = `<div class="xtop"><span><b>${esc(XI.file)}</b></span>${sheetSel}${hdrSel}</div>
+    <p class="hint" style="margin:0 0 8px">J'ai deviné à quoi correspond chaque colonne. Corrige si besoin : ce qui est sur « Ignorer » n'est pas repris.${AI ? " Si le tableau est en vrac, laisse plutôt l'IA le lire (bouton en bas)." : ""}</p>
+    <div class="xmap"><div class="xcol head"><span>Colonne</span><span>Exemples</span><span>Correspond à</span></div>${cols.join("")}</div>
+    <div class="xopts">${notes.map(x => `<div class="hint">${x}</div>`).join("")}${locSeg}${aiOpt}</div>`;
+  const nLines = rows.slice(XI.hdr + 1).filter(r => (r||[]).some(c => String(c ?? "").trim())).length;
+  F.innerHTML = AI
+    ? `<span class="hint">${nLines} ligne${nLines>1?"s":""} à lire, environ ${xcost(nLines)}</span><span class="spacer"></span><button class="btn" type="button" onclick="xgo()" ${hasNom && items.length ? "" : "disabled"}>Utiliser ces colonnes</button><button class="btn primary" type="button" onclick="xgoAI()" ${nLines ? "" : "disabled"}>Laisser l'IA lire le tableau</button>`
+    : `<span class="hint">${items.length} vin${items.length>1?"s":""}, ${bottles} bouteille${bottles>1?"s":""} trouvé${items.length>1?"s":""}</span><span class="spacer"></span><button class="btn primary" type="button" onclick="xgo()" ${hasNom && items.length ? "" : "disabled"}>Continuer</button>`;
+}
+const xcost = n => { const c = Math.max(1, Math.round(n)); return c < 100 ? c + " centime" + (c>1?"s":"") : (c/100).toFixed(1).replace(".", ",") + " €"; };
+function xgoAI(){
+  const rows = XI.sheets[XI.si].rows, lines = [];
+  for(let i = XI.hdr + 1; i < rows.length; i++){ const c = (rows[i]||[]).map(x => String(x ?? "").trim()); if(c.some(Boolean)){ while(c.length && !c[c.length-1]) c.pop(); lines.push({l: i + 1, c}); } }
+  const chunks = []; for(let i = 0; i < lines.length; i += 30) chunks.push({rows: lines.slice(i, i + 30), contexte: lines.slice(Math.max(0, i - 3), i)});
+  Object.assign(XI, {mode: "ai", items: [], zeros: 0, step: "review", allLines: lines.map(x => x.l), seen: new Set(), failed: [], titres: XI.hdr >= 0 ? rows[XI.hdr] : null});
+  xextract(chunks);
+}
+async function xextract(chunks){
+  const cur = XI, queue = [...chunks];
+  Object.assign(cur, {failed: [], running: true, done: 0, total: chunks.reduce((a, c) => a + c.rows.length, 0)}); xrender();
+  const worker = async () => {
+    while(queue.length && XI === cur){
+      const ch = queue.shift();
+      try{
+        const res = await fetch("/api/import/extract", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({rows: ch.rows, contexte: ch.contexte, titres: cur.titres, lieux: D.locations})});
+        const j = await res.json(); if(!res.ok) throw new Error(j.error || res.status);
+        if(XI === cur) (j.vins || []).forEach(xaddExtracted);
+      }catch(e){ cur.failed.push(ch); cur.lastErr = e.message; }
+      cur.done += ch.rows.length; if(XI === cur) xrender();
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  cur.running = false; if(XI === cur) xrender();
+}
+function xaddExtracted(v){
+  const lines = (v.lignes || []).filter(n => Number.isInteger(n)).sort((a, b) => a - b);
+  lines.forEach(n => XI.seen.add(n));
+  if(v.quantite === 0){ XI.zeros++; return; }
+  const nom = String(v.nom || "").replace(/\s+/g, " ").trim(); if(!nom) return;
+  const r = {nom, domaine: v.domaine||"", appellation: v.appellation||"", region: v.region||"", pays: v.pays||"", couleur: v.couleur||"", cepages: v.cepages||[],
+    millesime: v.millesime||null, garde_debut: v.garde_debut||null, garde_fin: v.garde_fin||null, prix: v.prix ?? null, notes: v.notes||"", accords: v.accords||[], classe: v.classe||null};
+  const q = v.quantite == null ? 1 : v.quantite, loc = xloc(v.lieu);
+  const rank = {haute: 2, moyenne: 1, basse: 0};
+  const twin = XI.items.find(it => xnorm(it.r.nom) === xnorm(nom) && (it.r.millesime||null) === r.millesime);
+  if(twin){
+    twin.stock[loc] = (twin.stock[loc]||0) + q; twin.lines = [...new Set([...twin.lines, ...lines])].sort((a, b) => a - b);
+    twin.qtyDefault = twin.qtyDefault || v.quantite == null;
+    if(rank[v.confiance] < rank[twin.ai.confiance]) twin.ai.confiance = v.confiance;
+    if(v.remarque && !twin.ai.remarque.includes(v.remarque)) twin.ai.remarque = [twin.ai.remarque, v.remarque].filter(Boolean).join(" ");
+    return;
+  }
+  XI.items.push({id: uid(), lines, r, nm: !!v.non_millesime, section: "", stock: {[loc]: q}, flags: [], qtyDefault: v.quantite == null,
+    ai: {confiance: v.confiance, remarque: (v.remarque||"").trim()}, aiErr: null, sugg: "", ok: false});
+}
+function xgo(){
+  const {items, zeros} = xbuild();
+  Object.assign(XI, {items, zeros, step: "review", mode: "", running: false, done: 0, total: 0});
+  xrender();
+  if(XI.ai && AI) xrunAI();
+}
+async function xrunAI(){
+  const cur = XI, todo = XI.items.filter(it => !it.ai);
+  if(!todo.length) return;
+  todo.forEach(it => it.aiErr = null);
+  const chunks = []; for(let i = 0; i < todo.length; i += 12) chunks.push(todo.slice(i, i + 12));
+  Object.assign(XI, {running: true, done: 0, total: todo.length}); xrender();
+  const worker = async () => {
+    while(chunks.length && XI === cur){
+      const chunk = chunks.shift();
+      const rows = chunk.map(it => { const r = it.r; return {id: it.id, nom: r.nom, domaine: r.domaine, appellation: r.appellation, region: r.region, pays: r.pays, couleur: r.couleur, cepages: r.cepages, millesime: r.millesime, garde_debut: r.garde_debut, garde_fin: r.garde_fin, rubrique: it.section, notes: (r.notes||"").slice(0, 200)}; });
+      try{
+        const res = await fetch("/api/import/complete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({rows})});
+        const j = await res.json(); if(!res.ok) throw new Error(j.error || res.status);
+        const byId = Object.fromEntries((j.vins || []).map(v => [v.id, v]));
+        chunk.forEach(it => { const v = byId[it.id]; if(v) xapplyAI(it, v); else it.aiErr = "pas de réponse"; });
+      }catch(e){ chunk.forEach(it => it.aiErr = e.message); cur.lastErr = e.message; }
+      cur.done += chunk.length; if(XI === cur) xrender();
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  cur.running = false; if(XI === cur) xrender();
+}
+function xapplyAI(it, a){
+  const r = it.r;
+  it.ai = {confiance: a.confiance, remarque: (a.remarque || "").trim()}; it.aiErr = null;
+  for(const k of ["domaine","appellation","region","pays","couleur"]) if(!r[k] && a[k]) r[k] = a[k];
+  if(!r.cepages.length && a.cepages && a.cepages.length) r.cepages = a.cepages;
+  if(!r.garde_fin && a.garde_fin) r.garde_fin = a.garde_fin;
+  if(!r.garde_debut && a.garde_debut && (!r.garde_fin || a.garde_debut <= r.garde_fin)) r.garde_debut = a.garde_debut;
+  if(a.accords && a.accords.length) r.accords = a.accords;
+  if(a.classe) r.classe = a.classe;
+  if(a.nom && xnorm(a.nom) !== xnorm(r.nom) && !xnorm(a.nom).includes(xnorm(r.nom))) it.sugg = a.nom.trim();
+}
+function xrow(it, rs){
+  const r = it.r, locs = Object.keys(it.stock), ex = existing(r);
+  const info = [esc([r.appellation, r.couleur, r.region && r.region !== r.appellation ? r.region : "", r.domaine && !xnorm(r.nom).includes(xnorm(r.domaine)) ? r.domaine : ""].filter(Boolean).join(" · "))];
+  if(ex) info.push(`<span class="dup">déjà en cave : les bouteilles s'y ajouteront</span>`);
+  if(XI.running && !it.ai && !it.aiErr) info.push(`<span class="reading">Je vérifie<span class="dots"><i></i><i></i><i></i></span></span>`);
+  rs.forEach(x => info.push(`<span class="ko">${esc(x)}</span>`));
+  if(it.sugg && !it.ok) info.push(`<button class="okb" style="border:0;background:none;padding:0;color:var(--green);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer" onclick="xset('${it.id}','nom',XI.items.find(x=>x.id==='${it.id}').sugg)">Prendre ce nom</button>`);
+  if(!rs.length && it.ai) info.push(`<span class="ok">${it.ok ? "validé" : "reconnu"}</span>`);
+  if(!rs.length && it.ok && !it.ai) info.push(`<span class="ok">validé</span>`);
+  const st = (r.garde_debut && r.garde_fin) ? status({garde_debut: r.garde_debut, garde_fin: r.garde_fin}) : null;
+  const garde = st ? `${r.garde_debut}–${r.garde_fin} <span class="st-${st.k}">· ${esc(st.l)}</span>` : (r.garde_fin ? `avant ${r.garde_fin}` : "—");
+  const miss = !r.millesime && !it.nm && r.couleur !== "effervescent";
+  const showLoc = D.locations.length > 1 || locs.some(l => !D.locations.includes(l));
+  const qa = locs.length === 1
+    ? `<div class="step"><button aria-label="Moins" onclick="xqty('${it.id}',-1)">−</button><span>${it.stock[locs[0]]}</span><button aria-label="Plus" onclick="xqty('${it.id}',1)">+</button></div>${showLoc ? `<div class="stk">${esc(locs[0])}</div>` : ""}`
+    : `<div class="stk">${locs.map(l => `${esc(l)} ×${it.stock[l]}`).join("<br>")}</div>`;
+  return `<div class="brow ${rs.length ? "warn" : ""}">
+    <div class="th"><span class="ln" title="Ligne${it.lines.length>1?"s":""} ${it.lines.join(", ")} du tableau">L${it.lines[0] ?? "?"}${it.lines.length>1 ? " +" + (it.lines.length-1) : ""}</span></div>
+    <div class="nm"><input class="n" value="${esc(r.nom)}" onchange="xset('${it.id}','nom',this.value)" placeholder="Nom"><input class="y ${miss?"miss":""}" type="number" value="${r.millesime ?? ""}" onchange="xset('${it.id}','millesime',this.value)" placeholder="${it.nm ? "NM" : "Année ?"}"></div>
+    <div class="rd">${info.filter(Boolean).join("<br>")}</div>
+    <div class="gd">${garde}</div>
+    <div class="qa">${qa}</div>
+    <div class="acts">${rs.length ? `<button class="okb" onclick="xok('${it.id}')">C'est bon</button>` : ""}<button class="rm" onclick="xdrop('${it.id}')">Retirer</button></div>
+  </div>`;
+}
+function xrenderReview(B, F){
+  const items = XI.items, vf = items.filter(it => xreasons(it).length), ok = items.filter(it => !xreasons(it).length);
+  const bt = l => l.reduce((a, it) => a + xtotal(it), 0), pl = (n, s, p) => n + " " + (n > 1 ? (p || s + "s") : s);
+  const errs = items.filter(it => it.aiErr).length;
+  if(XI.mode === "ai" && !XI.running){
+    const failedLines = new Set(XI.failed.flatMap(ch => ch.rows.map(r => r.l)));
+    XI.skipped = XI.allLines.filter(n => !XI.seen.has(n) && !failedLines.has(n));
+  }
+  let status = XI.running ? thinking(XI.mode === "ai" ? `Je lis le tableau, ligne ${XI.done} sur ${XI.total}…` : `Je vérifie les vins avec l'IA, ${XI.done} sur ${XI.total}…`)
+    : `${pl(items.length, "vin")}, ${pl(bt(items), "bouteille")} : ${ok.length} reconnu${ok.length>1?"s":""}, ${vf.length} à vérifier.`;
+  if(!XI.running && XI.zeros) status += ` ${pl(XI.zeros, "ligne")} à 0 bouteille ignorée${XI.zeros>1?"s":""}.`;
+  if(XI.mode === "ai" && !XI.running && XI.skipped.length) status += ` <span title="Titres, totaux, lignes vides ou pas des vins : vérifie qu'il n'y manque pas une bouteille">${pl(XI.skipped.length, "ligne")} non reprise${XI.skipped.length>1?"s":""} (titres, totaux…) : ${XI.skipped.slice(0, 12).map(n => "L" + n).join(", ")}${XI.skipped.length > 12 ? "…" : ""}.</span>`;
+  if(XI.mode === "ai" && !XI.running && XI.failed.length){ const n = XI.failed.reduce((a, c) => a + c.rows.length, 0); status += ` <span class="ko" style="color:var(--vite)">L'IA n'a pas pu lire ${pl(n, "ligne")} (${esc(XI.lastErr || "")}).</span> <button class="btn small" onclick="xextract(XI.failed)">Relancer</button>`; }
+  if(!XI.running && errs) status += ` <span class="ko" style="color:var(--vite)">L'IA a échoué sur ${errs} (${esc(XI.lastErr || "")}).</span> <button class="btn small" onclick="xrunAI()">Relancer</button>`;
+  const head = `<div class="bhead"><span>Ligne</span><span>Vin</span><span>Ce que j'en sais</span><span>Garde</span><span>Quantité</span><span></span></div>`;
+  const sec = (title, hint, list, extra) => list.length ? `<div class="xsec"><h3>${title} · ${list.length}</h3><span class="hint">${hint}</span>${extra||""}</div><div class="btable">${head}${list.map(it => xrow(it, xreasons(it))).join("")}</div>` : "";
+  B.innerHTML = `<div class="bbar"><span class="hint">${status}</span></div>`
+    + sec("À vérifier", "Corrige ce qui cloche puis « C'est bon », ou retire la ligne.", vf, vf.length > 1 && !XI.running ? `<button class="btn small" onclick="xokAll()">Tout valider</button>` : "")
+    + sec("Reconnus", XI.mode === "ai" ? "Ligne claire, vin identifié par l'IA." : (XI.ai && AI ? "Infos du tableau complètes, vin identifié par l'IA." : "Infos du tableau complètes."), ok);
+  F.innerHTML = `<button class="btn" type="button" onclick="XI.step='map';XI.mode='';xrender()" ${XI.running?"disabled":""}>Colonnes</button><span class="spacer"></span>`
+    + (vf.length && ok.length ? `<button class="btn" type="button" onclick="xadd(false)" ${XI.running?"disabled":""}>Ajouter les reconnus (${pl(bt(ok), "bouteille")})</button>` : "")
+    + `<button class="btn primary" type="button" onclick="xadd(true)" ${XI.running || !items.length ? "disabled" : ""}>Tout ajouter (${pl(bt(items), "bouteille")})</button>`;
+}
+function xfind(id){ return XI && XI.items.find(x => x.id === id); }
+function xset(id, k, v){ const it = xfind(id); if(!it) return; if(k === "millesime"){ it.r.millesime = v === "" ? null : (xyear(v) || null); } else { it.r[k] = String(v).trim(); if(k === "nom") it.sugg = ""; } xrender(); }
+function xqty(id, d){ const it = xfind(id); if(!it) return; const l = Object.keys(it.stock)[0]; it.stock[l] = Math.max(1, it.stock[l] + d); it.qtyDefault = false; xrender(); }
+function xok(id){ const it = xfind(id); if(it){ it.ok = true; xrender(); } }
+function xokAll(){ XI.items.forEach(it => it.ok = true); xrender(); }
+function xdrop(id){ XI.items = XI.items.filter(x => x.id !== id); xrender(); }
+function xadd(all){
+  const list = XI.items.filter(it => all || !xreasons(it).length), left = XI.items.length - list.length;
+  let added = 0, merged = 0, bottles = 0;
+  for(const it of list){
+    const r = it.r;
+    for(const l of Object.keys(it.stock)) if(!D.locations.includes(l)) D.locations.push(l);
+    const dup = existing(r);
+    if(dup){ for(const [l, q] of Object.entries(it.stock)) dup.stock[l] = (dup.stock[l]||0) + q; merged++; }
+    else {
+      D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||(r.region ? "France" : ""),
+        couleur: r.couleur||"rouge", cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null,
+        accords: r.accords||[], classe: r.classe||null, notes: r.notes||"", description: "", prix: r.prix ?? null, stock: {...it.stock}});
+      added++;
+    }
+    bottles += xtotal(it);
+  }
+  XI = null; dlg("dlg-import").close(); save();
+  setStatus(`${bottles} bouteille${bottles>1?"s":""} ajoutée${bottles>1?"s":""} (${added} nouveau${added>1?"x":""} vin${added>1?"s":""}${merged?`, ${merged} déjà en cave`:""})${left ? `, ${left} à vérifier laissé${left>1?"s":""} de côté` : ""}`, "ok");
+}
 
 /* ============================================================ confirmations (remplacent confirm/alert) */
 function ask(text, {title="Confirmer", ok="Oui", danger=false} = {}){
