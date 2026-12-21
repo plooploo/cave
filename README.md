@@ -44,22 +44,23 @@ tag `v*` : `git tag v1.4 && git push --tags` publie une nouvelle release.
 
 ## Au quotidien
 
-- Bouton **+** : ajouter un vin. Sur téléphone, « Photo » ouvre l'appareil photo et la fiche
-  se remplit toute seule si une clé API est renseignée.
-- **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire).
-- **Journal** : le carnet de dégustation. Quatre tuiles (bouteilles ouvertes dans l'année, note moyenne, rythme, ta meilleure), les ouvertures rangées par mois avec la note et ton mot (cliquer dessus pour le modifier ou l'ajouter après coup), les ouvertures par mois et tes préférées à droite, avec un pont vers le sommelier.
+- **Ajouter** : une étiquette en photo (la fiche se remplit toute seule si une clé API est renseignée),
+  plusieurs photos, un tableau Excel, ou à la main.
+- **J'ouvre** : retire une bouteille du stock et l'inscrit au journal (date, note, commentaire). « Annuler » reste proposé quelques secondes.
+- **Fiche** : cliquer sur un vin ouvre sa fiche à lire, avec le stock par lieu à ajuster ; « Modifier » ouvre la saisie.
+- **Journal** : les bouteilles ouvertes dans l'année, mois par mois, avec ta note et ton mot (« Noter » ou « Modifier » pour les compléter après coup, ou pour remettre une bouteille en cave).
 - **Ce soir** : l'écran d'accueil. Choisis le plat et l'occasion, la cave propose trois bouteilles (la plus urgente qui va avec, la plus belle, une pour changer) avec une description, pourquoi maintenant et comment la servir. Les descriptions sont écrites une fois par l'IA (environ 15 centimes pour 25 vins) et gardées dans chaque fiche.
-- **Horizon** : les fenêtres de garde sur une frise, rangées par état (fermée, se ferme bientôt, à point, trop jeune) ; la partie passée de chaque barre est estompée.
-- **Lot de photos** : plusieurs étiquettes d'un coup (galerie du téléphone). Chaque photo est lue,
+- **Horizon** : les fenêtres de garde sur une frise, rangées par état (à boire maintenant, à point, à laisser dormir) ; la partie passée de chaque barre est estompée.
+- **Plusieurs photos** (dans « Ajouter ») : une par bouteille. Chaque photo est lue,
   les doublons sont regroupés en quantité, tu vérifies puis tu ajoutes tout.
-- **Importer un tableau Excel** (dans « Ajouter à la cave », dans Réglages, ou dès l'écran de bienvenue) : un fichier .xlsx, .ods ou .csv, une ligne par vin. L'appli devine les colonnes (nom, domaine, appellation, millésime, quantité, lieu, garde, prix, commentaire…), on corrige si besoin ; les titres de section du tableau (« BORDEAUX », « ROUGES ») servent d'indices et les lignes identiques sont additionnées. Avec une clé API, deux chemins : « Laisser l'IA lire le tableau » (elle lit les lignes brutes, même en vrac, et en tire les vins ; les lignes non reprises sont listées) ou « Utiliser ces colonnes » puis l'IA vérifie chaque vin (environ 1 centime par vin ou par ligne) et complète région, cépages, garde et accords. L'écran suivant sépare les vins **reconnus** de ceux **à vérifier** (vin pas reconnu, millésime ou quantité absents, nom douteux), avec le numéro de ligne du tableau. Les anciens fichiers .xls sont à réenregistrer en .xlsx.
-- **Cave** : quatre tuiles (en cave, à boire vite, à point, trop jeune) et des filtres à gauche (couleur, plat, classe 1 quotidien … 5 grand cru, lieu) avec le nombre de bouteilles ; une ligne par vin, rangée par région (ou état, classe, millésime).
-- **Sommelier** : une conversation avec un sommelier qui connaît ta cave (stock, gardes, journal, catalogue du caviste). À gauche, ce qu'il sait de toi, des points de départ (boire, acheter, comprendre) et tes conversations précédentes, gardées dans le navigateur. Dans ses réponses, les vins de ta cave deviennent des pastilles cliquables et un bandeau « J'ouvre » apparaît sous la réponse ; il propose des relances. Il cherche sur le web quand un prix ou une disponibilité compte.
+- **Importer un tableau Excel** (dans « Ajouter », dans Réglages, ou dès l'écran de bienvenue) : un fichier .xlsx, .ods ou .csv, une ligne par vin. L'appli devine les colonnes (nom, domaine, appellation, millésime, quantité, lieu, garde, prix, commentaire…), on corrige si besoin ; les titres de section du tableau (« BORDEAUX », « ROUGES ») servent d'indices et les lignes identiques sont additionnées. Avec une clé API, deux chemins : « Laisser l'IA lire le tableau » (elle lit les lignes brutes, même en vrac, et en tire les vins ; les lignes non reprises sont listées) ou « Utiliser mes colonnes » puis l'IA vérifie chaque vin (environ 1 centime par vin ou par ligne) et complète région, cépages, garde et accords. L'écran suivant sépare les vins **reconnus** de ceux **à vérifier** (vin pas reconnu, millésime ou quantité absents, nom douteux), avec le numéro de ligne du tableau. Les anciens fichiers .xls sont à réenregistrer en .xlsx.
+- **La cave** : un rond par bouteille, en trois groupes (à boire maintenant, à point, à laisser dormir) sur lesquels on clique pour filtrer ; dessous, les bouteilles en étagères ou en liste, rangées par région, état, classe ou millésime. Trois couleurs seulement : bordeaux pour les rouges, jaune pour les blancs et les bulles, rose pour les rosés.
+- **Sommelier** : une conversation avec un sommelier qui connaît ta cave (stock, gardes, journal, catalogue du caviste). À gauche, tes conversations précédentes, gardées dans le navigateur, et ce qu'il sait de toi. Dans ses réponses, les vins de ta cave sont cliquables et apparaissent dessous avec un bouton « J'ouvre » ; il propose des relances. Il cherche sur le web quand un prix ou une disponibilité compte.
 - **Catalogue du caviste** (Réglages) : le site cagc.fr demande une connexion avec reCAPTCHA, l'appli
-  ne peut pas le lire seule. Glisse une fois le bouton « ★ Envoyer à la cave » dans la barre de favoris
+  ne peut pas le lire seule. Glisse une fois le bouton « Envoyer à la cave » dans la barre de favoris
   du navigateur ; ensuite, connecté sur cagc.fr, page « Tous les vins », un clic sur ce favori parcourt
   toutes les pages et envoie vins, prix et promos à l'appli. Plan B : Fichier → Enregistrer la page,
-  puis « Importer une page enregistrée ». Le sommelier s'en sert comme d'une source parmi d'autres.
+  puis « Importer une page ». Le sommelier s'en sert comme d'une source parmi d'autres.
 - Filtre de lieu en haut (Partout / Maison / …). Mode sombre automatique ou forcé dans les réglages.
 
 Sur un téléphone connecté au même wifi que l'ordinateur qui fait tourner le serveur :
@@ -70,7 +71,7 @@ l'écran d'accueil du téléphone ouvre directement la fiche d'ajout.
 ## Clé API (reconnaissance photo)
 
 Une clé Anthropic s'obtient sur https://console.anthropic.com/ (compte + quelques euros de crédit).
-Compter 2 à 5 centimes par photo. La clé se saisit à la première ouverture ou dans ⚙ Réglages ;
+Compter 2 à 5 centimes par photo. La clé se saisit à la première ouverture ou dans Réglages ;
 elle est stockée dans `config.json` sur l'ordinateur, jamais envoyée au navigateur, et ignorée
 par git. Sans clé, tout fonctionne en saisie manuelle.
 
@@ -84,12 +85,12 @@ du millésime tapés : pratique pour obtenir une fenêtre de garde et des accord
 
 - Tout est dans `data.json` (vins, stock par lieu, journal) et `photos/`. Ces fichiers sont
   propres à chaque installation et ignorés par git.
-- ⚙ Réglages → « Exporter » produit un fichier JSON de sauvegarde ; « Importer » le restaure
+- Réglages → « Exporter » produit un fichier JSON de sauvegarde ; « Reprendre une sauvegarde » le restaure
   (aussi proposé sur l'écran de bienvenue pour reprendre une cave existante).
 - Le navigateur garde une copie de secours (localStorage).
 
 ## Fenêtre de garde
 
 Chaque vin a une fenêtre « à boire entre X et Y ». C'est une estimation (de l'IA ou la tienne),
-modifiable dans la fiche. Les statuts : à garder, à point, à boire vite (fenêtre qui se ferme
-l'an prochain), à boire sans attendre (fenêtre passée).
+modifiable dans la fiche. Les statuts : à laisser dormir, à point, à boire maintenant
+(fenêtre passée ou qui se ferme avant la fin de l'an prochain).
