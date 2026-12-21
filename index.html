@@ -842,6 +842,7 @@
 </dialog>
 
 <!-- ======= DIALOG IMPORTER UN TABLEAU ======= -->
+<input type="file" id="x_file" accept=".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true" onchange="sheetPicked(this)">
 <dialog id="dlg-import" class="wide">
   <div class="dh"><h2 id="x_title">Importer un tableau</h2><button class="btn small" type="button" onclick="closeImport()">Fermer</button></div>
   <div class="db" id="x_body"></div>
@@ -1807,7 +1808,6 @@ async function batchAdd(){
 // Le serveur lit le fichier en lignes de cellules ; ici on devine les colonnes (modifiable),
 // on fabrique les fiches, l'IA complète et dit si elle reconnaît le vin, puis on sépare sûrs / à vérifier.
 let XI = null; // {file, step:'load'|'err'|'map'|'review', sheets, si, hdr, map, defLoc, ai, items, zeros, running, done, total}
-const XACCEPT = ".xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt";
 const XFIELDS = [
   ["", "Ignorer"], ["nom","Nom du vin / cuvée"], ["domaine","Domaine / producteur"], ["appellation","Appellation"],
   ["region","Région"], ["pays","Pays"], ["couleur","Couleur"], ["cepages","Cépages"], ["millesime","Millésime"],
@@ -1975,10 +1975,22 @@ function xreasons(it){
 }
 function xtotal(it){ return Object.values(it.stock).reduce((a, b) => a + (+b||0), 0); }
 
+// Le champ fichier reste dans la page : créé à la volée, le navigateur (Safari surtout) peut le
+// jeter avant que le fichier soit choisi, et il ne se passe alors rien.
+let XBEFORE = null;
 function pickSheet(before){
-  const i = document.createElement("input"); i.type = "file"; i.accept = XACCEPT;
-  i.onchange = async () => { const f = i.files && i.files[0]; if(!f) return; if(before) await before(); importSheetFile(f); };
+  const i = $("x_file"); XBEFORE = before || null;
+  const open = [...document.querySelectorAll("dialog[open]")].pop(); // dans la fenêtre ouverte, sinon la page derrière est inerte
+  (open || document.body).appendChild(i);
+  i.value = ""; // rechoisir le même fichier doit aussi déclencher l'import
   i.click();
+}
+async function sheetPicked(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const before = XBEFORE; XBEFORE = null;
+  try{ if(before) await before(); await importSheetFile(f); }
+  catch(e){ notify("Impossible d'ouvrir ce fichier : " + e.message); }
+  input.value = "";
 }
 async function importSheetFile(file){
   if(!file) return;
