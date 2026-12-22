@@ -44,8 +44,10 @@ SHOP_URL = "https://www.cagc.fr/fr/"
 PORT = int(os.environ.get("PORT", "8766"))
 HOST = os.environ.get("HOST", "0.0.0.0")  # 0.0.0.0 = accessible depuis le wifi de la maison
 
-MODEL = "claude-opus-5-5"
-MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"}
+MODEL = "claude-opus-5-6"
+MODELS = {"claude-opus-5-6", "claude-sonnet-5-6"}
+# réglages enregistrés avec une version précédente de l'appli -> modèle équivalent actuel
+OLD_MODELS = {"claude-opus-5-5": "claude-opus-5-6", "claude-sonnet-5-5": "claude-sonnet-5-6", "claude-haiku-5-5": "claude-sonnet-5-6"}
 ACCORDS = [
     "apéro", "fruits de mer", "poisson", "volaille", "viande blanche", "viande rouge",
     "grillades", "gibier", "charcuterie", "fromage", "plats épicés", "cuisine asiatique",
@@ -110,15 +112,20 @@ CHAT_SYSTEM = (
 )
 
 # Tarif indicatif (dollars par million de tokens) pour afficher le coût d'une réponse.
-PRICE = {"input": 5.0, "output": 25.0, "cache_read": 0.5, "cache_write": 6.25, "search": 10.0 / 1000}
+PRICES = {
+    "claude-opus-5-6": {"input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_write": 5.0},
+    "claude-sonnet-5-6": {"input": 2.0, "output": 10.0, "cache_read": 0.1, "cache_write": 2.5},
+}
+SEARCH_PRICE = 10.0 / 1000
 
 
-def cost_cents(usage, searches=0):
+def cost_cents(usage, model, searches=0):
     u = usage or {}
-    d = (u.get("input_tokens") or 0) * PRICE["input"] + (u.get("output_tokens") or 0) * PRICE["output"] \
-        + (u.get("cache_read_input_tokens") or 0) * PRICE["cache_read"] \
-        + (u.get("cache_creation_input_tokens") or 0) * PRICE["cache_write"]
-    return round(d / 1e6 * 100 + searches * PRICE["search"] * 100, 2)
+    p = PRICES[model]
+    d = (u.get("input_tokens") or 0) * p["input"] + (u.get("output_tokens") or 0) * p["output"] \
+        + (u.get("cache_read_input_tokens") or 0) * p["cache_read"] \
+        + (u.get("cache_creation_input_tokens") or 0) * p["cache_write"]
+    return round(d / 1e6 * 100 + searches * SEARCH_PRICE * 100, 2)
 
 
 def cellar_summary():
@@ -178,9 +185,8 @@ def chat_stream(messages, out):
         out(json.dumps({"error": "Aucune clé API Anthropic configurée (Réglages)."}))
         return
     today = datetime.date.today().isoformat()
-    chat_model = (config().get("chat_model") or "").strip()
     body = {
-        "model": chat_model if chat_model in MODELS else MODEL,
+        "model": chat_model(),
         "max_tokens": 4096,
         "stream": True,
         "system": [{"type": "text", "text": CHAT_SYSTEM}]
@@ -240,10 +246,17 @@ def chat_stream(messages, out):
                     out(json.dumps({"error": "La demande a été refusée par l'API."}))
             elif t == "error":
                 out(json.dumps({"error": ev.get("error", {}).get("message", "erreur de flux")}))
-    cents = cost_cents(usage, searches)
+    cents = cost_cents(usage, body["model"], searches)
     print(f"[{datetime.datetime.now():%H:%M:%S}] sommelier : {usage.get('input_tokens', 0)} + {usage.get('output_tokens', 0)} tokens, "
           f"{searches} recherche(s), ≈ {cents:.1f} c")
     out(json.dumps({"done": True, "cents": cents, "searches": searches}))
+
+
+def chat_model():
+    """Modèle du sommelier choisi dans les réglages, Opus par défaut."""
+    m = (config().get("chat_model") or "").strip()
+    m = OLD_MODELS.get(m, m)
+    return m if m in MODELS else MODEL
 
 
 def config():
@@ -451,6 +464,8 @@ def call_json(body, key):
         raise RuntimeError("La requête a été refusée par l'API.")
     if resp.get("stop_reason") == "max_tokens":
         raise RuntimeError("Réponse tronquée, réessaie.")
+    if resp.get("stop_reason") == "schema_enforcement_failed":
+        raise RuntimeError("Réponse mal formée, réessaie.")
     txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
     out = json.loads(txt)
     u = resp.get("usage", {})
@@ -795,7 +810,6 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(200, json.load(f))
             return self._json(200, None)
         if path == "/api/config":
-            cfg = config()
             cat = None
             if os.path.exists(CATALOGUE):
                 try:
@@ -804,8 +818,7 @@ class Handler(SimpleHTTPRequestHandler):
                     cat = {"maj": c.get("maj"), "n": len(c.get("produits", []))}
                 except Exception:
                     cat = None
-            cm = (cfg.get("chat_model") or "").strip()
-            return self._json(200, {"ai": bool(api_key()), "model": MODEL, "chat_model": cm if cm in MODELS else MODEL,
+            return self._json(200, {"ai": bool(api_key()), "model": MODEL, "chat_model": chat_model(),
                                     "accords": ACCORDS, "has_data": os.path.exists(DATA), "shop": SHOP_URL,
                                     "catalogue_dir": CATALOGUE_DIR, "catalogue": cat})
         if path == "/":

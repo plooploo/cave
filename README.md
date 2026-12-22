@@ -75,7 +75,7 @@ Compter 2 à 5 centimes par photo. La clé se saisit à la première ouverture o
 elle est stockée dans `config.json` sur l'ordinateur, jamais envoyée au navigateur, et ignorée
 par git. Sans clé, tout fonctionne en saisie manuelle.
 
-Modèle : Claude Opus 5.5 partout par défaut. Pour le sommelier, `"chat_model": "claude-sonnet-5-5"`
+Modèle : Claude Opus 5.6 partout par défaut. Pour le sommelier, `"chat_model": "claude-sonnet-5-6"`
 dans `config.json` donne des réponses deux fois moins chères et plus rapides, un peu moins fines.
 
 Le bouton « Compléter avec l'IA » dans une fiche marche aussi sans photo, à partir du nom et
