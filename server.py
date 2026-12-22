@@ -108,7 +108,7 @@ CHAT_SYSTEM = (
     "(gras, listes), sans tableaux. Nomme les vins de la cave exactement comme dans l'inventaire (nom puis millésime), "
     "pour qu'ils soient reconnus. "
     "Termine toujours par une ligne seule qui commence par `>>` et contient 2 ou 3 relances courtes (ce que "
-    "l'utilisateur pourrait te demander ensuite), séparées par ` | `. Exemple : `>> Et avec un dessert ? | Plutôt un blanc`"
+    "l'utilisateur pourrait te demander ensuite), séparées par ` | ` ; si une relance porte sur un achat, écris-y le mot « acheter ». Exemple : `>> Et avec un dessert ? | Plutôt un blanc`"
 )
 
 # Tarif indicatif (dollars par million de tokens) pour afficher le coût d'une réponse.
@@ -166,16 +166,23 @@ def cellar_summary():
     return "\n".join(lines)
 
 
-SHOP_WORDS = re.compile(r"achet|achat|acquérir|command|prix|coût|cout|budget|€|euro|cavist|catalogue|boutique|magasin|"
-                        r"similaire|proche|ressembl|dans ce goût|dans ce style|manque|compl[ée]t|équilibr|cadeau|offrir|"
-                        r"recommand|conseill.*(vin|bouteille).*(nouveau|autre)|trouver|où", re.I)
+# Demande d'achat explicite seulement : « tu me recommandes quoi ce soir ? » ou « où est rangé… » parlent de la cave, pas du
+# caviste. Les idées de la rubrique « Acheter » de la page doivent rester reconnues.
+SHOP_WORDS = re.compile(r"\br?ach[eèé]tt?(?:er|e|es|ons|ez|erai[st]?)\b|\b(?:d'|à )acheté\b|\bachats?\b|\bprocurer\b|"
+                        r"\bcommander\b(?!.{0,30}\b(?:resto|restaurant|pizza))|\bcatalogue\b|\bcagc\b|\bpromos?\b|\bpanier\b|"
+                        r"\b(?:prendre|trouver|propose|vend)\b.{0,40}\bcaviste|\bcaviste\b.{0,20}\b(?:propose|vend)\b|"
+                        r"\bbudget\b.{0,15}\d|\b(?:moins de|maximum|max|jusqu'à|autour de)\s+\d+\s*(?:€|euros?\b)|"
+                        r"\bmanque\b.{0,40}(?:\bcave\b|[ée]quilibr)|\b(?:compl[ée]ter|[ée]quilibrer|renouveler) (?:la|ma) cave\b", re.I)
+# Retirés avant la recherche : achats passés et refus d'acheter.
+SHOP_NOT = re.compile(r"\b(?:ai|as|a|avons|avez|avais|avait)\s+(?:d[ée]j[àa]\s+)?achet\w*|\b(?:prix|date) d'achat|\bpas d'achats?\b|"
+                      r"\b(?:sans|rien|pas|plus|besoin d'|envie d')\s*(?:rien |en |d'|à )?r?acheter\b|\bn'ach[eè]te\w* (?:rien|pas|plus)\b", re.I)
 
 
 def wants_catalogue(messages):
-    """Le catalogue du caviste n'est envoyé que si la conversation parle d'acheter (il pèse lourd dans le contexte)."""
+    """Le catalogue du caviste n'est envoyé que sur une demande d'achat explicite (il pèse lourd dans le contexte),
+    puis pour les deux messages suivants, le temps de préciser (« plutôt un blanc »)."""
     users = [m.get("content", "") for m in messages if m.get("role") == "user"]
-    recent = " ".join(c if isinstance(c, str) else "" for c in users[-3:])
-    return bool(SHOP_WORDS.search(recent))
+    return any(SHOP_WORDS.search(SHOP_NOT.sub(" ", c.replace("’", "'"))) for c in users[-3:] if isinstance(c, str))
 
 
 def chat_stream(messages, out):

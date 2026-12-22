@@ -857,8 +857,8 @@ details[open] summary{margin-bottom:10px}
           <div class="line" id="keyoff"><input id="set_key" class="champ" type="password" autocomplete="off" aria-label="Clé API" placeholder="sk-ant-…"><button type="button" class="btn small primary" onclick="saveKey($('set_key').value).then(()=>openSettings('ia'))">Enregistrer</button></div></div>
         <div class="bloc"><h3>Modèle du sommelier</h3><p>Opus raisonne mieux sur ta cave. Sonnet répond deux fois plus vite pour moitié prix. La lecture des étiquettes reste sur Opus.</p>
           <div class="line"><div class="seg" id="modelseg"><button type="button" data-m="claude-opus-5-6" onclick="setModel(this.dataset.m)">Opus 5.6</button><button type="button" data-m="claude-sonnet-5-6" onclick="setModel(this.dataset.m)">Sonnet 5.6</button></div></div></div>
-        <div class="bloc"><h3>Ce que ça coûte</h3><p>Ordre de grandeur, facturé par Anthropic sur ta clé.</p>
-          <div class="kpis"><div><b>2 à 5 centimes</b>par étiquette lue</div><div><b id="kchat">1 à 3 centimes</b>par question</div><div><b>1 centime</b>par recherche web</div></div></div>
+        <div class="bloc"><h3>Ce que ça coûte</h3><p>Ordre de grandeur, facturé par Anthropic sur ta clé. Une demande d’achat joint le catalogue du caviste : elle coûte plus cher la première fois, puis nettement moins dans les 5 minutes.</p>
+          <div class="kpis"><div><b>2 à 5 centimes</b>par étiquette lue</div><div><b id="kchat">1 à 3 centimes</b>par question</div><div><b id="kshop">environ 25 centimes</b>par demande d’achat</div><div><b>1 centime</b>par recherche web</div></div></div>
       </div>
       <div class="pane" data-p="shop">
         <div class="bloc"><h3>cagc.fr</h3><p id="shopstatus"></p>
@@ -2186,6 +2186,7 @@ function renderModel(){
   const m = CFG.chat_model || "claude-opus-5-6";
   document.querySelectorAll("#modelseg button").forEach(b => b.classList.toggle("on", b.dataset.m===m));
   $("kchat").textContent = m==="claude-sonnet-5-6" ? "0,5 à 1,5 centime" : "1 à 3 centimes";
+  $("kshop").textContent = m==="claude-sonnet-5-6" ? "environ 12 centimes" : "environ 25 centimes";
 }
 function openSettings(tab){
   $("loclist").innerHTML = D.locations.map(l => `<div><span><b>${esc(l)}</b> <span class="mut">${pl(D.wines.reduce((a,w)=>a+qty(w,l),0),"bouteille")}</span></span>${D.locations.length>1?`<button type="button" class="x" onclick="removeLoc(${js(l)})">Retirer</button>`:""}</div>`).join("");

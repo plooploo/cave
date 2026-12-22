@@ -77,6 +77,8 @@ par git. Sans clé, tout fonctionne en saisie manuelle.
 
 Modèle : Claude Opus 5.6 partout par défaut. Pour le sommelier, `"chat_model": "claude-sonnet-5-6"`
 dans `config.json` donne des réponses deux fois moins chères et plus rapides, un peu moins fines.
+Le catalogue du caviste n'est joint que sur une demande d'achat explicite (« acheter », « budget 100 € »…) :
+environ 25 centimes la première fois avec Opus, 12 avec Sonnet, puis nettement moins dans les 5 minutes.
 
 Le bouton « Compléter avec l'IA » dans une fiche marche aussi sans photo, à partir du nom et
 du millésime tapés : pratique pour obtenir une fenêtre de garde et des accords.
