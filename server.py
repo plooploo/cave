@@ -5,6 +5,8 @@
 - Persiste les données dans data.json (même dossier), écriture atomique.
 - /api/identify : envoie une photo d'étiquette (et/ou des indices texte) à Claude
   et renvoie une fiche vin structurée (nom, appellation, millésime, garde, accords...).
+- /api/reconcile : rapproche les lectures d'un import de plusieurs photos (recto et verso
+  d'une même bouteille, bouteilles identiques).
 
 Aucune dépendance : python3 standard suffit.
 Clé API : variable d'environnement ANTHROPIC_API_KEY, ou fichier config.json
@@ -65,6 +67,9 @@ SCHEMA = {
         "couleur": {"type": "string", "enum": ["rouge", "blanc", "rosé", "effervescent"]},
         "cepages": {"type": "array", "items": {"type": "string"}},
         "millesime": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "contenance": {"anyOf": [{"type": "number"}, {"type": "null"}],
+                       "description": "Taille de la bouteille en centilitres si elle est écrite ou donnée (750 ml = 75, 37,5 cl = 37.5, magnum ou 1,5 L = 150) ; "
+                                      "null si rien ne l'indique, sans la supposer"},
         "garde_debut": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Année à partir de laquelle le vin est bon à boire"},
         "garde_fin": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Dernière année conseillée pour le boire"},
         "accords": {"type": "array", "items": {"type": "string", "enum": ACCORDS}},
@@ -74,7 +79,7 @@ SCHEMA = {
         "confiance": {"type": "string", "enum": ["haute", "moyenne", "basse"]},
     },
     "required": ["nom", "domaine", "appellation", "region", "pays", "couleur", "cepages", "millesime",
-                 "garde_debut", "garde_fin", "accords", "classe", "description", "confiance"],
+                 "contenance", "garde_debut", "garde_fin", "accords", "classe", "description", "confiance"],
     "additionalProperties": False,
 }
 
@@ -144,6 +149,8 @@ def cellar_summary():
         parts = [f"{w.get('nom')} {w.get('millesime') or ''}".strip(), w.get("domaine") or "", w.get("appellation") or "",
                  w.get("region") or "", w.get("couleur") or "", ", ".join(w.get("cepages") or [])]
         extra = []
+        if (w.get("contenance") or 75) != 75:
+            extra.append(f"bouteille de {w['contenance']} cl")
         if w.get("classe"):
             extra.append(f"classe {w['classe']}")
         if w.get("garde_debut") or w.get("garde_fin"):
@@ -415,8 +422,24 @@ def api_key():
     return ""
 
 
-def identify(image, hints, model=None):
-    """image: {"data": base64, "media_type": "image/jpeg"} ou None ; hints: dict de champs connus."""
+# Import de plusieurs photos : en plus de la fiche, ce qui servira à rapprocher le recto et le verso d'une même bouteille.
+LOT_EXTRA = {
+    "face": {"type": "string", "enum": ["recto", "verso", "les deux", "autre"],
+             "description": "Côté de la bouteille visible : recto (étiquette principale), verso (contre-étiquette : texte de présentation, "
+                            "mentions légales, code-barres), les deux si les deux étiquettes se lisent, autre (capsule, bouchon, caisse…)"},
+    "textes": {"type": "string", "description": "Textes utiles recopiés tels quels : noms, cuvée, appellation, producteur ou embouteilleur, "
+                                                "adresse, millésime, degré, numéro de lot"},
+    "apparence": {"type": "string", "description": "En une phrase : forme et teinte de la bouteille, capsule, couleurs et style de l'étiquette, décor derrière"},
+}
+LOT_SCHEMA = dict(SCHEMA, properties={**SCHEMA["properties"], **LOT_EXTRA}, required=SCHEMA["required"] + list(LOT_EXTRA))
+LOT_NOTE = ("Cette photo fait partie d'un lot où une même bouteille peut être photographiée de face puis de dos. "
+            "Ne mets un nom ou un millésime que s'il est lisible sur cette photo : sinon laisse le nom vide et le millésime à null, "
+            "l'autre photo le donnera. ")
+
+
+def identify(image, hints, model=None, lot=False):
+    """image: {"data": base64, "media_type": "image/jpeg"} ou None ; hints: dict de champs connus ;
+    lot: photo d'un import groupé, à rapprocher ensuite des autres (voir reconcile)."""
     key = api_key()
     if not key:
         raise RuntimeError("Aucune clé API Anthropic configurée (ANTHROPIC_API_KEY ou config.json).")
@@ -426,7 +449,7 @@ def identify(image, hints, model=None):
                                                      "media_type": image.get("media_type", "image/jpeg"),
                                                      "data": image["data"]}})
     year = datetime.date.today().year
-    text = f"Nous sommes en {year}. "
+    text = f"Nous sommes en {year}. " + (LOT_NOTE if lot else "")
     known = {k: v for k, v in (hints or {}).items() if v not in (None, "", [])}
     if known:
         text += "Indices déjà connus (à respecter, et à compléter) : " + json.dumps(known, ensure_ascii=False) + ". "
@@ -438,10 +461,65 @@ def identify(image, hints, model=None):
         "max_tokens": 4096,
         "system": SYSTEM,
         "fallbacks": "default",
-        "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
+        "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": LOT_SCHEMA if lot else SCHEMA}},
         "messages": [{"role": "user", "content": content}],
     }
     return call_json(body, key)
+
+
+RECONCILE_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["groupes"],
+    "properties": {"groupes": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False, "required": ["photos", "fiche"],
+        "properties": {
+            "photos": {"type": "array", "description": "Les lectures réunies dans ce groupe (au moins deux)", "items": {
+                "type": "object", "additionalProperties": False, "required": ["n", "face"],
+                "properties": {"n": {"type": "integer"}, "face": LOT_EXTRA["face"]}}},
+            "fiche": SCHEMA}}}},
+}
+
+
+def reconcile(lectures):
+    """Rapproche les lectures d'un import de photos : renvoie les groupes de lectures qui montrent le même vin
+    (recto et verso, ou bouteilles identiques), chacun avec une fiche unique. Les lectures isolées ne sont pas renvoyées."""
+    key = api_key()
+    if not key:
+        raise RuntimeError("Aucune clé API Anthropic configurée (ANTHROPIC_API_KEY ou config.json).")
+    lines = [json.dumps({k: v for k, v in r.items() if v not in (None, "", [])}, ensure_ascii=False) for r in lectures]
+    text = (f"Nous sommes en {datetime.date.today().year}. Quelqu'un a photographié ses bouteilles, parfois de face puis de dos, parce que "
+            "le nom est sur une étiquette et le millésime sur l'autre. Voici ce qui a été lu, une lecture par ligne (JSON), dans l'ordre des photos. "
+            "« faces » dit quel côté est visible ; une lecture à plusieurs faces réunit déjà plusieurs photos.\n"
+            "Regroupe les lectures qui montrent le même vin : le recto et le verso d'une bouteille, ou plusieurs bouteilles identiques.\n"
+            "- Appuie-toi sur le producteur, l'embouteilleur, la commune, la cuvée, l'appellation, puis sur l'apparence. Le recto et le verso "
+            "d'une bouteille se suivent souvent, sans que ce soit garanti.\n"
+            "- Un nom vide ou un millésime absent sur une lecture n'est pas une contradiction : c'est ce que l'autre côté complète. "
+            "Un nom plus court ou plus détaillé d'un côté (« Château X » et « Château X Rive Gauche ») n'est pas non plus une cuvée différente.\n"
+            "- Ne réunis jamais deux millésimes lus différents, deux contenances lues différentes, deux couleurs ou deux cuvées différentes. Si un même recto sans millésime "
+            "apparaît plusieurs fois avec des versos de millésimes différents, associe chaque recto au verso le plus proche dans l'ordre.\n"
+            "- Dans le doute, ne réunis pas. Chaque lecture va dans un groupe au plus.\n"
+            "Ne renvoie que les groupes d'au moins deux lectures ; une liste vide est normale. Pour chaque photo, confirme ou corrige la face. "
+            "La fiche du groupe réunit les informations des deux côtés : le nom et la cuvée viennent en général du recto, le millésime de "
+            "là où il est lu (null s'il n'est lu nulle part). Recalcule la garde à partir du millésime trouvé.\n\n" + "\n".join(lines))
+    out = call_json({
+        "model": MODEL,
+        "max_tokens": 16000,
+        "system": SYSTEM,
+        "fallbacks": "default",
+        "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": RECONCILE_SCHEMA}},
+        "messages": [{"role": "user", "content": [{"type": "text", "text": text}]}],
+    }, key)
+    # garde-fou : numéros connus, une seule fois chacun, deux lectures au moins
+    left, groups = {r.get("n") for r in lectures}, []
+    for g in out["groupes"]:
+        photos = []
+        for p in g["photos"]:
+            if p["n"] in left:
+                left.discard(p["n"])
+                photos.append(p)
+        if len(photos) > 1:
+            groups.append({"photos": photos, "fiche": g["fiche"]})
+    out["groupes"] = groups
+    return out
 
 
 def call_json(body, key):
@@ -714,10 +792,11 @@ EXTRACT_ITEM = {
     "non_millesime": {"type": "boolean", "description": "vrai si le tableau indique un vin sans année (NM, BSA)"},
     "quantite": {"anyOf": [{"type": "integer"}, {"type": "null"}], "description": "Nombre de bouteilles ; 1 si le tableau n'a pas de quantité (une ligne = une bouteille) ; null si illisible ou ambiguë"},
     "lieu": {"type": "string", "description": "Lieu de rangement indiqué dans le tableau, vide sinon"},
+    "contenance": SCHEMA["properties"]["contenance"],
     "garde_debut": SCHEMA["properties"]["garde_debut"],
     "garde_fin": SCHEMA["properties"]["garde_fin"],
     "prix": {"anyOf": [{"type": "number"}, {"type": "null"}], "description": "Prix d'une bouteille en euros s'il est dans le tableau"},
-    "notes": {"type": "string", "description": "Commentaire, emplacement précis, format (magnum…) tirés du tableau, vide sinon"},
+    "notes": {"type": "string", "description": "Commentaire, emplacement précis tirés du tableau, vide sinon"},
     "accords": SCHEMA["properties"]["accords"],
     "classe": SCHEMA["properties"]["classe"],
     "confiance": IMPORT_ITEM["confiance"],
@@ -740,7 +819,7 @@ def extract_rows(rows, titres=None, contexte=None, lieux=None):
     fmt = lambda r: f"L{r.get('l')}: " + " | ".join(str(c) for c in (r.get("c") or []))
     text = (f"Nous sommes en {year}. Voici un extrait du tableau Excel où quelqu'un a noté sa cave. Chaque ligne commence par son numéro, "
             "les cellules sont séparées par « | ». Le tableau peut être en vrac : titres de section (région, couleur), lignes vides, totaux, "
-            "plusieurs infos dans une même cellule, abréviations. Extrais chaque vin en stock (une fiche par vin et millésime ; si le même vin "
+            "plusieurs infos dans une même cellule, abréviations. Extrais chaque vin en stock (une fiche par vin, millésime et contenance ; si le même vin "
             "apparaît sur plusieurs lignes, une seule fiche avec toutes les lignes et la quantité totale, sauf s'il est rangé dans des lieux différents). "
             "Ignore titres, totaux et lignes qui ne sont pas des vins ; une ligne à 0 bouteille donne quantite = 0. "
             "Garde le nom, le domaine et le millésime tels qu'écrits (corrige seulement une faute évidente et dis-le dans la remarque) ; "
@@ -855,7 +934,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"error": str(e)})
         if path == "/api/identify":
             try:
-                return self._json(200, identify(body.get("image"), body.get("hints"), body.get("model")))
+                return self._json(200, identify(body.get("image"), body.get("hints"), body.get("model"), bool(body.get("lot"))))
+            except Exception as e:
+                return self._json(502, {"error": str(e)})
+        if path == "/api/reconcile":
+            lectures = body.get("lectures") or []
+            if not isinstance(lectures, list) or len(lectures) < 2:
+                return self._json(400, {"error": "il faut au moins deux lectures"})
+            try:
+                return self._json(200, reconcile(lectures))
             except Exception as e:
                 return self._json(502, {"error": str(e)})
         if path == "/api/describe":

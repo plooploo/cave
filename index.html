@@ -398,10 +398,12 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .brow .nm input.y.miss{border-bottom-color:var(--alerte)}
 .brow .nm input::placeholder{color:var(--mut);font-weight:400;font-size:14px}
 .brow .rd{grid-column:2;font-size:14px;line-height:1.45;color:var(--mut)}
+.brow .cl select{font:inherit;color:var(--ink);font-weight:600;border-bottom:1.5px solid var(--line);min-height:33px}
 .brow .rd .ko{color:var(--alerte);font-weight:600}
 .brow .rd .ok,.brow .rd .dup{color:var(--ink);font-weight:600}
 .brow .qa{text-align:center;font-size:13px;color:var(--mut);grid-row:1/span 2;grid-column:3}
-.brow .qa .step{color:var(--ink)}
+.brow .qa .step{color:var(--ink);justify-content:center}
+.brow .qa .lq{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
 .brow .fin{grid-row:1/span 2;grid-column:4;display:flex;flex-direction:column;align-items:flex-end;min-width:75px}
 .brow .fin button{min-height:36px;font-weight:650;font-size:14px}
 .brow .fin button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -492,7 +494,7 @@ code{font:inherit;font-weight:650}
   .btn.small{min-height:40px}
   .step button{width:44px;height:44px}
   .rate.pick button{width:44px;height:44px}
-  .f input,.f select,.f textarea,.champ,.tools input[type=search],.say2 textarea,.brow .nm input,.xtop select,.xcol select{font-size:16px}
+  .f input,.f select,.f textarea,.champ,.tools input[type=search],.say2 textarea,.brow .nm input,.brow .cl select,.xtop select,.xcol select{font-size:16px}
   .top{height:56px;padding-left:18px}
   .top nav{display:none}
   .top h1{margin:0 auto 0 0;font-size:20px}
@@ -735,6 +737,7 @@ details[open] summary{margin-bottom:10px}
       <label class="full">Nom (cuvée ou château) <input id="w_nom" placeholder="Château Blaignan"></label>
       <label>Millésime <input id="w_millesime" type="number" inputmode="numeric" min="1900" max="2100" placeholder="2018"></label>
       <label>Couleur <select id="w_couleur"><option value="rouge">Rouge</option><option value="blanc">Blanc</option><option value="rosé">Rosé</option><option value="effervescent">Bulles</option></select></label>
+      <label>Taille de la bouteille <select id="w_contenance"></select></label>
       <label>Domaine <input id="w_domaine" placeholder="M. Chapoutier"></label>
       <label>Appellation <input id="w_appellation" placeholder="Médoc"></label>
       <label>Région <input id="w_region" placeholder="Bordeaux" list="dl_region"></label>
@@ -973,10 +976,10 @@ async function load(){
   if(QS.get("demo")==="batch"){ // aperçu du tableau sans appel API (pour les captures d’écran)
     const ph = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#ECEBE4"/></svg>');
     BATCH = [
-      {id:"a", thumb:ph, b64:"", state:"done", qty:2, photos:2, r:{nom:"Les Vignes de Bila-Haut", millesime:2017, appellation:"Côtes du Roussillon Villages", couleur:"rouge", garde_debut:2019, garde_fin:2024, confiance:"haute"}},
-      {id:"b", thumb:ph, b64:"", state:"done", qty:1, photos:1, r:{nom:"Château Blaignan", millesime:2013, appellation:"Médoc, cru bourgeois", couleur:"rouge", garde_debut:2016, garde_fin:2026, confiance:"haute"}},
-      {id:"c", thumb:ph, b64:"", state:"done", qty:1, photos:1, r:{nom:"Griottes", millesime:null, appellation:"Beaujolais", couleur:"rouge", garde_debut:2025, garde_fin:2028, confiance:"moyenne"}},
-      {id:"d", thumb:ph, b64:"", state:"run", qty:1, photos:1},
+      {id:"a", state:"done", qty:2, auto:2, shots:[{thumb:ph, b64:"", face:"recto"},{thumb:ph, b64:"", face:"recto"}], r:{nom:"Les Vignes de Bila-Haut", millesime:2017, appellation:"Côtes du Roussillon Villages", couleur:"rouge", garde_debut:2019, garde_fin:2024, confiance:"haute"}},
+      {id:"b", state:"done", qty:1, auto:1, shots:[{thumb:ph, b64:"", face:"recto"}], r:{nom:"Château Blaignan", millesime:2013, appellation:"Médoc, cru bourgeois", couleur:"rouge", garde_debut:2016, garde_fin:2026, confiance:"haute"}},
+      {id:"c", state:"done", qty:1, auto:1, shots:[{thumb:ph, b64:"", face:"recto"}], r:{nom:"Griottes", millesime:null, appellation:"Beaujolais", couleur:"rouge", garde_debut:2025, garde_fin:2028, confiance:"moyenne"}},
+      {id:"d", state:"run", qty:1, auto:1, shots:[{thumb:ph, b64:"", face:""}]},
     ];
     openAdd();
   }
@@ -1163,6 +1166,13 @@ const js = v => esc(JSON.stringify(v));                    // valeur sûre dans 
 const pl = (n, s, p) => `${n} ${n > 1 ? (p || s+"s") : s}`;
 const atLoc = l => /^chez\b/i.test(l) ? l[0].toLowerCase()+l.slice(1) : /^maison$/i.test(l) ? "à la maison" : `à ${l}`;
 function whereTxt(w, single){ const ls = D.locations.filter(l => (w.stock||{})[l] > 0 && (!LOC || l===LOC)); return ls.map(l => (single || ls.length===1 ? "" : w.stock[l]+" ") + atLoc(l)).join(", "); }
+// taille de la bouteille, en cl ; un vin sans taille notée est une 75 cl
+const SIZES = [[20,""],[25,""],[37.5,"Demi-bouteille"],[50,""],[62,"Clavelin"],[75,""],[100,""],[150,"Magnum"],[300,"Double magnum"],[500,""],[600,"Impériale"]];
+const csize = w => +w.contenance || 75;
+const volTxt = c => (c >= 100 ? c/100 + " L" : c + " cl").replace(".", ",");
+const sizeTxt = c => { const n = SIZES.find(x => x[0]===c)?.[1]; return n ? `${n} (${volTxt(c)})` : volTxt(c); };
+const sizeTag = w => csize(w)===75 ? "" : SIZES.find(x => x[0]===csize(w))?.[1] || volTxt(csize(w)); // signalée dans la cave si ce n’est pas une 75 cl
+const sizeOpts = c => { const l = SIZES.map(x => x[0]); if(!l.includes(c)) l.push(c); return l.sort((a, b) => a - b).map(v => `<option value="${v}" ${v===c?"selected":""}>${sizeTxt(v)}</option>`).join(""); };
 const appLine = w => [w.appellation, w.region && !(w.appellation||"").includes(w.region) ? w.region : ""].filter(Boolean).join(", ");
 /* l’état d’un vin, en une phrase */
 function sentence(w){
@@ -1237,11 +1247,11 @@ function renderCave(){
 function shelfWine(w){
   const n = qty(w,LOC), r = status(w).r;
   const tag = !n ? `<span class="tag lo">épuisé</span>` : r<=1 ? `<span class="tag">À boire</span>` : r===4 ? `<span class="tag lo">dès ${w.garde_debut}</span>` : "";
-  return `<button type="button" class="bt ${n?"":"zero"}" onclick="openWine('${w.id}')">${bottle(w,"",true)}<span class="u"><span class="q"><span>×${n}</span>${tag}</span>${esc(w.nom)}${clsStars(w)}</span></button>`;
+  return `<button type="button" class="bt ${n?"":"zero"}" onclick="openWine('${w.id}')">${bottle(w,"",true)}<span class="u"><span class="q"><span>×${n}</span>${tag}</span>${esc(w.nom)}${sizeTag(w) ? `, ${sizeTag(w).toLowerCase()}` : ""}${clsStars(w)}</span></button>`;
 }
 function listWine(w, R){
   const n = qty(w,LOC);
-  return `<tr class="w ${cc(w)}" onclick="openWine('${w.id}')"><td><div class="num">${w.millesime||"–"}</div></td><td><button type="button"><b>${esc(w.nom)}</b><span class="mut">${esc(w.domaine && w.domaine!==w.nom ? w.domaine : (w.cepages||[]).join(", "))}</span></button></td><td>${clsStars(w)}</td><td>${esc(w.appellation||w.region||"")}</td><td><div style="font-size:14px;margin-bottom:7px">${sentence(w)}</div>${winBar(w,R)}</td><td class="st"><b>${n || "épuisé"}</b>${n && D.locations.length>1 ? `<small>${esc(whereTxt(w))}</small>` : ""}</td><td>${OPEN_BTN(w)}</td></tr>`;
+  return `<tr class="w ${cc(w)}" onclick="openWine('${w.id}')"><td><div class="num">${w.millesime||"–"}</div></td><td><button type="button"><b>${esc(w.nom)}</b><span class="mut">${esc([sizeTag(w), w.domaine && w.domaine!==w.nom ? w.domaine : (w.cepages||[]).join(", ")].filter(Boolean).join(", "))}</span></button></td><td>${clsStars(w)}</td><td>${esc(w.appellation||w.region||"")}</td><td><div style="font-size:14px;margin-bottom:7px">${sentence(w)}</div>${winBar(w,R)}</td><td class="st"><b>${n || "épuisé"}</b>${n && D.locations.length>1 ? `<small>${esc(whereTxt(w))}</small>` : ""}</td><td>${OPEN_BTN(w)}</td></tr>`;
 }
 function renderHorizon(){
   const all = visible(), ws = all.filter(w => w.garde_debut || w.garde_fin), unknown = all.filter(w => !w.garde_debut && !w.garde_fin);
@@ -1482,7 +1492,7 @@ function renderFiche(){
     ${w.description ? `<p>${esc(w.description)}</p>` : ""}
     <div><h3>${sentence(w)}</h3>${known ? `${winBar(w,R)}<div class="an"><span style="left:${pct(TODAY_Y,R)}%">${NOW}</span></div>` : ""}</div>
     <div class="cols"><div><h3>Stock</h3>${D.locations.map(l => `<div class="stk"><span>${esc(l)}</span><div class="step"><button type="button" aria-label="Une de moins, ${esc(l)}" onclick="bumpStock(${js(l)},-1)" ${(w.stock||{})[l] ? "" : "disabled"}>−</button><b>${(w.stock||{})[l]||0}</b><button type="button" aria-label="Une de plus, ${esc(l)}" onclick="bumpStock(${js(l)},1)">+</button></div></div>`).join("")}</div>${sec("Service", esc(w.service||""))}</div>
-    <div class="cols">${sec("Va avec", esc(acc))}${sec("Classe", w.classe ? `${clsStars(w)}<br>${CLN[w.classe]}` : "")}${sec("Prix", w.prix!=null && w.prix!=="" ? `${String(w.prix).replace(".",",")} €` : "")}${sec("Notes", esc(w.notes||""))}${last ? sec("La dernière fois", esc([last.rating ? last.rating+" sur 5" : "", last.note].filter(Boolean).join(". "))) : ""}</div>
+    <div class="cols">${sec("Taille", sizeTxt(csize(w)))}${sec("Va avec", esc(acc))}${sec("Classe", w.classe ? `${clsStars(w)}<br>${CLN[w.classe]}` : "")}${sec("Prix", w.prix!=null && w.prix!=="" ? `${String(w.prix).replace(".",",")} €` : "")}${sec("Notes", esc(w.notes||""))}${last ? sec("La dernière fois", esc([last.rating ? last.rating+" sur 5" : "", last.note].filter(Boolean).join(". "))) : ""}</div>
     <div class="acts">${n > 0 ? `<button type="button" class="btn primary" onclick="openBottle('${w.id}')">J’ouvre</button>` : ""}<button type="button" class="btn" onclick="dlg('dlg-fiche').close();editWine('${w.id}')">Modifier</button></div></div>`;
 }
 function bumpStock(l, d){ const w = D.wines.find(x=>x.id===FICHE); if(!w) return; w.stock = w.stock || {}; w.stock[l] = Math.max(0, (w.stock[l]||0) + d); const s = document.querySelector("#dlg-fiche .bd").scrollTop; save(); renderFiche(); document.querySelector("#dlg-fiche .bd").scrollTop = s; }
@@ -1494,6 +1504,7 @@ function editWine(id){
   $("wdel").hidden = !w;
   ["nom","domaine","appellation","region","pays","millesime","notes","prix"].forEach(k => $("w_"+k).value = w ? (w[k] ?? "") : (k==="pays"?"France":""));
   $("w_couleur").value = w ? w.couleur : "rouge";
+  $("w_contenance").innerHTML = sizeOpts(w ? csize(w) : 75);
   $("w_classe").value = w && w.classe ? String(w.classe) : "";
   $("w_cepages").value = w ? (w.cepages||[]).join(", ") : "";
   $("w_gd").value = w ? (w.garde_debut||"") : "";
@@ -1513,7 +1524,7 @@ function readForm(){
   const stock = {}; $("w_stock").querySelectorAll("input").forEach(i => stock[i.dataset.loc] = Math.max(0, +i.value||0));
   return {
     nom: $("w_nom").value.trim(), domaine: $("w_domaine").value.trim(), appellation: $("w_appellation").value.trim(),
-    region: $("w_region").value.trim(), pays: $("w_pays").value.trim(), couleur: $("w_couleur").value, classe: num($("w_classe").value),
+    region: $("w_region").value.trim(), pays: $("w_pays").value.trim(), couleur: $("w_couleur").value, contenance: +$("w_contenance").value, classe: num($("w_classe").value),
     millesime: num($("w_millesime").value), cepages: $("w_cepages").value.split(",").map(s=>s.trim()).filter(Boolean),
     garde_debut: num($("w_gd").value), garde_fin: num($("w_gf").value),
     accords: [...$("w_accords").querySelectorAll(".chip.on")].map(c=>c.dataset.a),
@@ -1524,6 +1535,7 @@ function fillForm(r){
   const set = (id, v) => { if(v!=null && v!=="") $(id).value = v; };
   set("w_nom", r.nom); set("w_domaine", r.domaine); set("w_appellation", r.appellation); set("w_region", r.region); set("w_pays", r.pays);
   if(r.couleur) $("w_couleur").value = r.couleur;
+  if(r.contenance) $("w_contenance").innerHTML = sizeOpts(+r.contenance);
   if(r.classe) $("w_classe").value = String(r.classe);
   set("w_millesime", r.millesime); set("w_gd", r.garde_debut); set("w_gf", r.garde_fin);
   if(r.cepages && r.cepages.length) $("w_cepages").value = r.cepages.join(", ");
@@ -1541,7 +1553,7 @@ async function saveWine(){
   if(id){
     const w = D.wines.find(x=>x.id===id); Object.assign(w, f);
   } else {
-    const dup = D.wines.find(w => w.nom.toLowerCase()===f.nom.toLowerCase() && (w.millesime||null)===(f.millesime||null));
+    const dup = D.wines.find(w => w.nom.toLowerCase()===f.nom.toLowerCase() && (w.millesime||null)===(f.millesime||null) && csize(w)===csize(f));
     if(dup && await ask(`« ${dup.nom}${dup.millesime?" "+dup.millesime:""} » est déjà dans la cave. Ajouter ces bouteilles à son stock plutôt que de créer un doublon ?`, {title:"Déjà en cave", ok:"Ajouter au stock"})){
       D.locations.forEach(l => dup.stock[l] = (dup.stock[l]||0) + (f.stock[l]||0));
       if(f.photo && !dup.photo) dup.photo = f.photo;
@@ -1580,7 +1592,7 @@ function onPhoto(input){
 async function aiComplete(imageB64){
   const btn = $("aibtn"); if(btn.classList.contains("busy")) return;
   const f = readForm();
-  const hints = {nom:f.nom, domaine:f.domaine, appellation:f.appellation, region:f.region, millesime:f.millesime, couleur: f.nom ? f.couleur : ""};
+  const hints = {nom:f.nom, domaine:f.domaine, appellation:f.appellation, region:f.region, millesime:f.millesime, couleur: f.nom ? f.couleur : "", contenance: f.contenance===75 ? null : f.contenance};
   if(!imageB64 && !f.nom){ $("photo_msg").textContent = "Tape au moins le nom du vin, ou prends une photo."; $("w_nom").focus(); return; }
   btn.classList.add("busy"); btn.disabled = true; $("w_photo").classList.add("busy"); $("photo_msg").innerHTML = thinking(imageB64 ? "Je lis l’étiquette et je remplis la fiche…" : "Je cherche ce vin et je remplis la fiche…"); $("w_photo").scrollIntoView({block:"nearest"});
   try{
@@ -1595,7 +1607,9 @@ async function aiComplete(imageB64){
 }
 
 /* ============================================================ ajouter à la cave (photos) */
-let BATCH = []; // {id, thumb, b64, state:'wait'|'run'|'done'|'err', r, qty, err, photos}
+// Une ligne par photo, puis les lignes d'un même vin sont réunies (recto et verso, bouteilles identiques).
+let BATCH = []; // {id, state:'wait'|'run'|'done'|'err', shots:[{thumb, b64, face, r}], r, edit, qty, auto, split:{lieu:n}|null, fresh, solo, err}
+let RECON = null; // rapprochement des photos : {state:'run'|'err', err}
 let BATCH_LOC = "";
 /* choisir un fichier : le champ va dans la fenêtre ouverte, sinon la page derrière est inerte */
 function pick(id){ const i = $(id), open = [...document.querySelectorAll("dialog[open]")].pop(); (open || document.body).appendChild(i); i.value = ""; i.click(); }
@@ -1613,7 +1627,7 @@ const addChoice = (i, t, s, click, off) => `<button type="button" class="o" oncl
 async function closeAdd(){
   const pending = BATCH.filter(x=>x.state==="done").length;
   if(pending && !await ask(`${pending} vin${pending>1?"s":""} reconnu${pending>1?"s":""} n'${pending>1?"ont":"a"} pas encore été ajouté${pending>1?"s":""} à la cave.`, {title:"Fermer sans ajouter ?", ok:"Fermer quand même", danger:true})) return;
-  BATCH = []; dlg("dlg-batch").close();
+  BATCH = []; RECON = null; dlg("dlg-batch").close();
 }
 function resizeFile(file){
   return new Promise(res => {
@@ -1628,7 +1642,7 @@ async function batchFiles(fileList){
   const files = [...(fileList||[])].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   for(const f of files){
     const d = await resizeFile(f); if(!d) continue;
-    BATCH.push({id: uid(), thumb: d, b64: d.split(",")[1], state:"wait", qty:1, photos:1});
+    BATCH.push({id: uid(), state:"wait", shots:[{thumb: d, b64: d.split(",")[1], face:""}], edit:{}, qty:1, auto:1, split:null});
   }
   renderBatch(); runBatch();
 }
@@ -1637,50 +1651,134 @@ function runBatch(){
   while(batchRunning < 3){
     const it = BATCH.find(x => x.state==="wait"); if(!it) break;
     it.state = "run"; batchRunning++;
-    fetch("/api/identify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:{data:it.b64,media_type:"image/jpeg"}})})
-      .then(async r => { const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); it.r = j; it.state="done"; mergeBatchDup(it); })
+    fetch("/api/identify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lot:true, image:{data:it.shots[0].b64,media_type:"image/jpeg"}})})
+      .then(async r => { const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); it.r = j; Object.assign(it.shots[0], {face:j.face, r:j}); it.state="done"; it.fresh = true; })
       .catch(e => { it.state="err"; it.err = e.message; })
       .finally(() => { batchRunning--; renderBatch(); runBatch(); });
   }
+  if(!batchRunning) reconcileBatch();
   renderBatch();
 }
-const bkey = it => ((it.r?.nom||"").toLowerCase().trim()+"|"+(it.r?.millesime||"")+"|"+(it.r?.couleur||""));
-function mergeBatchDup(it){
-  const twin = BATCH.find(x => x!==it && x.state==="done" && it.r && it.r.nom && bkey(x)===bkey(it));
-  if(twin){ twin.qty += it.qty; twin.photos += 1; BATCH = BATCH.filter(x=>x!==it); }
+/* rapprocher les photos : le recto et le verso d'une bouteille font une seule ligne et une seule bouteille */
+const bcover = it => it.shots.find(s => s.face==="recto" || s.face==="les deux") || it.shots[0];
+function bcount(shots){ // deux rectos = deux bouteilles, un recto et un verso = une
+  const n = f => shots.filter(s => s.face===f || s.face==="les deux").length;
+  return Math.max(1, n("recto"), n("verso"));
 }
-function existing(r){ return r && r.nom ? D.wines.find(w => w.nom.toLowerCase()===r.nom.toLowerCase().trim() && (w.millesime||null)===(r.millesime||null)) : null; }
+const bstock = it => it.split || {[BATCH_LOC]: it.qty};
+function mergeBatch(items, r){
+  const [it, ...rest] = items, stock = {};
+  items.forEach(x => Object.entries(bstock(x)).forEach(([l, n]) => stock[l] = (stock[l]||0) + n));
+  const split = items.some(x => x.split), manual = items.reduce((a, x) => a + x.qty - x.auto, 0);
+  it.shots = items.flatMap(x => x.shots);
+  it.edit = Object.assign({}, ...items.map(x => x.edit).reverse()); // ce qui a été corrigé à la main reste
+  it.r = {...r, ...it.edit};
+  it.auto = bcount(it.shots); it.qty = Math.max(1, it.auto + manual); it.split = null;
+  if(split){
+    let d = it.qty - Object.values(stock).reduce((a, n) => a + n, 0);
+    if(d > 0) stock[BATCH_LOC] = (stock[BATCH_LOC]||0) + d;
+    for(const l of [BATCH_LOC, ...Object.keys(stock)]) if(d < 0 && stock[l]){ const k = Math.min(stock[l], -d); stock[l] -= k; d += k; }
+    it.split = stock;
+  }
+  BATCH = BATCH.filter(x => !rest.includes(x));
+}
+const bkey = it => ((it.r?.nom||"").toLowerCase().trim()+"|"+(it.r?.millesime||"")+"|"+(it.r?.couleur||"")+"|"+csize(it.r||{}));
+function mergeBatchDups(){
+  const seen = {};
+  for(const it of BATCH.filter(x => x.state==="done" && !x.solo && x.r.nom)){
+    const k = bkey(it);
+    if(seen[k]) mergeBatch([seen[k], it], seen[k].r); else seen[k] = it;
+  }
+}
+// filet de sécurité si l’IA a laissé un recto et son verso séparés : noms qui se recouvrent, un seul candidat de chaque côté
+function mergeBatchSides(){
+  const only = (x, f) => x.shots.every(s => s.face===f), pool = BATCH.filter(x => x.state==="done" && !x.solo && xnorm(x.r.nom));
+  const pair = (a, b) => { const p = ` ${xnorm(a.r.nom)} `, q = ` ${xnorm(b.r.nom)} `, ma = a.r.millesime, mb = b.r.millesime;
+    return (p.includes(q) || q.includes(p)) && a.r.couleur===b.r.couleur && (!a.r.contenance || !b.r.contenance || a.r.contenance===b.r.contenance) && (!ma || !mb || ma===mb) && xnorm(a.r.appellation)===xnorm(b.r.appellation); };
+  const rectos = pool.filter(x => only(x, "recto")), versos = pool.filter(x => only(x, "verso"));
+  for(const a of rectos){
+    const c = versos.filter(b => pair(a, b)); if(c.length !== 1 || rectos.filter(x => pair(x, c[0])).length !== 1) continue;
+    const b = c[0], dated = b.r.millesime ? b : a; // la garde vient du côté où le millésime est lu
+    mergeBatch([a, b].sort((x, y) => BATCH.indexOf(x) - BATCH.indexOf(y)), {...dated.r, nom: a.r.nom, domaine: a.r.domaine || b.r.domaine, contenance: a.r.contenance || b.r.contenance});
+  }
+}
+async function reconcileBatch(){
+  if(RECON && RECON.state==="run") return;
+  const items = BATCH.filter(x => x.state==="done" && !x.solo);
+  if(!items.some(x => x.fresh)) return;
+  if(items.length < 2){ items.forEach(x => x.fresh = false); return; }
+  const cur = RECON = {state:"run"};
+  const lectures = items.map((it, n) => { const r = it.r; return {n: n+1, faces: it.shots.map(s => s.face), nom: r.nom, domaine: r.domaine, appellation: r.appellation, region: r.region, pays: r.pays, couleur: r.couleur,
+    cepages: r.cepages, millesime: r.millesime, contenance: r.contenance, classe: r.classe, textes: it.shots.map(s => s.r?.textes).filter(Boolean).join(" / "), apparence: it.shots.map(s => s.r?.apparence).filter(Boolean).join(" / ")}; });
+  renderBatch();
+  let err = "";
+  try{
+    const res = await fetch("/api/reconcile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lectures})});
+    const j = await res.json(); if(!res.ok) throw new Error(j.error||res.status);
+    if(RECON !== cur) return; // fenêtre fermée entre-temps
+    for(const g of j.groupes){
+      const found = g.photos.map(p => ({it: items[p.n-1], face: p.face})).filter(x => BATCH.includes(x.it)); // une ligne a pu être retirée
+      if(found.length < 2) continue;
+      found.forEach(x => { if(x.it.shots.length === 1) x.it.shots[0].face = x.face; });
+      mergeBatch(found.map(x => x.it).sort((a, b) => BATCH.indexOf(a) - BATCH.indexOf(b)), g.fiche);
+    }
+    items.forEach(x => x.fresh = false);
+  }catch(e){ if(RECON !== cur) return; err = e.message; }
+  mergeBatchDups(); mergeBatchSides();
+  RECON = err ? {state:"err", err} : null;
+  renderBatch(); if(!err) runBatch(); // des photos ont pu arriver pendant ce temps
+}
+function bseparate(id){
+  const i = BATCH.findIndex(x => x.id===id); if(i < 0) return;
+  BATCH.splice(i, 1, ...BATCH[i].shots.map(s => ({id: uid(), state:"done", shots:[s], r:{...s.r}, edit:{}, qty:1, auto:1, split:null, solo:true})));
+  renderBatch();
+}
+function existing(r){ return r && r.nom ? D.wines.find(w => w.nom.toLowerCase()===r.nom.toLowerCase().trim() && (w.millesime||null)===(r.millesime||null) && csize(w)===csize(r)) : null; }
 function renderBatch(){
   const n = BATCH.length, done = BATCH.filter(x=>x.state==="done"), run = BATCH.filter(x=>x.state==="run"||x.state==="wait").length;
   const bottles = done.reduce((a,x)=>a+(+x.qty||0),0), B = $("bbody");
   dlg("dlg-batch").classList.toggle("large", n > 0); $("bfoot").hidden = !n; $("btitre").textContent = n ? "Ce que j’ai lu" : "Ajouter à la cave";
   if(!n){
     const off = !AI, need = "Il faut une clé API, à mettre dans les réglages.";
-    B.innerHTML = `<div class="addp">${addChoice(0,"Une étiquette en photo", off ? need : "La fiche se remplit toute seule.", "pick('b_cam')", off)}${addChoice(1,"Plusieurs photos", off ? need : "Une par bouteille, les doublons sont comptés.", "pick('b_files')", off)}${addChoice(2,"Un tableau Excel", ".xlsx, .ods ou .csv, une ligne par vin.", "pickSheet()")}${addChoice(3,"À la main", AI ? "Le nom suffit, l’IA complète." : "Tu remplis la fiche.", "closeAdd().then(()=>openWine())")}${off || matchMedia("(max-width:860px)").matches ? "" : `<p class="hint">Tu peux aussi glisser tes photos ici.</p>`}</div>`;
+    B.innerHTML = `<div class="addp">${addChoice(0,"Une étiquette en photo", off ? need : "La fiche se remplit toute seule.", "pick('b_cam')", off)}${addChoice(1,"Plusieurs photos", off ? need : "Recto et verso si besoin, je les réunis.", "pick('b_files')", off)}${addChoice(2,"Un tableau Excel", ".xlsx, .ods ou .csv, une ligne par vin.", "pickSheet()")}${addChoice(3,"À la main", AI ? "Le nom suffit, l’IA complète." : "Tu remplis la fiche.", "closeAdd().then(()=>openWine())")}${off || matchMedia("(max-width:860px)").matches ? "" : `<p class="hint">Tu peux aussi glisser tes photos ici.</p>`}</div>`;
     return;
   }
-  $("baddbtn").disabled = !done.length || run>0;
+  const joining = RECON && RECON.state==="run";
+  $("baddbtn").disabled = !done.length || run>0 || joining;
   $("baddbtn").textContent = bottles ? `Ajouter ${pl(bottles,"bouteille")}` : "Ajouter";
-  const st = run ? thinking(n === 1 ? "Je lis l’étiquette…" : `Je lis les étiquettes, ${n-run} sur ${n}…`) : `${pl(done.length,"vin reconnu","vins reconnus")}, ${pl(bottles,"bouteille")}. Corrige ce qui cloche.`;
+  const st = run ? thinking(n === 1 ? "Je lis l’étiquette…" : `Je lis les étiquettes, ${n-run} sur ${n}…`) : joining ? thinking("Je rapproche les rectos et les versos…")
+    : (RECON ? `<span class="ko">Je n’ai pas pu rapprocher les rectos et les versos : ${esc(RECON.err)}</span> <button type="button" class="lien" onclick="reconcileBatch()">Réessayer</button><br>` : "") + `${pl(done.length,"vin reconnu","vins reconnus")}, ${pl(bottles,"bouteille")}. Corrige ce qui cloche.`;
   const loc = D.locations.length < 2 ? "" : `<div class="ou">Rangées <div class="seg">${D.locations.map(l => `<button type="button" class="${l===BATCH_LOC?"on":""}" onclick="BATCH_LOC=${js(l)};renderBatch()">${esc(l)}</button>`).join("")}</div></div>`;
   B.innerHTML = `<div class="bbar"><div class="bs">${st}</div>${loc}</div>` + BATCH.map(it => {
     const r = it.r || {}, rm = `<button type="button" class="rm" onclick="bdrop('${it.id}')">Retirer</button>`;
-    if(it.state!=="done") return `<div class="brow wait"><div class="th"><img src="${it.thumb}" alt=""></div><div class="rd">${it.state==="err" ? `<span class="ko">Je n’ai pas pu la lire : ${esc(it.err)}</span>` : it.state==="run" ? "Lecture en cours" : "En attente"}</div><div class="fin">${it.state==="err" ? `<button type="button" onclick="bretry('${it.id}')">Réessayer</button>` : ""}${rm}</div></div>`;
-    const ex = existing(r), miss = !r.millesime, cur = ex ? qty(ex, BATCH_LOC) : 0;
+    if(it.state!=="done") return `<div class="brow wait"><div class="th"><img src="${bcover(it).thumb}" alt=""></div><div class="rd">${it.state==="err" ? `<span class="ko">Je n’ai pas pu la lire : ${esc(it.err)}</span>` : it.state==="run" ? "Lecture en cours" : "En attente"}</div><div class="fin">${it.state==="err" ? `<button type="button" onclick="bretry('${it.id}')">Réessayer</button>` : ""}${rm}</div></div>`;
+    const ex = existing(r), miss = !r.millesime, put = Object.entries(bstock(it)).filter(([, q]) => q > 0), sides = new Set(it.shots.map(s => s.face));
     const read = [esc([r.appellation, r.garde_debut && r.garde_fin ? sentence(r) : ""].filter(Boolean).join(". ")),
-      ex ? `<span class="dup">Déjà en cave, le stock passera à ${cur + it.qty} ${esc(atLoc(BATCH_LOC))}</span>` : "",
-      it.photos>1 ? `${it.photos} photos du même vin` : "",
+      ex ? `<span class="dup">Déjà en cave, le stock passera à ${put.map(([l, q]) => `${qty(ex, l) + q} ${esc(atLoc(l))}`).join(" et ")}</span>` : "",
+      it.shots.length>1 ? `${it.shots.length} photos du même vin${sides.has("recto") && sides.has("verso") ? ", recto et verso réunis" : ""}. <button type="button" class="lien" onclick="bseparate('${it.id}')">Séparer</button>` : "",
       r.confiance==="basse" ? `<span class="ko">Lecture incertaine, vérifie le nom</span>` : "",
       miss && r.couleur!=="effervescent" ? `<span class="ko">Millésime illisible, complète-le ou laisse vide</span>` : ""].filter(Boolean).join("<br>");
-    return `<div class="brow"><div class="th"><img src="${it.thumb}" alt=""></div>
+    const size = `<label class="cl">Bouteille <select onchange="bset('${it.id}','contenance',this.value)">${sizeOpts(csize(r))}</select></label>`;
+    return `<div class="brow"><div class="th"><img src="${bcover(it).thumb}" alt=""></div>
       <div class="nm"><input class="n" aria-label="Nom" value="${esc(r.nom)}" onchange="bset('${it.id}','nom',this.value)" placeholder="Nom"><input class="y ${miss?"miss":""}" aria-label="Millésime" type="number" value="${r.millesime??""}" onchange="bset('${it.id}','millesime',this.value)" placeholder="Année"></div>
-      <div class="rd">${read}</div>
-      <div class="qa"><div class="step"><button type="button" aria-label="Une de moins" onclick="bqty('${it.id}',-1)">−</button><b>${it.qty}</b><button type="button" aria-label="Une de plus" onclick="bqty('${it.id}',1)">+</button></div></div>
+      <div class="rd">${read}${read ? "<br>" : ""}${size}</div>
+      <div class="qa">${bqa(it)}</div>
       <div class="fin">${rm}</div></div>`;
   }).join("");
 }
-function bset(id, k, v){ const it = BATCH.find(x=>x.id===id); if(!it) return; if(k==="millesime") it.r.millesime = v===""?null:+v; else it.r[k] = v; renderBatch(); }
-function bqty(id, d){ const it = BATCH.find(x=>x.id===id); if(!it) return; it.qty = Math.max(1, it.qty + d); renderBatch(); }
+// quantité : un seul compteur, ou un par lieu quand les bouteilles sont réparties
+function bqa(it){
+  const step = (n, l) => { const at = l ? ", "+esc(l) : "", arg = l ? ","+js(l) : ""; return `<div class="step"><button type="button" aria-label="Une de moins${at}" onclick="bqty('${it.id}',-1${arg})" ${(l ? n < 1 || it.qty < 2 : n < 2) ? "disabled" : ""}>−</button><b>${n}</b><button type="button" aria-label="Une de plus${at}" onclick="bqty('${it.id}',1${arg})">+</button></div>`; };
+  if(it.split) return D.locations.map(l => `<div class="lq"><span>${esc(l)}</span>${step(it.split[l]||0, l)}</div>`).join("") + `<button type="button" class="lien" onclick="bsplit('${it.id}')">Un seul lieu</button>`;
+  return step(it.qty) + (D.locations.length > 1 ? `<button type="button" class="lien" onclick="bsplit('${it.id}')">Répartir</button>` : "");
+}
+function bsplit(id){ const it = BATCH.find(x=>x.id===id); if(!it) return; it.split = it.split ? null : {[BATCH_LOC]: it.qty}; renderBatch(); }
+function bset(id, k, v){ const it = BATCH.find(x=>x.id===id); if(!it) return; it.edit[k] = it.r[k] = k==="millesime" || k==="contenance" ? (v===""?null:+v) : v; renderBatch(); }
+function bqty(id, d, l){
+  const it = BATCH.find(x=>x.id===id); if(!it || it.qty + d < 1) return;
+  if(l){ if((it.split[l]||0) + d < 0) return; it.split[l] = (it.split[l]||0) + d; }
+  it.qty += d; renderBatch();
+}
 function bdrop(id){ BATCH = BATCH.filter(x=>x.id!==id); renderBatch(); }
 function bretry(id){ const it = BATCH.find(x=>x.id===id); if(it){ it.state="wait"; delete it.err; runBatch(); } }
 async function batchAdd(){
@@ -1689,19 +1787,19 @@ async function batchAdd(){
   for(const it of items){
     const r = it.r;
     let photo = null;
-    try{ const p = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:it.b64})})).json(); photo = p.path||null; }catch(e){}
+    try{ const p = await (await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:bcover(it).b64})})).json(); photo = p.path||null; }catch(e){}
     const dup = existing(r);
-    if(dup){ dup.stock[BATCH_LOC] = (dup.stock[BATCH_LOC]||0) + it.qty; if(photo && !dup.photo) dup.photo = photo; merged++; }
+    if(dup){ for(const [l, q] of Object.entries(bstock(it))) if(q) dup.stock[l] = (dup.stock[l]||0) + q; if(photo && !dup.photo) dup.photo = photo; merged++; }
     else {
-      const stock = {}; stock[BATCH_LOC] = it.qty;
+      const stock = {...bstock(it)};
       D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||"", couleur: r.couleur||"rouge",
-        cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null, accords: r.accords||[], classe: r.classe||null,
+        cepages: r.cepages||[], millesime: r.millesime||null, contenance: csize(r), garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null, accords: r.accords||[], classe: r.classe||null,
         notes: "", description: r.description||"", prix: null, stock, photo});
       added++;
     }
     bottles += it.qty;
   }
-  BATCH = []; dlg("dlg-batch").close(); save();
+  BATCH = []; RECON = null; dlg("dlg-batch").close(); save();
   toast(`${bottles} bouteille${bottles>1?"s":""} ajoutée${bottles>1?"s":""} (${added} nouveau${added>1?"x":""} vin${added>1?"s":""}${merged?`, ${merged} déjà en cave`:""})`);
 }
 // glisser-déposer sur la zone
@@ -1751,6 +1849,11 @@ const XPAYS = {"italie":"Italie","espagne":"Espagne","portugal":"Portugal","alle
   "nouvelle zelande":"Nouvelle-Zélande","afrique du sud":"Afrique du Sud","liban":"Liban","grece":"Grèce","hongrie":"Hongrie","etranger":""};
 const xnorm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const xyears = s => (String(s ?? "").match(/\b(19\d{2}|20\d{2})\b/g) || []).map(Number);
+const xcl = s => { // « magnum », « 37,5 cl », « 750 ml », « 1,5 L » -> centilitres
+  const t = String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(",", "."), m = t.match(/(\d+(?:\.\d+)?)\s*(ml|cl|l)\b/) || t.match(/(\d+(?:\.\d+)?)()/);
+  if(m){ const v = +m[1], c = m[2]==="ml" ? v/10 : m[2]==="l" ? v*100 : m[2]==="cl" ? v : v < 10 ? v*100 : [375,500,750,1500].includes(v) ? v/10 : v; return c >= 10 && c <= 3000 ? Math.round(c*10)/10 : null; }
+  return /double.?magnum/.test(t) ? 300 : /magnum/.test(t) ? 150 : /demi/.test(t) ? 37.5 : /imperiale|mathusalem/.test(t) ? 600 : /clavelin/.test(t) ? 62 : null;
+};
 const xyear = s => xyears(s)[0] || null;
 const xint = s => { const m = String(s ?? "").replace(/\s/g,"").match(/\d+/); return m ? +m[0] : null; };
 const xprice = s => { const m = String(s ?? "").replace(/\s/g,"").replace(",",".").match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
@@ -1848,10 +1951,10 @@ function xbuild(){
     if(xyear(get("garde_debut"))) gd = xyear(get("garde_debut"));
     if(xyear(get("garde_fin"))) gf = xyear(get("garde_fin"));
     if(gd && gf && gd > gf) [gd, gf] = [gf, gd];
-    const notes = [get("notes"), get("emplacement") && "Emplacement : " + get("emplacement"), get("format") && "Format : " + get("format")].filter(Boolean).join(" · ");
+    const notes = [get("notes"), get("emplacement") && "Emplacement : " + get("emplacement"), get("format") && !xcl(get("format")) && "Format : " + get("format")].filter(Boolean).join(" · ");
     const cepages = get("cepages").split(/[,;/+]| et /).map(x => x.trim()).filter(Boolean);
-    const r = {nom: nom.replace(/\s+/g," ").trim(), domaine, appellation, region, pays, couleur, cepages, millesime, garde_debut: gd, garde_fin: gf, prix: xprice(get("prix")), notes, accords: [], classe: null};
-    const key = xnorm(r.nom) + "|" + (millesime || "") + "|" + xnorm(get("format"));
+    const r = {nom: nom.replace(/\s+/g," ").trim(), domaine, appellation, region, pays, couleur, cepages, millesime, contenance: xcl(get("format")), garde_debut: gd, garde_fin: gf, prix: xprice(get("prix")), notes, accords: [], classe: null};
+    const key = xnorm(r.nom) + "|" + (millesime || "") + "|" + (xcl(get("format")) || xnorm(get("format")));
     const twin = byKey[key];
     if(twin){ // même vin sur plusieurs lignes : on additionne
       for(const [l, q] of Object.entries(stock)) twin.stock[l] = (twin.stock[l]||0) + q;
@@ -2000,10 +2103,10 @@ function xaddExtracted(v){
   if(v.quantite === 0){ XI.zeros++; return; }
   const nom = String(v.nom || "").replace(/\s+/g, " ").trim(); if(!nom) return;
   const r = {nom, domaine: v.domaine||"", appellation: v.appellation||"", region: v.region||"", pays: v.pays||"", couleur: v.couleur||"", cepages: v.cepages||[],
-    millesime: v.millesime||null, garde_debut: v.garde_debut||null, garde_fin: v.garde_fin||null, prix: v.prix ?? null, notes: v.notes||"", accords: v.accords||[], classe: v.classe||null};
+    millesime: v.millesime||null, contenance: v.contenance||null, garde_debut: v.garde_debut||null, garde_fin: v.garde_fin||null, prix: v.prix ?? null, notes: v.notes||"", accords: v.accords||[], classe: v.classe||null};
   const q = v.quantite == null ? 1 : v.quantite, loc = xloc(v.lieu);
   const rank = {haute: 2, moyenne: 1, basse: 0};
-  const twin = XI.items.find(it => xnorm(it.r.nom) === xnorm(nom) && (it.r.millesime||null) === r.millesime);
+  const twin = XI.items.find(it => xnorm(it.r.nom) === xnorm(nom) && (it.r.millesime||null) === r.millesime && csize(it.r) === csize(r));
   if(twin){
     twin.stock[loc] = (twin.stock[loc]||0) + q; twin.lines = [...new Set([...twin.lines, ...lines])].sort((a, b) => a - b);
     twin.qtyDefault = twin.qtyDefault || v.quantite == null;
@@ -2029,7 +2132,7 @@ async function xrunAI(){
   const worker = async () => {
     while(chunks.length && XI === cur){
       const chunk = chunks.shift();
-      const rows = chunk.map(it => { const r = it.r; return {id: it.id, nom: r.nom, domaine: r.domaine, appellation: r.appellation, region: r.region, pays: r.pays, couleur: r.couleur, cepages: r.cepages, millesime: r.millesime, garde_debut: r.garde_debut, garde_fin: r.garde_fin, rubrique: it.section, notes: (r.notes||"").slice(0, 200)}; });
+      const rows = chunk.map(it => { const r = it.r; return {id: it.id, nom: r.nom, domaine: r.domaine, appellation: r.appellation, region: r.region, pays: r.pays, couleur: r.couleur, cepages: r.cepages, millesime: r.millesime, contenance: r.contenance, garde_debut: r.garde_debut, garde_fin: r.garde_fin, rubrique: it.section, notes: (r.notes||"").slice(0, 200)}; });
       try{
         const res = await fetch("/api/import/complete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({rows})});
         const j = await res.json(); if(!res.ok) throw new Error(j.error || res.status);
@@ -2051,11 +2154,12 @@ function xapplyAI(it, a){
   if(!r.garde_debut && a.garde_debut && (!r.garde_fin || a.garde_debut <= r.garde_fin)) r.garde_debut = a.garde_debut;
   if(a.accords && a.accords.length) r.accords = a.accords;
   if(a.classe) r.classe = a.classe;
+  if(!r.contenance && a.contenance) r.contenance = a.contenance;
   if(a.nom && xnorm(a.nom) !== xnorm(r.nom) && !xnorm(a.nom).includes(xnorm(r.nom))) it.sugg = a.nom.trim();
 }
 function xrow(it, rs){
   const r = it.r, locs = Object.keys(it.stock), ex = existing(r);
-  const info = [esc([r.appellation, r.couleur==="effervescent" ? "bulles" : r.couleur, r.region && r.region !== r.appellation ? r.region : "", r.domaine && !xnorm(r.nom).includes(xnorm(r.domaine)) ? r.domaine : ""].filter(Boolean).join(", ")), r.garde_debut || r.garde_fin ? sentence(r) : ""];
+  const info = [esc([r.appellation, r.couleur==="effervescent" ? "bulles" : r.couleur, sizeTxt(csize(r)), r.region && r.region !== r.appellation ? r.region : "", r.domaine && !xnorm(r.nom).includes(xnorm(r.domaine)) ? r.domaine : ""].filter(Boolean).join(", ")), r.garde_debut || r.garde_fin ? sentence(r) : ""];
   if(ex) info.push(`<span class="dup">Déjà en cave, les bouteilles s’y ajouteront</span>`);
   if(XI.running && !it.ai && !it.aiErr) info.push("Vérification en cours");
   rs.forEach(x => info.push(`<span class="ko">${esc(cap1(x))}</span>`));
@@ -2113,7 +2217,7 @@ function xadd(all){
     if(dup){ for(const [l, q] of Object.entries(it.stock)) dup.stock[l] = (dup.stock[l]||0) + q; merged++; }
     else {
       D.wines.push({id: uid(), ajoute_le: today(), nom: r.nom.trim(), domaine: r.domaine||"", appellation: r.appellation||"", region: r.region||"", pays: r.pays||(r.region ? "France" : ""),
-        couleur: r.couleur||"rouge", cepages: r.cepages||[], millesime: r.millesime||null, garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null,
+        couleur: r.couleur||"rouge", cepages: r.cepages||[], millesime: r.millesime||null, contenance: csize(r), garde_debut: r.garde_debut||null, garde_fin: r.garde_fin||null,
         accords: r.accords||[], classe: r.classe||null, notes: r.notes||"", description: "", prix: r.prix ?? null, stock: {...it.stock}});
       added++;
     }
