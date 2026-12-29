@@ -19,6 +19,16 @@ Premier lancement, l'ordinateur se méfie d'un programme inconnu :
   La version Mac est compilée pour les Mac Apple Silicon (depuis 2020) ; sur un Mac Intel, passer
   par la méthode ci-dessous (Python est déjà installé sur Mac).
 
+### Mises à jour
+
+À partir de la version 2.2, l'exécutable se met à jour seul : au lancement, il regarde s'il existe une release
+plus récente, la télécharge, l'essaie, prend sa place et se relance. S'il reste ouvert plusieurs jours, une barre
+« Mettre à jour » apparaît dans la page. Sans internet, il démarre normalement. Seul le fichier `Cave` est remplacé :
+la cave, les photos et les réglages ne bougent pas. La version installée est dans Réglages → Général.
+
+Depuis une version plus ancienne (2.1 ou avant), une dernière mise à jour à la main : fermer Cave, télécharger le zip,
+et remplacer l'ancien `Cave` par le nouveau **dans le même dossier**, à côté de `data.json`.
+
 ## Installer depuis les sources (5 minutes)
 
 1. Installer Python 3 si besoin : https://www.python.org/downloads/
@@ -35,7 +45,9 @@ C'est tout. Chaque personne qui installe l'appli a sa propre cave, ses données 
 sur son ordinateur.
 
 Les exécutables sont construits par GitHub Actions (`.github/workflows/build.yml`) à chaque
-tag `v*` : `git tag v1.4 && git push --tags` publie une nouvelle release.
+tag `v*`. Pour publier : augmenter `VERSION` dans `maj.py`, committer, puis `git tag v2.3 && git push origin v2.3`
+(le tag doit correspondre à `VERSION`). Toutes les caves installées reçoivent alors cette version au lancement suivant.
+`python3 test_maj.py`, après un build, essaie une vraie mise à jour en local.
 
 ## Fichiers locaux (jamais sur git)
 

@@ -26,9 +26,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyinstaller
+      - name: Vérifier que le tag correspond à VERSION (maj.py)
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(python -c 'import maj; print(maj.VERSION)')"
+      - run: pip install pyinstaller certifi
       - name: Construire
         run: pyinstaller --onefile --name Cave --add-data "index.html${{ matrix.sep }}." --add-data "icon.svg${{ matrix.sep }}." --add-data "apple-touch-icon.png${{ matrix.sep }}." server.py
+      - name: Essayer une vraie mise à jour d'une version à l'autre
+        run: python test_maj.py
       - name: Empaqueter (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

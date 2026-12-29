@@ -22,6 +22,7 @@ import socket
 import ssl
 import sys
 import threading
+import time
 import html as htmllib
 import re
 import urllib.error
@@ -31,6 +32,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
+
+import maj
 
 # Exécutable PyInstaller : la page est embarquée (sys._MEIPASS), les données vivent
 # à côté de l'exécutable. Script classique : tout est dans le dossier du script.
@@ -907,9 +910,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {"ai": bool(api_key()), "model": MODEL, "chat_model": chat_model(),
                                     "accords": ACCORDS, "has_data": os.path.exists(DATA), "shop": SHOP_URL,
                                     "catalogue_dir": CATALOGUE_DIR, "catalogue": cat})
+        if path == "/api/maj":
+            return self._json(200, maj.state())
         if path == "/":
             self.path = "/index.html"
-        if path in ("/data.json", "/config.json", "/server.py", "/catalogue.json"):
+        if path in ("/data.json", "/config.json", "/server.py", "/maj.py", "/catalogue.json"):
             return self._json(404, {"error": "not found"})
         return super().do_GET()
 
@@ -932,6 +937,19 @@ class Handler(SimpleHTTPRequestHandler):
             body = self._body()
         except Exception as e:
             return self._json(400, {"error": str(e)})
+        if path in ("/api/maj/chercher", "/api/maj/installer"):
+            # seulement depuis la page de la cave, pas depuis un autre site ouvert dans le navigateur
+            origin = self.headers.get("Origin")
+            if origin and origin.split("://")[-1] != self.headers.get("Host"):
+                return self._json(403, {"error": "refusé"})
+            if path.endswith("chercher"):
+                maj.prepare()
+                return self._json(200, maj.state())
+            if not maj.state()["prete"]:
+                return self._json(409, {"error": "aucune mise à jour prête"})
+            self._json(200, {"ok": True})
+            threading.Timer(0.5, maj.install, kwargs={"page_open": True}).start()
+            return
         if path == "/api/identify":
             try:
                 return self._json(200, identify(body.get("image"), body.get("hints"), body.get("model"), bool(body.get("lot"))))
@@ -1069,6 +1087,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 class Server(ThreadingMixIn, HTTPServer):
     daemon_threads = True
+    # sous Windows, cette option laisserait deux caves tourner sur le même port
+    allow_reuse_address = os.name != "nt"
 
 
 def lan_ip():
@@ -1109,24 +1129,42 @@ def install_https():
     urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx)))
 
 
+def reserve_port():
+    """Le serveur, ou None si la cave tourne déjà. Après une mise à jour, laisse à l'ancienne le temps de se fermer."""
+    for attempt in range(30 if maj.DEPUIS else 1):
+        if attempt:
+            time.sleep(0.5)
+        try:
+            return Server((HOST, PORT), Handler)
+        except OSError:
+            pass
+    return None
+
+
 def main():
+    if "--version" in sys.argv[1:]:
+        # essai d'une version téléchargée avant de l'installer : la page doit être embarquée
+        if not os.path.exists(os.path.join(STATIC, "index.html")):
+            sys.exit(1)
+        print("Cave", maj.VERSION)
+        return
     install_https()
     os.makedirs(PHOTOS, exist_ok=True)
     url = f"http://127.0.0.1:{PORT}/"
-    try:
-        srv = Server((HOST, PORT), Handler)
-    except OSError:
+    srv = reserve_port()
+    if srv is None:
         # déjà lancé (double-clic deux fois) : on ouvre juste le navigateur
         print(f"La cave tourne déjà : {url}")
         webbrowser.open(url)
         return
-    print(f"Cave : {url}   (données : {DATA})")
+    maj.at_start()   # ne revient pas si une mise à jour s'installe : l'appli est relancée
+    print(f"Cave {maj.VERSION} : {url}   (données : {DATA})")
     ip = lan_ip()
     if HOST == "0.0.0.0" and ip:
         print(f"Depuis un téléphone sur le même wifi : http://{ip}:{PORT}/")
     print("Reconnaissance photo :", "activée" if api_key() else "désactivée (pas de clé API)")
     print("Ctrl+C pour arrêter.")
-    if not os.environ.get("NO_BROWSER"):
+    if not os.environ.get("NO_BROWSER") and not maj.SANS_PAGE:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()

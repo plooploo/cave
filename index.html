@@ -664,6 +664,7 @@ details[open] summary{margin-bottom:10px}
   <button type="button" class="add" onclick="openAdd()">Ajouter</button>
 </header>
 <div id="status" role="alert"></div>
+<div id="majbar" class="strip" role="status" hidden><span id="majtxt"></span><button type="button" class="btn small primary" id="majbtn" onclick="majInstall()">Mettre à jour</button></div>
 
 <main>
   <section class="view" id="v-soir">
@@ -857,6 +858,8 @@ details[open] summary{margin-bottom:10px}
           <div class="line"><input id="newloc" class="champ" aria-label="Nouveau lieu" placeholder="Nouveau lieu"><button type="button" class="btn small" onclick="addLoc()">Ajouter</button></div></div>
         <div class="bloc"><h3>Nom de la cave</h3><p>Affiché en haut à gauche.</p>
           <div class="line"><input id="set_nom" class="champ" aria-label="Nom de la cave" placeholder="Cave"><button type="button" class="btn small" onclick="D.nom=$('set_nom').value.trim();save();toast('Nom enregistré')">Renommer</button></div></div>
+        <div class="bloc"><h3>Version</h3><p id="majstate"></p>
+          <div class="line" id="majline" hidden><button type="button" class="btn small" id="majcheck" onclick="majCheck()">Chercher une mise à jour</button></div></div>
       </div>
       <div class="pane" data-p="ia">
         <div class="bloc"><h3>Clé API Anthropic</h3><p>Elle sert à lire les étiquettes et à faire parler le sommelier. Elle reste sur cet ordinateur. <b id="keystate"></b></p>
@@ -963,6 +966,7 @@ async function load(){
   render();
   if(fresh){ dlg("dlg-setup").showModal(); return; }
   try{ const c = await (await fetch("/api/config")).json(); CFG = c; AI = !!c.ai; if(c.accords) ACCORDS = c.accords; render(); }catch(e){}
+  majLoad();
   if(WANT_ADD) openAdd();
   if(QS.get("demo")==="journal"){ // journal fictif en mémoire (captures d’écran), jamais enregistré
     const pickW = i => D.wines.filter(w => qty(w) > 0)[i % Math.max(1, D.wines.filter(w => qty(w) > 0).length)];
@@ -2301,7 +2305,51 @@ function renderModel(){
   $("kchat").textContent = m==="claude-sonnet-5-6" ? "0,5 à 1,5 centime" : "1 à 3 centimes";
   $("kshop").textContent = m==="claude-sonnet-5-6" ? "environ 12 centimes" : "environ 25 centimes";
 }
+/* mise à jour de l’appli : elle se fait seule au lancement ; la barre sert quand l’appli reste ouverte longtemps */
+let MAJ = {}, majBusy = false;
+function renderMaj(){
+  $("majbar").hidden = !MAJ.prete && !majBusy;
+  if(!majBusy) $("majtxt").textContent = `La version ${MAJ.prete} de Cave est prête. Ta cave et tes réglages ne changent pas.`;
+  $("majbtn").hidden = majBusy;
+  $("majline").hidden = !MAJ.auto;
+  $("majstate").textContent = !MAJ.version ? "" : `Version ${MAJ.version}. ` + (!MAJ.auto ? "Lancée depuis les sources : pas de mise à jour automatique."
+    : MAJ.prete ? `La version ${MAJ.prete} est prête à installer.`
+    : MAJ.erreur ? `La dernière recherche de mise à jour a échoué (${MAJ.erreur}).`
+    : MAJ.verifiee ? "C’est la plus récente. Les suivantes s’installent seules au lancement." : "Les nouvelles versions s’installent seules au lancement.");
+}
+async function majLoad(){
+  if(majBusy) return;
+  try{ MAJ = await (await fetch("/api/maj")).json(); }catch(e){ return; }
+  renderMaj();
+  if(MAJ.depuis && localStorage.getItem("cave-maj-vue") !== MAJ.version) toast(`Cave est passée à la version ${MAJ.version}`);
+  if(MAJ.version) localStorage.setItem("cave-maj-vue", MAJ.version);
+}
+async function majCheck(){
+  const b = $("majcheck"); b.disabled = true; b.textContent = "Recherche…";
+  try{ MAJ = await (await fetch("/api/maj/chercher",{method:"POST"})).json(); }catch(e){}
+  b.disabled = false; b.textContent = "Chercher une mise à jour"; renderMaj();
+}
+async function majInstall(){
+  const old = MAJ.version;
+  majBusy = true; $("majtxt").textContent = "Mise à jour en cours, la page va se recharger…"; renderMaj();
+  await new Promise(r => setTimeout(r, 700));   // laisse partir un enregistrement en attente
+  try{
+    if(!(await fetch("/api/maj/installer",{method:"POST"})).ok) throw 0;
+    for(let i=0; i<60; i++){
+      await new Promise(r => setTimeout(r, 1000));
+      try{
+        const m = await (await fetch("/api/maj")).json();
+        if(m.version !== old){ location.reload(); return; }
+        if(m.erreur) break;
+      }catch(e){}
+    }
+  }catch(e){}
+  majBusy = false; await majLoad();
+  setStatus("La mise à jour n’a pas abouti. Ferme Cave et relance-la ; ta cave n’a pas bougé.","err");
+}
+setInterval(majLoad, 3600e3);
 function openSettings(tab){
+  majLoad();
   $("loclist").innerHTML = D.locations.map(l => `<div><span><b>${esc(l)}</b> <span class="mut">${pl(D.wines.reduce((a,w)=>a+qty(w,l),0),"bouteille")}</span></span>${D.locations.length>1?`<button type="button" class="x" onclick="removeLoc(${js(l)})">Retirer</button>`:""}</div>`).join("");
   $("set_nom").value = D.nom || ""; $("set_key").value = "";
   $("keyon").hidden = !AI; $("keyoff").hidden = AI;
