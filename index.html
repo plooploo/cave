@@ -197,19 +197,23 @@ section.view.on{display:flex;flex-direction:column;flex:1}
 .win em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 
 /* ---------- horizon ---------- */
+.hzs{font-size:16px;margin-top:7px}
+.hzs:empty{display:none}
 .hz{position:relative;margin-top:23px}
-.axis{position:relative;height:25px;margin-left:330px;font-size:13px;color:var(--mut)}
+.axis{position:relative;height:25px;margin-left:360px;font-size:13px;color:var(--mut)}
 .axis>span{position:absolute;transform:translateX(-50%)}
 .axis>.now{color:var(--bg);background:var(--ink);font-weight:700;padding:2px 7px;border-radius:10px}
 .hg{margin:34px 0 0;padding-bottom:9px;border-bottom:2px solid var(--ink)}
 .hg+.hr{border-top:0}
 .hr{display:flex;width:100%;align-items:center;height:34px;border-top:1px solid var(--line)}
 .hr:hover{background:var(--soft)}
-.hr .nm{width:330px;flex:none;padding-right:20px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hr .nm{width:360px;flex:none;padding-right:20px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hr .nm>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr .nm .stars{flex:none}
 .hr .nm .stars i{width:11px;height:11px}
 .hr .nm b{font-weight:650}
+.hr .nm .qt{flex:none;margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.hr .nm .stars{width:59px}
 .hr .tr{position:relative;flex:1;height:100%}
 .hr .tr i{position:absolute;top:5px;bottom:5px;background:var(--v)}
 .hr .tr .p{opacity:.3}
@@ -479,8 +483,8 @@ code{font:inherit;font-weight:650}
   .txt{width:67%;padding-left:23px}
   .txt h2{font-size:26px}
   .txt dl{gap:11px}
-  .axis{margin-left:240px}
-  .hr .nm{width:240px}
+  .axis{margin-left:270px}
+  .hr .nm{width:270px}
   .ent{grid-template-columns:164px minmax(0,1fr) 189px}
   .ent .dt .num{font-size:80px}
   .so{grid-template-columns:197px minmax(0,1fr)}
@@ -687,7 +691,7 @@ details[open] summary{margin-bottom:10px}
     </div>
   </section>
 
-  <section class="view" id="v-horizon"><div class="pad"><h1 class="h" id="hztitre"></h1><div class="hz" id="hz"></div></div></section>
+  <section class="view" id="v-horizon"><div class="pad"><h1 class="h" id="hztitre"></h1><p class="hzs" id="hzsous"></p><div class="hz" id="hz"></div></div></section>
 
   <section class="view" id="v-journal"><div class="pad" id="jpage"></div></section>
 
@@ -1255,19 +1259,24 @@ function listWine(w, R){
 }
 function renderHorizon(){
   const all = visible(), ws = all.filter(w => w.garde_debut || w.garde_fin), unknown = all.filter(w => !w.garde_debut && !w.garde_fin);
+  // tout est compté en bouteilles, pour que les totaux tombent juste avec ceux de la cave
+  const nb = l => l.reduce((a,w) => a+qty(w,LOC), 0);
+  const types = [["rouge","rouge"],["blanc","blanc"],["rosé","rosé"],["effervescent","bulles","bulles"]].map(([v,un,des]) => [nb(all.filter(w => w.couleur===v)), un, des]).filter(t => t[0]), autres = nb(all) - types.reduce((a,t) => a+t[0], 0);
+  $("hzsous").textContent = all.length ? `${pl(nb(all), "bouteille")} en tout : ${types.map(([n,un,des]) => pl(n, un, des)).concat(autres ? [pl(autres, "autre")] : []).map(t => t.replace(" ", "\u00a0")).join(", ")}` : "";
   if(!ws.length){ $("hztitre").textContent = "Horizon"; $("hz").innerHTML = `<div class="vide">${D.wines.length ? "Donne une fenêtre de garde à tes vins, dans leur fiche, pour les voir sur la frise." : EMPTY_CAVE()}</div>`; return; }
-  const soon = ws.filter(w => status(w).r<=1).length;
-  $("hztitre").textContent = soon ? `${pl(soon, "vin")} à ouvrir avant fin ${NOW+1}` : "Rien ne presse";
+  const soon = nb(ws.filter(w => status(w).r<=1));
+  $("hztitre").textContent = soon ? `${pl(soon, "bouteille")} à ouvrir avant fin ${NOW+1}` : "Rien ne presse";
   const R = range(ws), now = pct(TODAY_Y,R), step = [1,2,5,10].find(s => (R[1]-R[0])/s <= 13) || 10;
   let years = "", i = 0; for(let y = Math.ceil(R[0]/step)*step; y <= R[1]; y += step){ const p = pct(y,R); if(Math.abs(p-now) < 5 || p > 98.5) continue; years += `<span class="${i++%2?"od":""}" style="left:${p}%">${y}</span>`; }
+  const NOSTARS = `<span class="stars"></span>`;
   const row = w => {
     const [d, f] = ends(w), l = pct(d,R), r = pct(f+1,R), late = r > 95;
-    return `<button type="button" class="hr ${cc(w)}" onclick="openWine('${w.id}')"><span class="nm"><span><b>${esc(w.nom)}</b> ${w.millesime||""}</span>${clsStars(w)}</span><span class="tr">${l < now ? `<i class="p" style="left:${l}%;width:${Math.max(.6, Math.min(r,now)-l)}%"></i>` : ""}${r > now ? `<i style="left:${Math.max(l,now)}%;width:${Math.max(.6, r-Math.max(l,now))}%"></i>` : ""}<em style="left:${now}%"></em><span class="${late?"in":""}" style="left:${r}%">${f}</span></span></button>`;
+    return `<button type="button" class="hr ${cc(w)}" onclick="openWine('${w.id}')"><span class="nm"><span><b>${esc(w.nom)}</b> ${w.millesime||""}</span><span class="qt">×${qty(w,LOC)}</span>${clsStars(w)||NOSTARS}</span><span class="tr">${l < now ? `<i class="p" style="left:${l}%;width:${Math.max(.6, Math.min(r,now)-l)}%"></i>` : ""}${r > now ? `<i style="left:${Math.max(l,now)}%;width:${Math.max(.6, r-Math.max(l,now))}%"></i>` : ""}<em style="left:${now}%"></em><span class="${late?"in":""}" style="left:${r}%">${f}</span></span></button>`;
   };
   $("hz").innerHTML = `<div class="axis">${years}<span class="now" style="left:${now}%">${NOW}</span></div>` + STB.filter(x => x[0]!=="inconnu").map(([, t, f]) => {
     const g = ws.filter(f).sort((a,b)=>(a.garde_fin||9999)-(b.garde_fin||9999)||(a.garde_debut||0)-(b.garde_debut||0)||(a.nom||"").localeCompare(b.nom));
-    return g.length ? `<h2 class="hg">${cap1(t)} <span>${pl(g.length, "vin")}</span></h2>` + g.map(row).join("") : "";
-  }).join("") + (unknown.length ? `<h2 class="hg">Garde à préciser</h2>` + unknown.map(w => `<button type="button" class="hr" onclick="openWine('${w.id}')"><span class="nm"><span><b>${esc(w.nom)}</b> ${w.millesime||""}</span>${clsStars(w)}</span></button>`).join("") : "");
+    return g.length ? `<h2 class="hg">${cap1(t)} <span>${pl(nb(g), "bouteille")}</span></h2>` + g.map(row).join("") : "";
+  }).join("") + (unknown.length ? `<h2 class="hg">Garde à préciser <span>${pl(nb(unknown), "bouteille")}</span></h2>` + unknown.map(w => `<button type="button" class="hr" onclick="openWine('${w.id}')"><span class="nm"><span><b>${esc(w.nom)}</b> ${w.millesime||""}</span><span class="qt">×${qty(w,LOC)}</span>${clsStars(w)||NOSTARS}</span></button>`).join("") : "");
 }
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 let JYEAR = null;                                          // année affichée au journal (null = tout)
